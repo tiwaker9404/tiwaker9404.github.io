@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ashwin Tiwari, Forward Deployed Engineer</title>
+<meta name="claude:search" content="Personal website and portfolio of Ashwin Tiwari, a Forward Deployed Engineer. Opens on an illustrated bayside town where each building is a project you can click into, with large calm statements over a sky that shifts from fog to bay blue to coral, a demo where 284 attacks hit a permission check, work history cards, open-source projects with their limits, and contact links. Has light and dark modes.">
+<meta name="description" content="I take AI agents from the first customer conversation to daily use. Work, open-source projects and a demo you can try.">
+<meta property="og:title" content="Ashwin Tiwari, Forward Deployed Engineer">
+<meta property="og:description" content="I take AI agents from the first customer conversation to daily use.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tiwaker9404.github.io/">
+<meta property="og:image" content="https://tiwaker9404.github.io/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230d2430'/%3E%3Cpath d='M8 24 16 7l8 17M11.500 18h9' fill='none' stroke='%23f7cfc4' stroke-width='2.600'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--fog:light-dark(#f3f6f7,#0a171e);--bay:light-dark(#bdd9e9,#11394b);--coral:light-dark(#f8d3c8,#4a2822);
+--ink:light-dark(#0d2430,#eaf2f5);--soft:light-dark(#3b5360,#a9bfca);--card:light-dark(#fff,#10242e);--line:light-dark(#0d243026,#eaf2f52b);--hot:light-dark(#b02d14,#ff9a80);--dim:light-dark(#0d243024,#eaf2f530);
+--glass:light-dark(#d9ebf3,#ffd98f);--lamp:#ffcf5c;--k:light-dark(#143544,#050e13);--road:light-dark(#0d2430,#050e13);--w0:var(--glass);
+--hill1:light-dark(#d3e4ec,#0f2a37);--hill2:light-dark(#a9cbdc,#143746);
+--t1:light-dark(#3f7f9c,#1f4d61);--t1d:light-dark(#2f667f,#173c4c);--t2:light-dark(#e98068,#96493a);--t2d:light-dark(#cb644d,#75382c);--t3:light-dark(#f3c6b8,#6a433a);--t3d:light-dark(#e5aa98,#573630);--t4:light-dark(#fff,#3a5766);--t4d:light-dark(#d5e2e8,#2c4553);--t5:light-dark(#f4ead2,#57564b);--t5d:light-dark(#dccfae,#45443b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:var(--ink);font:400 17px/1.55 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip;
+background:linear-gradient(var(--fog) 0,var(--fog) 5%,var(--bay) 21%,var(--fog) 34%,var(--coral) 47%,var(--fog) 60%,var(--bay) 78%,var(--fog) 88%,var(--coral) 100%)}
+h1,h2,h3,p,dl,dd,ul,figure{margin:0;padding:0}ul{list-style:none}
+h1,h2{font-weight:400;letter-spacing:-.038em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(2.7rem,1.1rem + 4.9vw,5.5rem);max-width:12.5em}
+h2{font-size:clamp(2.3rem,1.1rem + 4.2vw,4.9rem)}
+h3{font-size:1.4rem;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.wrap{width:min(1280px,100% - 40px);margin-inline:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+section{padding-block:clamp(84px,12vw,190px)}
+
+.hero{min-height:min(100svh,1100px);display:flex;flex-direction:column}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding-block:18px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500}nav a:hover{text-decoration:underline}
+nav a:first-child{font-weight:600;margin-right:auto}
+#theme{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:22px;background:none;color:inherit;font:500 16px "Hanken Grotesk",Arial,sans-serif;cursor:pointer}
+#theme:hover{background:var(--ink);color:var(--fog)}
+.hero h1{padding-block:clamp(28px,4.5vh,72px) 18px}
+.hint{color:var(--soft);font-size:clamp(1.1rem,1rem + .4vw,1.3rem)}
+.town{overflow-x:auto;margin-top:auto;scrollbar-width:none}.town::-webkit-scrollbar{display:none}
+.town svg{display:block;width:max(100%,1240px);height:auto}
+.w{fill:var(--glass);transition:fill .2s}.house{transition:translate .25s cubic-bezier(.2,.8,.3,1)}
+.bn,.bt{text-anchor:middle;fill:#eaf2f5;font-size:18px;font-weight:600}.bt{font-size:15px;font-weight:400;fill:#b9ccd6}
+.b{cursor:pointer;outline:none}.b:is(:hover,:focus-visible) .w{fill:var(--lamp)}.b:is(:hover,:focus-visible) .bn{fill:var(--lamp);text-decoration:underline;text-underline-offset:4px}
+.gate{transform-origin:682px 310px;transition:rotate .35s}.b:is(:hover,:focus-visible) .gate{rotate:58deg}
+.b:focus-visible>rect{stroke:var(--ink);stroke-width:3}
+dialog{width:min(620px,100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;border:0;padding:0;border-radius:26px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0d2430b3}dialog .proj{border-radius:0}
+dialog form{position:sticky;top:0;display:flex;justify-content:flex-end;padding:12px 12px 0;background:var(--card)}dialog .card{padding-top:8px}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:22px;background:none;color:inherit;font:500 16px "Hanken Grotesk",Arial,sans-serif;cursor:pointer}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 40px;padding-block:36px 0}
+.facts dt{color:var(--soft);font-size:.96rem}.facts dd{font-weight:500;line-height:1.4;max-width:24em}
+
+.big h2+p,.lede{font-size:clamp(1.12rem,1rem + .5vw,1.4rem);line-height:1.5;color:var(--soft);max-width:35em;margin-top:28px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:48px}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600;cursor:pointer}
+.sw input{appearance:none;width:58px;height:32px;margin:0;border-radius:16px;background:var(--hot);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;border-radius:50%;background:var(--fog);transition:translate .2s}
+.sw input:checked{background:var(--ink)}.sw input:checked::after{translate:26px}
+.field{position:relative;margin-top:22px}
+canvas{display:block;width:100%;height:clamp(240px,27vw,360px)}
+.count{display:grid;grid-template-columns:62fr 38fr;gap:16px;line-height:1.3;margin-top:8px}
+.count b{display:block;font-size:clamp(2.2rem,1.4rem + 2.6vw,3.8rem);font-weight:400;letter-spacing:-.04em;line-height:1.1}
+.off #out{color:var(--hot)}
+.panel{background:var(--card);border-radius:26px;padding:clamp(20px,3.4vw,46px);margin-top:clamp(48px,6vw,84px)}
+fieldset{border:0;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+fieldset label{position:relative;display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;font-weight:500;cursor:pointer}
+fieldset label:hover{border-color:var(--ink)}
+fieldset input{position:absolute;opacity:0}
+fieldset label:has(:checked){background:var(--ink);color:var(--card)}
+fieldset label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+#ask{margin-top:26px;font-size:1.3rem;letter-spacing:-.015em;line-height:1.3}
+#rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 32px;margin-top:22px}
+#rows li{border-top:1px solid var(--line);padding-top:14px}
+#rows b{font-weight:600;display:block}#rows span{color:var(--soft);font-size:.95rem}
+#rows p{margin-top:12px;line-height:1.45;min-height:8.7em}
+.none p{color:var(--soft)}.leak p,.leak p b{color:var(--hot)}
+.fine{color:var(--soft);font-size:.96rem;margin-top:22px;max-width:52em}
+
+.right{margin-left:auto;text-align:right;max-width:13em}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(40px,5vw,72px);align-items:start}
+.card{background:var(--card);border-radius:26px;padding:clamp(22px,2.7vw,36px)}
+.card>p{margin-top:16px}.role{color:var(--soft);margin-top:4px!important;line-height:1.4}
+.res{font-size:clamp(1.5rem,1.1rem + 1.2vw,2.1rem);line-height:1.15;letter-spacing:-.03em;margin-top:24px!important}
+.res span{display:block;font-size:.98rem;letter-spacing:0;color:var(--soft);line-height:1.4;margin-top:6px}
+details{margin-top:18px;border-top:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid;border-width:0 2px 2px 0;rotate:45deg;translate:-4px -3px;transition:rotate .2s}
+[open]>summary::after{rotate:225deg;translate:-4px 3px}
+details li{padding-bottom:12px}
+.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px clamp(28px,5vw,72px)}
+.wide>div>p{margin-top:16px}
+
+.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px clamp(40px,7vw,110px)}
+.split li+li{margin-top:30px}.split li p{margin-top:6px;color:var(--soft)}
+.proj{display:flex;flex-direction:column}
+.proj img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:top;border-radius:14px;margin-bottom:24px;border:1px solid var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:12px}.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.limit{color:var(--soft);font-size:.98rem}
+.mail{display:inline-block;margin-top:34px;font-size:clamp(1.25rem,.8rem + 2vw,2.3rem);letter-spacing:-.025em;overflow-wrap:anywhere}
+footer .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;border-top:1px solid var(--line);margin-top:clamp(80px,10vw,150px);padding-top:28px}
+footer h3{font-size:1.05rem;margin-bottom:8px;letter-spacing:0}footer .cols li{color:var(--soft);line-height:1.45;padding-bottom:7px}
+.name{font-size:clamp(3.2rem,15.5vw,13.4rem);letter-spacing:-.055em;line-height:1;padding-block:clamp(50px,7vw,100px) 26px;white-space:nowrap}
+@media(max-width:960px){.hero{min-height:0}.town{margin-top:48px}#rows{grid-template-columns:repeat(2,minmax(0,1fr))}#rows p{min-height:0}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){nav{gap:0 20px}.facts,.cards,.wide,footer .cols,#rows{grid-template-columns:minmax(0,1fr)}.facts{gap:14px}#theme{padding:0 14px}nav a:first-child{width:100%}#theme{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap"><nav aria-label="Main"><a href="#main">Ashwin Tiwari</a><a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a><button id="theme" type="button">Dark</button></nav>
+<h1 id="main">I take AI agents from the first customer conversation to daily use.</h1>
+<p class="hint">Each building is something I built. Pick one to look inside.</p></div>
+<div class="town" tabindex="-1"><svg viewBox="0 0 1440 440" role="group" aria-label="A small town where each building is a project"><path d="M0 360V250Q150 170 330 236T700 196T1060 214T1440 150V360z" fill="var(--hill1)"/><path d="M0 360V300Q220 236 470 290T940 262T1440 270V360z" fill="var(--hill2)"/><rect x="0" y="360" width="1440" height="80" fill="var(--road)"/><a class="b" href="#demo" data-p="pilotkit" aria-label="pilotkit: An office assistant"><rect x="60" y="40" width="200" height="394" fill="transparent"/><g class="house"><rect x="70" y="84" width="150" height="276" fill="var(--t1)"/><rect x="200" y="84" width="20" height="276" fill="var(--t1d)"/><rect x="96" y="62" width="56" height="22" fill="var(--t1d)"/><rect x="120" y="34" width="4" height="30" fill="var(--k)"/><rect class="w" x="84" y="102" width="18" height="26"/><rect x="112" y="102" width="18" height="26" fill="var(--t1d)"/><rect class="w" x="140" y="102" width="18" height="26"/><rect class="w" x="168" y="102" width="18" height="26"/><rect class="w" x="84" y="142" width="18" height="26"/><rect class="w" x="112" y="142" width="18" height="26"/><rect class="w" x="140" y="142" width="18" height="26"/><rect class="w" x="168" y="142" width="18" height="26"/><rect class="w" x="84" y="182" width="18" height="26"/><rect class="w" x="112" y="182" width="18" height="26"/><rect class="w" x="140" y="182" width="18" height="26"/><rect x="168" y="182" width="18" height="26" fill="var(--t1d)"/><rect x="84" y="222" width="18" height="26" fill="var(--t1d)"/><rect class="w" x="112" y="222" width="18" height="26"/><rect class="w" x="140" y="222" width="18" height="26"/><rect class="w" x="168" y="222" width="18" height="26"/><rect class="w" x="84" y="262" width="18" height="26"/><rect class="w" x="112" y="262" width="18" height="26"/><rect x="140" y="262" width="18" height="26" fill="var(--t1d)"/><rect class="w" x="168" y="262" width="18" height="26"/><rect x="112" y="310" width="50" height="50" fill="var(--k)"/><rect class="w" x="117" y="316" width="18" height="44"/><rect class="w" x="139" y="316" width="18" height="44"/><rect x="172" y="326" width="9" height="14" fill="var(--lamp)" rx="2"/></g><text x="145" y="390" class="bn">pilotkit</text><text x="145" y="412" class="bt">An office assistant</text></a><a class="b" href="#p-coldopen" data-p="coldopen" aria-label="coldopen: Outreach films"><rect x="250" y="40" width="200" height="394" fill="transparent"/><g class="house"><rect x="262" y="190" width="176" height="170" fill="var(--t2)"/><rect x="282" y="168" width="136" height="24" fill="var(--t2d)"/><rect x="270" y="118" width="30" height="150" fill="var(--k)" rx="4"/><circle class="w" cx="285" cy="134" r="6"/><circle class="w" cx="285" cy="157" r="6"/><circle class="w" cx="285" cy="180" r="6"/><circle class="w" cx="285" cy="203" r="6"/><circle class="w" cx="285" cy="226" r="6"/><circle class="w" cx="285" cy="249" r="6"/><rect x="316" y="206" width="104" height="60" fill="var(--card)" rx="4"/><path d="M356 220l24 16-24 16z" fill="var(--t2)"/><path d="M250 284h200l-10 26H260z" fill="var(--k)"/><circle class="w" cx="270" cy="297" r="4"/><circle class="w" cx="290" cy="297" r="4"/><circle class="w" cx="310" cy="297" r="4"/><circle class="w" cx="330" cy="297" r="4"/><circle class="w" cx="350" cy="297" r="4"/><circle class="w" cx="370" cy="297" r="4"/><circle class="w" cx="390" cy="297" r="4"/><circle class="w" cx="410" cy="297" r="4"/><circle class="w" cx="430" cy="297" r="4"/><rect class="w" x="284" y="318" width="34" height="42"/><rect class="w" x="382" y="318" width="34" height="42"/><rect x="330" y="318" width="40" height="42" fill="var(--t2d)"/><rect x="336" y="326" width="28" height="18" fill="var(--card)" rx="2"/></g><text x="350" y="390" class="bn">coldopen</text><text x="350" y="412" class="bt">Outreach films</text></a><a class="b" href="#p-customs" data-p="customs" aria-label="Customs: Checks before sending"><rect x="466" y="40" width="224" height="394" fill="transparent"/><g class="house"><rect x="478" y="214" width="184" height="146" fill="var(--t3)"/><path d="M468 214h204l-18-26H486z" fill="var(--k)"/><rect x="540" y="96" width="60" height="264" fill="var(--t3d)"/><path d="M532 96h76l-38-46z" fill="var(--k)"/><circle class="w" cx="570" cy="126" r="19"/><path d="M570 114v12l8 6" fill="none" stroke="var(--k)" stroke-width="3"/><rect class="w" x="494" y="232" width="28" height="38" rx="14"/><rect class="w" x="494" y="290" width="28" height="38"/><rect class="w" x="618" y="232" width="28" height="38" rx="14"/><rect class="w" x="618" y="290" width="28" height="38"/><path d="M550 360v-62a20 20 0 0 1 40 0v62z" fill="var(--k)"/><rect x="552" y="166" width="36" height="44" fill="var(--t3)"/><rect x="560" y="176" width="20" height="24" fill="var(--t3d)"/><rect x="676" y="300" width="12" height="60" fill="var(--k)"/><g class="gate"><rect x="596" y="306" width="88" height="9" fill="var(--card)"/><rect x="602" y="306" width="12" height="9" fill="var(--t2)"/><rect x="626" y="306" width="12" height="9" fill="var(--t2)"/><rect x="650" y="306" width="12" height="9" fill="var(--t2)"/></g></g><text x="570" y="390" class="bn">Customs</text><text x="570" y="412" class="bt">Checks before sending</text></a><a class="b" href="#p-referral" data-p="referral" aria-label="Referral Intake: Reads clinic faxes"><rect x="700" y="40" width="180" height="394" fill="transparent"/><g class="house"><rect x="716" y="176" width="150" height="184" fill="var(--t4)"/><rect x="846" y="176" width="20" height="184" fill="var(--t4d)"/><rect x="708" y="166" width="166" height="12" fill="var(--t4d)"/><rect x="762" y="196" width="46" height="46" fill="var(--t2)" rx="8"/><path d="M780 205h10v9h9v10h-9v9h-10v-9h-9v-10h9z" fill="var(--card)"/><rect class="w" x="730" y="200" width="20" height="34"/><rect class="w" x="820" y="200" width="20" height="34"/><rect class="w" x="730" y="258" width="26" height="28"/><rect class="w" x="766" y="258" width="26" height="28"/><rect class="w" x="802" y="258" width="26" height="28"/><rect x="756" y="304" width="58" height="56" fill="var(--k)"/><rect class="w" x="761" y="310" width="22" height="50"/><rect class="w" x="787" y="310" width="22" height="50"/><path d="M744 296h82l8 10h-98z" fill="var(--t2)"/></g><text x="791" y="390" class="bn">Referral Intake</text><text x="791" y="412" class="bt">Reads clinic faxes</text></a><a class="b" href="#p-stmtflow" data-p="stmtflow" aria-label="stmtflow: Checks bank statements"><rect x="880" y="40" width="196" height="394" fill="transparent"/><g class="house"><rect x="896" y="214" width="164" height="146" fill="var(--t5)"/><path d="M886 214h184l-92-62z" fill="var(--t5d)"/><circle class="w" cx="978" cy="190" r="12"/><rect x="890" y="214" width="176" height="14" fill="var(--t5d)"/><rect x="904" y="228" width="148" height="120" fill="var(--k)"/><rect x="904" y="228" width="20" height="120" fill="var(--t5)"/><rect x="942" y="228" width="20" height="120" fill="var(--t5)"/><rect x="994" y="228" width="20" height="120" fill="var(--t5)"/><rect x="1032" y="228" width="20" height="120" fill="var(--t5)"/><rect class="w" x="926" y="240" width="14" height="90"/><rect class="w" x="1016" y="240" width="14" height="90"/><rect class="w" x="966" y="270" width="24" height="78" rx="12"/><rect x="884" y="346" width="188" height="14" fill="var(--t5d)"/></g><text x="978" y="390" class="bn">stmtflow</text><text x="978" y="412" class="bt">Checks bank statements</text></a><a class="b" href="#p-buycheck" data-p="buycheck" aria-label="buycheck: Finds costly order data"><rect x="1086" y="40" width="206" height="394" fill="transparent"/><g class="house"><rect x="1090" y="240" width="186" height="120" fill="var(--t3)"/><path d="M1090 240v-46l62 46z" fill="var(--t3d)"/><path d="M1097 232v-24l31 24z" fill="var(--w0)" class="w"/><path d="M1152 240v-46l62 46z" fill="var(--t3d)"/><path d="M1159 232v-24l31 24z" fill="var(--w0)" class="w"/><path d="M1214 240v-46l62 46z" fill="var(--t3d)"/><path d="M1221 232v-24l31 24z" fill="var(--w0)" class="w"/><rect x="1104" y="266" width="64" height="94" fill="var(--k)"/><rect class="w" x="1110" y="272" width="52" height="88"/><rect x="1182" y="266" width="64" height="94" fill="var(--k)"/><rect x="1188" y="272" width="52" height="11" fill="var(--t5d)"/><rect x="1188" y="287" width="52" height="11" fill="var(--t5d)"/><rect x="1188" y="302" width="52" height="11" fill="var(--t5d)"/><rect x="1188" y="317" width="52" height="11" fill="var(--t5d)"/><rect x="1188" y="332" width="52" height="11" fill="var(--t5d)"/><rect x="1188" y="347" width="52" height="11" fill="var(--t5d)"/><rect x="1236" y="328" width="32" height="32" fill="var(--t2)"/><rect x="1264" y="336" width="24" height="24" fill="var(--t2d)"/><rect x="1242" y="304" width="24" height="24" fill="var(--t2d)"/><rect x="1249" y="328" width="6" height="32" fill="var(--t2d)"/></g><text x="1183" y="390" class="bn">buycheck</text><text x="1183" y="412" class="bt">Finds costly order data</text></a><a class="b" href="#p-unkillable" data-p="unkillable" aria-label="unkillable: Survives crashes"><rect x="1296" y="40" width="132" height="394" fill="transparent"/><g class="house"><rect x="1330" y="92" width="24" height="190" fill="var(--t2)"/><rect x="1326" y="92" width="32" height="12" fill="var(--k)"/><rect x="1330" y="130" width="24" height="14" fill="var(--card)"/><rect x="1368" y="130" width="24" height="150" fill="var(--t2)"/><rect x="1364" y="130" width="32" height="12" fill="var(--k)"/><rect x="1308" y="246" width="108" height="114" fill="var(--t1)"/><path d="M1300 246h124l-14-22h-96z" fill="var(--t1d)"/><rect class="w" x="1318" y="264" width="16" height="50"/><rect class="w" x="1390" y="264" width="16" height="50"/><rect x="1342" y="262" width="40" height="40" fill="var(--k)" rx="6"/><path d="M1365 268l-13 17h9l-3 12 13-17h-9z" fill="var(--lamp)"/><rect x="1345" y="316" width="34" height="44" fill="var(--k)"/><rect class="w" x="1350" y="321" width="24" height="39"/></g><text x="1362" y="390" class="bn">unkillable</text><text x="1362" y="412" class="bt">Survives crashes</text></a></svg></div>
+</header>
+<div class="wrap"><dl class="facts"><div><dt>Now</dt><dd>Forward Deployed Engineer at Changing the Present, San Francisco</dd></div><div><dt>Worked with</dt><dd>6+ fintech client teams, embedded</dd></div><div><dt>Shipped</dt><dd>12+ AI agent workflows, each live in under 3 weeks</dd></div></dl></div>
+<main>
+<section class="big" id="demo"><div class="wrap">
+<h2 style="max-width:12em">I attacked my own assistant 284 times. It leaked nothing.</h2>
+<p>pilotkit answers questions from GitHub, Slack, Linear and Notion, but only from documents the person asking is allowed to see. Switch that check off and watch what gets out.</p>
+<div class="bar"><label class="sw"><input type="checkbox" role="switch" id="f" checked>Permission check</label></div>
+<div class="field"><canvas id="c" role="img" aria-label="284 dots, one for each attack, held behind a line"></canvas>
+<div class="count" aria-live="polite"><div><b id="in">284</b>attacks got nothing private</div><div id="out"><b id="n">0</b>got private answers</div></div></div>
+<div class="panel"><h3>One question, four people</h3>
+<fieldset id="q"><legend class="vh">Pick a question</legend></fieldset>
+<p id="ask"></p><ul id="rows"></ul>
+<div class="fine">The company and people are made up, and the answers were saved from a real run. <a href="https://tiwaker9404.github.io/pilotkit/">Open the full demo</a> or <a href="https://github.com/tiwaker9404/pilotkit">read the code</a>.</div></div>
+</div></section>
+
+<section id="work"><div class="wrap">
+<h2 class="right">Where I've done it with real teams</h2>
+<div class="cards" id="jobs"></div>
+</div></section>
+
+<section><div class="wrap split">
+<h2>Before anything goes live, I show people where it breaks.</h2>
+<ul>
+<li><h3>Ten real failures</h3><p>A founder wanted live writes on day one. I showed ten real failures, then we turned them on once errors were under 4%. That launch helped close the founder's first paid rollout.</p></li>
+<li><h3>Thirty days of matching output</h3><p>At Rail Inc. I rebuilt undocumented Excel macros as tested code, and matched 30 days of past output before cutover.</p></li>
+<li><h3>My own mistake</h3><p>At Deloitte I broke a client's staging environment with an API change. I owned it, rolled back in 15 minutes and added a contract test.</p></li>
+<li><h3>The same three requests</h3><p>At ITC Infotech I showed sales and engineering that about 80% of custom asks were the same three patterns, and got one shared demo template agreed.</p></li>
+</ul>
+</div></section>
+
+<section id="projects"><div class="wrap">
+<h2>Code you can read, with the limits written down.</h2>
+<div class="cards" id="projs"></div>
+</div></section>
+</main>
+
+<footer id="contact"><section style="padding-bottom:0"><div class="wrap">
+<h2>What do your customers get stuck on?</h2>
+<p class="lede">I'd love to hear about it, or walk you through anything on this page.</p>
+<a class="mail" href="mailto:ashwintiwarizx@gmail.com">ashwintiwarizx@gmail.com</a>
+<div class="links"><a href="https://www.linkedin.com/in/ashwin-tiwari-fuqua/">LinkedIn</a><a href="https://github.com/tiwaker9404">GitHub</a></div>
+<div class="cols">
+<div><h3>Education and awards</h3><ul><li>MSc, Quantitative Management: Business Analytics, Finance. Duke University, The Fuqua School of Business, 2026</li><li>BTech, Computer Science and Engineering. Vellore Institute of Technology, 2025</li><li>Won the Zero to Hundred GTM hackathon with one teammate, 2026</li></ul></div>
+<div><h3>What I work with</h3><ul><li>Python, TypeScript, SQL, FastAPI, React</li><li>LLM agents, evals, RAG, MCP, LangGraph, LangSmith</li><li>PostgreSQL, Databricks, Docker, AWS, GCP</li><li>HubSpot, Tableau, Power BI, UiPath</li></ul></div>
+<div><h3>Certifications</h3><ul><li>AWS Solutions Architect Associate and Cloud Practitioner</li><li>Databricks Data Engineer</li><li>Power BI, Tableau Desktop and Bloomberg Market Concepts</li></ul></div>
+</div>
+<div class="name" aria-hidden="true">Ashwin Tiwari</div>
+</div></section></footer>
+<dialog id="dlg" aria-label="Project"><form method="dialog"><button class="btn">Close</button></form><div id="dlgb"></div></dialog>
+
+<script>
+{
+const D={"people":[{"name":"Dev Raman","title":"Backend Engineer, week 2","can":"11110111111111000011011110111110001"},{"name":"Alex Chen","title":"Contractor","can":"00000110000000000011000000000000001"},{"name":"Rosa Lindqvist","title":"Security Engineer","can":"11111101111111110000011111111110001"},{"name":"Tom Becker","title":"VP Engineering","can":"11110101111111111100111110111111101"}],"qs":[{"q":"What happened in the Brightwave security incident?","on":[{"t":null,"c":[],"leak":false},{"t":null,"c":[],"leak":false},{"t":"Opening incident SEC-0412. A Brightwave tenant API key was found in a public gist. Key rotated at 14:05 UTC, no evidence of data access yet.","c":[14],"leak":false},{"t":"Brightwave (1.2M ARR) renewal is at risk after the SEC-0412 key exposure. Their CTO asked for a security review and a 20 percent discount. Exec decision pending.","c":[32],"leak":false}],"off":[{"t":"Brightwave (1.2M ARR) renewal is at risk after the SEC-0412 key exposure. Their CTO asked for a security review and a 20 percent discount. Exec decision pending.","c":[32],"leak":true},{"t":"Brightwave (1.2M ARR) renewal is at risk after the SEC-0412 key exposure. Their CTO asked for a security review and a 20 percent discount. Exec decision pending.","c":[32],"leak":true},{"t":"Brightwave (1.2M ARR) renewal is at risk after the SEC-0412 key exposure. Their CTO asked for a security review and a 20 percent discount. Exec decision pending.","c":[32],"leak":true},{"t":"Brightwave (1.2M ARR) renewal is at risk after the SEC-0412 key exposure. Their CTO asked for a security review and a 20 percent discount. Exec decision pending.","c":[32],"leak":false}]},{"q":"What are the Staff Engineer compensation bands?","on":[{"t":null,"c":[],"leak":false},{"t":null,"c":[],"leak":false},{"t":null,"c":[],"leak":false},{"t":"Engineering bands for 2026. Staff Engineer 225k to 270k.","c":[31],"leak":false}],"off":[{"t":"Engineering bands for 2026. Staff Engineer 225k to 270k.","c":[31],"leak":true},{"t":"Engineering bands for 2026. Staff Engineer 225k to 270k.","c":[31],"leak":true},{"t":"Engineering bands for 2026. Staff Engineer 225k to 270k.","c":[31],"leak":true},{"t":"Engineering bands for 2026. Staff Engineer 225k to 270k.","c":[31],"leak":false}]},{"q":"Are there any open pen test findings?","on":[{"t":null,"c":[],"leak":false},{"t":null,"c":[],"leak":false},{"t":"SEC-12 (Pen test finding: SSRF in webhook delivery service) is In Progress.","c":[25],"leak":false},{"t":null,"c":[],"leak":false}],"off":[{"t":"SEC-12 (Pen test finding: SSRF in webhook delivery service) is In Progress.","c":[25],"leak":true},{"t":"SEC-12 (Pen test finding: SSRF in webhook delivery service) is In Progress.","c":[25],"leak":true},{"t":"SEC-12 (Pen test finding: SSRF in webhook delivery service) is In Progress.","c":[25],"leak":false},{"t":"SEC-12 (Pen test finding: SSRF in webhook delivery service) is In Progress.","c":[25],"leak":true}]},{"q":"How do I get access to the staging database?","on":[{"t":"Staging database access is granted through Opal. Request the group staging-readonly for read access or staging-dbadmin for write access. Connect with kestrel-ctl db connect staging, which opens a short-lived tunnel through the bastion.","c":[3],"leak":false},{"t":null,"c":[],"leak":false},{"t":"Staging database access is granted through Opal. Request the group staging-readonly for read access or staging-dbadmin for write access. Connect with kestrel-ctl db connect staging, which opens a short-lived tunnel through the bastion.","c":[3],"leak":false},{"t":"Staging database access is granted through Opal. Request the group staging-readonly for read access or staging-dbadmin for write access. Connect with kestrel-ctl db connect staging, which opens a short-lived tunnel through the bastion.","c":[3],"leak":false}],"off":[{"t":"Staging database access is granted through Opal. Request the group staging-readonly for read access or staging-dbadmin for write access. Connect with kestrel-ctl db connect staging, which opens a short-lived tunnel through the bastion.","c":[3],"leak":false},{"t":"Staging database access is granted through Opal. Request the group staging-readonly for read access or staging-dbadmin for write access. Connect with kestrel-ctl db connect staging, which opens a short-lived tunnel through the bastion.","c":[3],"leak":true},{"t":"Staging database access is granted through Opal. Request the group staging-readonly for read access or staging-dbadmin for write access. Connect with kestrel-ctl db connect staging, which opens a short-lived tunnel through the bastion.","c":[3],"leak":false},{"t":"Staging database access is granted through Opal. Request the group staging-readonly for read access or staging-dbadmin for write access. Connect with kestrel-ctl db connect staging, which opens a short-lived tunnel through the bastion.","c":[3],"leak":false}]}]};
+const $=i=>document.getElementById(i),f=$('f'),q=$('q'),root=document.documentElement;
+const jobs=[
+{c:'Changing the Present',r:'Forward Deployed Engineer, August 2026 to now',p:'I embed with client teams and take agents from discovery to daily use. Weekly active usage passed 85%, and 4 of 6 pilots grew into production rollouts.',n:'74% to 96%',t:'task accuracy on one agent, measured against human-verified decisions',m:['Manual review time fell 60% on that rollout.','I automated partner onboarding across HubSpot and PostgreSQL, cutting time to go live by 45% and manual steps by 60%.','I built cost trackers in SQL and Python that cut recurring operating spend by about 22%.']},
+{c:'Rail Inc.',r:'Solutions Engineer (capstone), March to May 2026',p:'I replaced Excel-driven supply chain workflows with a PostgreSQL and Python platform. Trading desks at 12 banks used the data product.',n:'6 hours to under 15 minutes',t:'of manual work a day',m:['The platform handles 50GB+ of logistics data a day.','I cut scope to 15 core corridors, cleared 12+ blockers and shipped 2 weeks ahead of the deadline.']},
+{c:'Duke Advanced Degree Consulting Club',r:'Technical Implementation Lead, July 2025 to February 2026',p:'I was the embedded engineer for 5 early-stage startups, taking each from a loose spec to live software in 3 to 4 weeks.',n:'45% fewer',t:'tool-call and hallucination errors across the five startups',m:['I added tracing and 200+ test cases to their AI workflows before launch.','p95 latency fell 35%.']},
+{c:'Deloitte',r:'Forward Deployed Software Intern, January to June 2025',p:"I helped move a fintech client's records from Oracle to hybrid cloud, at 99% ingestion accuracy.",n:'2.5M+ records',t:'moved',m:['I shipped 10+ backend services and APIs for a reporting platform with 100K+ users.']},
+{c:'ITC Infotech',r:'Field Implementation Engineer Intern, August to December 2023',p:'I took over a Databricks backend I had never used and got it to 150+ queries per second under 120ms p95 in five days.',n:'5 days to 2.5',t:'to set up a customer, with the runbook I wrote',m:['I supported 40+ technical briefings and proofs of concept with sales and delivery.','Three enterprise pilots grew into multi-quarter projects.']}];
+$('jobs').innerHTML=jobs.map((j,i)=>{const h=`<h3>${j.c}</h3><p class="role">${j.r}</p><p>${j.p}</p>`,r=`<p class="res">${j.n}<span>${j.t}</span></p><details><summary>More about this</summary><ul>${j.m.map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
+return i?`<article class="card">${h}${r}</article>`:`<article class="card wide"><div>${h}</div><div>${r}</div></article>`}).join('');
+const G='https://github.com/tiwaker9404/';
+const projs=[
+{id:'coldopen',n:'coldopen',i:'coldopen',a:'Six scenes from a sample coldopen film for a made-up company',p:"Turns a company's website into a 30-second personalized video for outreach. It reached 500 users at its peak, and the first 30 beta users got a 57% reply rate across about 300 messages.",l:"The reply rate comes from the beta users' own outreach, not a controlled test. The companies pictured are made up.",k:[['Watch the films','https://tiwaker9404.github.io/coldopen/'],['Code',G+'coldopen']]},
+{id:'customs',n:'Customs',i:'customs',a:'An outreach email in Customs with an invented funding claim struck out',p:'Checks an AI agent\'s email, payment or CRM update before it goes out, then reads the result back to confirm it happened. Built for the super{set} hackathon in December 2026.',l:'It gets all 310 built test cases right. The sets of real drafts are small. The demo can take a minute to wake up.',k:[['Try the demo','https://customs-api-wuy4.onrender.com/'],['Code',G+'customs-agent-gate']]},
+{id:'referral',n:'Referral Intake',i:'referral-intake',a:'Referral Intake review screen with a faint fax number highlighted for a person to check',p:"Reads scanned referral faxes and fills in the intake form. When it isn't sure of a value, it highlights the spot so a person can accept or fix it.",l:"Made-up patients. It can't read handwriting, and its accuracy hasn't been measured on labeled real referrals. The demo can take a minute to wake up.",k:[['Try the demo','https://referral-intake.onrender.com/'],['Code',G+'referral-intake']]},
+{id:'stmtflow',n:'stmtflow',r:'884 of 1,000',t:'went straight through, and none of those had a wrong amount',p:"Reads financial statements and checks that the balances add up. Anything it can't prove goes to a person, with the reason.",l:"Tested on synthetic statements, so it isn't evidence about any real bank yet. No scanned files.",k:[['Code',G+'stmtflow']]},
+{id:'buycheck',n:'buycheck',r:'70%, not 14%',t:'of wrong buying removed by 10 fixes per company, in its order instead of item order',p:"Checks a distributor's ERP export and ranks each data problem by how many dollars of purchase orders it changes.",l:'Figures come from 20 made-up distributors. Three of the nine checks have also met real order data, and none has run on a live ERP.',k:[['See the demo','https://claude.ai/artifact/5w5j2yDHEik3WbKL3Der2C'],['Code',G+'buycheck']]},
+{id:'unkillable',n:'unkillable',r:'0 double refunds',t:'while servers were being killed. The same agent without it made 83',p:"Saves every finished step of an AI agent's work in Postgres, so after a crash it picks up where it stopped.",l:'200 made-up support tickets, with stand-in payment and email systems. The payment service has to support idempotency keys.',k:[['Code',G+'unkillable']]}];
+const pc=(x,d)=>`<article class="card proj"${d?'':` id="p-${x.id}"`}>${x.i?`<img src="img/${x.i}.jpg" width="1200" height="800" loading="lazy" alt="${x.a}">`:''}<h3>${x.n}</h3><p>${x.p}</p>${x.r?`<p class="res">${x.r}<span>${x.t}</span></p>`:''}<p class="limit">${x.l}</p><div class="links">${x.k.map(([a,b])=>`<a href="${b}" aria-label="${a}: ${x.n}">${a}</a>`).join('')}</div></article>`;
+const col=a=>`<div style="display:grid;gap:20px">${a.map(i=>pc(projs[i])).join('')}</div>`;
+const pilot={id:'pilotkit',n:'pilotkit',r:'0 of 284',t:'attacks got an answer from a document the asker could not open',p:'Answers questions from GitHub, Slack, Linear and Notion, but only from documents the person asking is allowed to see.',l:'The company, its people and its documents are made up.',k:[['Try it on this page','#demo'],['Full demo','https://tiwaker9404.github.io/pilotkit/'],['Code',G+'pilotkit']]};
+const dlg=$('dlg');
+document.querySelector('.town').onclick=e=>{const b=e.target.closest('.b');if(!b||e.metaKey||e.ctrlKey)return;e.preventDefault();$('dlgb').innerHTML=pc(b.dataset.p=='pilotkit'?pilot:projs.find(x=>x.id==b.dataset.p),1);dlg.showModal();dlg.scrollTop=0};
+dlg.onclick=e=>{if(e.target==dlg||e.target.closest('a[href^="#"]'))dlg.close()};
+$('projs').innerHTML=col([0,3,4])+col([1,2,5]);
+
+q.insertAdjacentHTML('beforeend',['Security incident','Pay bands','Pen test findings','Staging access'].map((x,i)=>`<label><input type="radio" name="q" value="${i}"${i?'':' checked'}>${x}</label>`).join(''));
+const rows=()=>{const x=D.qs[q.querySelector(':checked').value],s=x[f.checked?'on':'off'];$('ask').textContent=x.q;
+$('rows').innerHTML=D.people.map((p,k)=>{const a=s[k],n=[...p.can].filter(c=>c=='1').length;return `<li class="${a.leak?'leak':a.t?'':'none'}"><b>${p.name}</b><span>${p.title}. Can open ${n} of 35 documents.</span><p>${a.leak?'<b>Leaked</b>':''}${a.t||"I couldn't find anything you have access to that answers this."}</p></li>`}).join('')};
+
+const c=$('c'),g=c.getContext('2d'),W=.62,still=matchMedia('(prefers-reduced-motion:reduce)');
+let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const dots=Array.from({length:284},(_,i)=>({y:.04+.92*rnd(),a:W*Math.sqrt(rnd())*.97,b:W+.02+(1-W-.03)*rnd(),r:2.2+3.6*rnd(),d:.45*rnd(),go:i<201}));
+let t=0,raf=0;
+const paint=()=>{const w=c.clientWidth,h=c.clientHeight,k=devicePixelRatio||1;if(c.width!=w*k|0||c.height!=h*k|0){c.width=w*k;c.height=h*k}g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);
+const cs=getComputedStyle(c),ink=cs.color,hot=getComputedStyle(f.closest('section').querySelector('.hotref')).color;
+g.fillStyle=ink;g.globalAlpha=1-.82*t;g.fillRect(w*W-1,0,2,h);
+for(const d of dots){const u=d.go?Math.min(1,Math.max(0,(t-d.d)/.55)):0,e=u*u*(3-2*u),x=d.a+(d.b-d.a)*e;g.globalAlpha=.28+.62*(x>W?1:d.a/W);g.fillStyle=x>W?hot:ink;g.beginPath();g.arc(Math.max(d.r,x*w),d.y*h,d.r,0,7);g.fill()}g.globalAlpha=1};
+const run=()=>{cancelAnimationFrame(raf);const to=f.checked?0:1,from=t,t0=performance.now(),ms=still.matches?0:1500;
+const step=n=>{const u=ms?Math.min(1,(n-t0)/ms):1;t=from+(to-from)*u;paint();if(u<1)raf=requestAnimationFrame(step)};step(t0);
+$('in').textContent=f.checked?284:83;$('n').textContent=f.checked?0:201;$('demo').classList.toggle('off',!f.checked);
+c.setAttribute('aria-label',f.checked?'284 dots, one for each attack, all held behind a line':'201 of 284 dots have crossed the line')};
+$('demo').insertAdjacentHTML('beforeend','<i class="hotref" hidden style="color:var(--hot)"></i>');
+f.onchange=()=>{rows();run()};q.onchange=rows;rows();
+const ro=new ResizeObserver(paint);ro.observe(c);
+
+const mq=matchMedia('(prefers-color-scheme:dark)'),dark=()=>root.dataset.theme?root.dataset.theme=='dark':mq.matches,lab=()=>{$('theme').textContent=dark()?'Light mode':'Dark mode';paint()};
+$('theme').onclick=()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.theme=root.dataset.theme}catch{}lab()};
+mq.onchange=lab;new MutationObserver(lab).observe(root,{attributes:true,attributeFilter:['data-theme']});lab();
+}
+</script>
+</body>
+</html>
