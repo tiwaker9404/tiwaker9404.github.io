@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>passedit — what a check on an agent's SQL actually catches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@500;700;800&family=Sofia+Sans:wght@300..800&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stone:#eff0ec; --card:#f7f8f4; --ink:#1b1d18; --soft:#5e635a;
+    --line:#d3d6cd; --ochre:#8a6512; --ochre-soft:#e8e0c9; --red:#a3301b;
+    --pale:#c8cbc0;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--stone); color:var(--ink);
+       font-family:"Sofia Sans",system-ui,sans-serif; font-size:17.5px;
+       line-height:1.58; font-variant-numeric:tabular-nums}
+  .wrap{max-width:1060px; margin:0 auto; padding:0 24px; min-width:0}
+  h1,h2{font-family:"Sofia Sans Extra Condensed",system-ui,sans-serif;
+        line-height:1; margin:0; letter-spacing:.004em}
+  h1{font-size:clamp(2.8rem,8vw,5.2rem); font-weight:800; text-transform:none}
+  h2{font-size:clamp(1.8rem,4vw,2.6rem); font-weight:700}
+  h3{font-family:"Sofia Sans",sans-serif; font-size:1rem; font-weight:700; margin:0}
+  p{margin:.7em 0}
+  .num{font-family:"Red Hat Mono",ui-monospace,monospace}
+  a{color:var(--ochre)}
+
+  header{padding:58px 0 22px}
+  .kicker{color:var(--soft); font-size:.95rem; margin:0 0 10px}
+  .lede{font-size:clamp(1.05rem,2.1vw,1.26rem); max-width:60ch; color:#2a2e26; margin-top:16px}
+
+  .grid{background:var(--card); border:1px solid var(--line); padding:20px 18px 14px; margin-top:28px}
+  .cells{display:flex; flex-wrap:wrap; gap:3px; align-content:flex-start}
+  .cells i{width:12px; height:12px; display:block; background:var(--pale)}
+  .cells i.blocked{background:var(--ochre)}
+  .cells i.caught{background:#b9bdb0}
+  .cells i.harm{background:var(--red)}
+  .gkey{display:flex; flex-wrap:wrap; gap:16px; color:var(--soft); font-size:.86rem; margin-top:14px}
+  .sw{display:inline-block; width:11px; height:11px; vertical-align:-1px; margin-right:6px}
+
+  .readout{display:flex; flex-wrap:wrap; gap:16px 36px; margin:24px 0 4px; align-items:flex-end}
+  .fig{font-family:"Red Hat Mono",monospace; font-size:clamp(1.7rem,4.4vw,2.5rem);
+       font-weight:600; line-height:1; color:var(--ochre)}
+  .fig.bad{color:var(--red)}
+  .fig span{display:block; font-family:"Sofia Sans",sans-serif; font-size:.4em;
+            font-weight:400; color:var(--soft); margin-top:7px}
+
+  .controls{display:flex; flex-wrap:wrap; gap:18px 30px; margin:26px 0 8px}
+  .cgroup{display:flex; flex-wrap:wrap; gap:7px; align-items:center}
+  .cgroup b{font-weight:400; color:var(--soft); font-size:.9rem; margin-right:3px}
+  button{font:inherit; font-size:.9rem; font-family:"Red Hat Mono",monospace;
+         background:transparent; color:var(--ink); border:1px solid var(--line);
+         padding:5px 10px; cursor:pointer; border-radius:2px}
+  button:hover{border-color:var(--ochre)}
+  button[aria-pressed="true"]{background:var(--ochre); color:#f7f8f4; border-color:var(--ochre)}
+  button:focus-visible{outline:2px solid var(--ochre); outline-offset:2px}
+
+  section{padding:44px 0; border-top:1px solid var(--line)}
+  .intro{max-width:64ch; color:#2a2e26}
+
+  .tablewrap{overflow-x:auto; min-width:0; max-width:100%}
+  table{width:100%; border-collapse:collapse; margin-top:18px; font-size:.95rem}
+  th,td{text-align:right; padding:9px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
+  th:first-child,td:first-child{text-align:left; white-space:normal; min-width:10rem}
+  thead th{color:var(--soft); font-weight:500; font-size:.82rem; border-bottom:1px solid var(--ink)}
+  tbody td{font-family:"Red Hat Mono",monospace}
+  tbody td:first-child{font-family:"Sofia Sans",sans-serif}
+  tr.best td{background:var(--ochre-soft)}
+  tr.best td:first-child{font-weight:700}
+  tr.dim td{color:var(--soft)}
+  tr.here td:first-child::after{content:" ← showing"; color:var(--ochre); font-size:.8rem}
+
+  .defbar{display:flex; height:26px; margin-top:6px; border:1px solid var(--line)}
+  .defbar span{display:block; height:100%}
+  .deflist{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+           gap:6px 18px; margin-top:12px; font-size:.86rem; color:var(--soft)}
+  .deflist b{color:var(--ink); font-weight:600; font-family:"Red Hat Mono",monospace}
+  .deflist .sw{width:10px; height:10px}
+
+  .note{background:var(--card); border-left:3px solid var(--ochre); padding:14px 18px;
+        margin-top:22px; max-width:68ch}
+  .note p{margin:.35em 0}
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:34px}
+  .pair > div{min-width:0}
+  @media (max-width:820px){.pair{grid-template-columns:1fr; gap:8px}}
+  @media (max-width:700px){
+    body{font-size:16.5px}
+    th,td{padding:8px 6px; font-size:.87rem}
+    th:first-child,td:first-child{min-width:8.5rem}
+    .wrap{padding:0 16px}
+    .cells i{width:10px; height:10px}
+  }
+  footer{padding:36px 0 70px; color:var(--soft); font-size:.9rem; border-top:1px solid var(--line)}
+  footer ul{padding-left:18px; max-width:70ch}
+  footer li{margin:.4em 0}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="kicker">passedit · a model, not a product · every figure here is invented</p>
+  <h1>The gate blocked 1,121 bad queries.<br>Most of the wrong answers still went out.</h1>
+  <p class="lede">A data agent writes a query and a check compares it with the company's
+  approved metric definitions before it runs. Both numbers above are true in the same
+  simulated year, and a deployment reports the first one.</p>
+</header>
+
+<div class="grid">
+  <div class="cells" id="cells"></div>
+  <div class="gkey">
+    <span><i class="sw" style="background:var(--ochre)"></i>stopped before it ran</span>
+    <span><i class="sw" style="background:#b9bdb0"></i>went out, somebody spotted it</span>
+    <span><i class="sw" style="background:var(--red)"></i>went out and cost money</span>
+    <span id="cellNote"></span>
+  </div>
+</div>
+
+<div class="readout">
+  <div class="fig" id="figCost">0<span>the year costs</span></div>
+  <div class="fig bad" id="figOut">0<span>wrong answers reach somebody</span></div>
+  <div class="fig" id="figBlocked">0<span>queries stopped</span></div>
+</div>
+
+<div class="controls">
+  <div class="cgroup"><b>setting</b><span id="modeBtns"></span></div>
+  <div class="cgroup"><b>the layer describes</b><span id="covBtns"></span></div>
+  <div class="cgroup"><b>a failed retry costs</b><span id="escBtns"></span></div>
+</div>
+<p class="intro" id="readNote"></p>
+
+<section>
+  <h2>What still goes out, by what the agent got wrong</h2>
+  <p class="intro">Three of the six are the kind a metric definition can see. The other
+  three are not, and no amount of describing the warehouse reaches them.</p>
+  <div class="defbar" id="defbar"></div>
+  <div class="deflist" id="deflist"></div>
+  <div class="note" id="defNote"></div>
+</section>
+
+<section>
+  <h2>Every setting at these conditions</h2>
+  <div class="tablewrap"><table>
+    <thead><tr>
+      <th>setting</th><th>the year</th><th>harm</th><th>friction</th>
+      <th>wrong out</th><th>blocked</th><th>of those, correct</th>
+    </tr></thead>
+    <tbody id="planBody"></tbody>
+  </table></div>
+  <div class="note" id="planNote"></div>
+</section>
+
+<section>
+  <div class="pair">
+    <div>
+      <h2>The ceiling</h2>
+      <p class="intro">Describe more of the warehouse and the gate catches more.
+      Up to a point it cannot pass, because the defects it is blind to do not care
+      how well the metrics are documented.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>described</th><th>no gate</th><th>can prove</th><th>cannot clear</th><th>wrong out</th></tr></thead>
+        <tbody id="covBody"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2>Which setting to run</h2>
+      <p class="intro">Refusing what the layer cannot clear is right or wrong depending
+      on one number nobody measures: what happens to a correct query the agent cannot
+      re-write on its own.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>a failed retry</th><th>can prove</th><th>cannot clear</th><th>better</th></tr></thead>
+        <tbody id="escBody"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="note" id="sweepNote"></div>
+</section>
+
+<footer>
+  <h3>What this is not</h3>
+  <ul id="caveats"></ul>
+  <p id="settingsLine"></p>
+</footer>
+
+</div>
+<script>
+const DATA = {"settings": {"asked": 31200, "wrong": 3618, "months": 12, "retry_fixes": 0.74, "correction": 140, "cells": 360, "per_cell": 10.1, "audience": {"glance": {"share": 0.58, "cost": 0, "noticed": 0.1}, "decision": {"share": 0.29, "cost": 900, "noticed": 0.35}, "recurring": {"share": 0.1, "cost": 4200, "noticed": 0.6}, "external": {"share": 0.03, "cost": 23000, "noticed": 0.5}}, "defects": {"wrong_filter": {"rate": 0.028, "sight": "where covered"}, "wrong_grain": {"rate": 0.021, "sight": "where covered"}, "stale_column": {"rate": 0.009, "sight": "where covered"}, "unapproved_calc": {"rate": 0.019, "sight": "only in strict"}, "fan_out_join": {"rate": 0.016, "sight": "never"}, "wrong_question": {"rate": 0.024, "sight": "never"}}}, "coverages": [30, 45, 62, 80, 95, 100], "escalations": [0, 25, 95, 250, 600], "modes": ["off", "observe", "standard", "strict", "hindsight"], "labels": {"off": "no gate", "observe": "watch and log", "standard": "block what it can prove", "strict": "refuse what it cannot clear", "hindsight": "hindsight"}, "grid": {"30|off": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "30|observe": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "30|standard": {"0": {"wrong_total": 3648, "cells": {"blocked": 53, "caught": 72, "harm": 235}, "total": 2366493, "harm": 2263850, "friction": 102643, "shipped": 3115, "noticed": 730, "blocked": 533, "blocked_ok": 0, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 53, "caught": 72, "harm": 235}, "total": 2369968, "harm": 2263850, "friction": 106118, "shipped": 3115, "noticed": 730, "blocked": 533, "blocked_ok": 0, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 53, "caught": 72, "harm": 235}, "total": 2379698, "harm": 2263850, "friction": 115848, "shipped": 3115, "noticed": 730, "blocked": 533, "blocked_ok": 0, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 53, "caught": 72, "harm": 235}, "total": 2401243, "harm": 2263850, "friction": 137393, "shipped": 3115, "noticed": 730, "blocked": 533, "blocked_ok": 0, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 53, "caught": 72, "harm": 235}, "total": 2449893, "harm": 2263850, "friction": 186043, "shipped": 3115, "noticed": 730, "blocked": 533, "blocked_ok": 0, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "30|strict": {"0": {"wrong_total": 3648, "cells": {"blocked": 70, "caught": 69, "harm": 221}, "total": 2279472, "harm": 2163050, "friction": 116422, "shipped": 2937, "noticed": 694, "blocked": 20019, "blocked_ok": 19307, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 382, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 70, "caught": 69, "harm": 221}, "total": 2409522, "harm": 2163050, "friction": 246472, "shipped": 2937, "noticed": 694, "blocked": 20019, "blocked_ok": 19307, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 382, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 70, "caught": 69, "harm": 221}, "total": 2773662, "harm": 2163050, "friction": 610612, "shipped": 2937, "noticed": 694, "blocked": 20019, "blocked_ok": 19307, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 382, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 70, "caught": 69, "harm": 221}, "total": 3579972, "harm": 2163050, "friction": 1416922, "shipped": 2937, "noticed": 694, "blocked": 20019, "blocked_ok": 19307, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 382, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 70, "caught": 69, "harm": 221}, "total": 5400672, "harm": 2163050, "friction": 3237622, "shipped": 2937, "noticed": 694, "blocked": 20019, "blocked_ok": 19307, "by_defect": {"wrong_filter": 642, "wrong_grain": 460, "stale_column": 198, "unapproved_calc": 382, "fan_out_join": 494, "wrong_question": 760}}}, "30|hindsight": {"0": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "25": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "95": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "250": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "600": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}}, "45|off": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "45|observe": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "45|standard": {"0": {"wrong_total": 3648, "cells": {"blocked": 80, "caught": 66, "harm": 214}, "total": 2131301, "harm": 2037700, "friction": 93601, "shipped": 2834, "noticed": 663, "blocked": 814, "blocked_ok": 0, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 80, "caught": 66, "harm": 214}, "total": 2136620, "harm": 2037700, "friction": 98920, "shipped": 2834, "noticed": 663, "blocked": 814, "blocked_ok": 0, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 80, "caught": 66, "harm": 214}, "total": 2151513, "harm": 2037700, "friction": 113813, "shipped": 2834, "noticed": 663, "blocked": 814, "blocked_ok": 0, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 80, "caught": 66, "harm": 214}, "total": 2184489, "harm": 2037700, "friction": 146789, "shipped": 2834, "noticed": 663, "blocked": 814, "blocked_ok": 0, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 80, "caught": 66, "harm": 214}, "total": 2258951, "harm": 2037700, "friction": 221251, "shipped": 2834, "noticed": 663, "blocked": 814, "blocked_ok": 0, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "45|strict": {"0": {"wrong_total": 3648, "cells": {"blocked": 106, "caught": 60, "harm": 194}, "total": 1986308, "harm": 1885825, "friction": 100483, "shipped": 2573, "noticed": 606, "blocked": 16244, "blocked_ok": 15168, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 299, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 106, "caught": 60, "harm": 194}, "total": 2092240, "harm": 1885825, "friction": 206415, "shipped": 2573, "noticed": 606, "blocked": 16244, "blocked_ok": 15168, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 299, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 106, "caught": 60, "harm": 194}, "total": 2388847, "harm": 1885825, "friction": 503022, "shipped": 2573, "noticed": 606, "blocked": 16244, "blocked_ok": 15168, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 299, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 106, "caught": 60, "harm": 194}, "total": 3045621, "harm": 1885825, "friction": 1159796, "shipped": 2573, "noticed": 606, "blocked": 16244, "blocked_ok": 15168, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 299, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 106, "caught": 60, "harm": 194}, "total": 4528658, "harm": 1885825, "friction": 2642833, "shipped": 2573, "noticed": 606, "blocked": 16244, "blocked_ok": 15168, "by_defect": {"wrong_filter": 507, "wrong_grain": 356, "stale_column": 156, "unapproved_calc": 299, "fan_out_join": 494, "wrong_question": 760}}}, "45|hindsight": {"0": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "25": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "95": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "250": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "600": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}}, "62|off": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "62|observe": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "62|standard": {"0": {"wrong_total": 3648, "cells": {"blocked": 110, "caught": 59, "harm": 191}, "total": 1894244, "harm": 1809875, "friction": 84369, "shipped": 2527, "noticed": 595, "blocked": 1121, "blocked_ok": 0, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 110, "caught": 59, "harm": 191}, "total": 1901713, "harm": 1809875, "friction": 91838, "shipped": 2527, "noticed": 595, "blocked": 1121, "blocked_ok": 0, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 110, "caught": 59, "harm": 191}, "total": 1922626, "harm": 1809875, "friction": 112751, "shipped": 2527, "noticed": 595, "blocked": 1121, "blocked_ok": 0, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 110, "caught": 59, "harm": 191}, "total": 1968932, "harm": 1809875, "friction": 159057, "shipped": 2527, "noticed": 595, "blocked": 1121, "blocked_ok": 0, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 110, "caught": 59, "harm": 191}, "total": 2073494, "harm": 1809875, "friction": 263619, "shipped": 2527, "noticed": 595, "blocked": 1121, "blocked_ok": 0, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "62|strict": {"0": {"wrong_total": 3648, "cells": {"blocked": 146, "caught": 51, "harm": 163}, "total": 1653251, "harm": 1569425, "friction": 83826, "shipped": 2170, "noticed": 517, "blocked": 11933, "blocked_ok": 10454, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 203, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 146, "caught": 51, "harm": 163}, "total": 1731469, "harm": 1569425, "friction": 162044, "shipped": 2170, "noticed": 517, "blocked": 11933, "blocked_ok": 10454, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 203, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 146, "caught": 51, "harm": 163}, "total": 1950482, "harm": 1569425, "friction": 381057, "shipped": 2170, "noticed": 517, "blocked": 11933, "blocked_ok": 10454, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 203, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 146, "caught": 51, "harm": 163}, "total": 2435438, "harm": 1569425, "friction": 866013, "shipped": 2170, "noticed": 517, "blocked": 11933, "blocked_ok": 10454, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 203, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 146, "caught": 51, "harm": 163}, "total": 3530501, "harm": 1569425, "friction": 1961076, "shipped": 2170, "noticed": 517, "blocked": 11933, "blocked_ok": 10454, "by_defect": {"wrong_filter": 353, "wrong_grain": 252, "stale_column": 107, "unapproved_calc": 203, "fan_out_join": 494, "wrong_question": 760}}}, "62|hindsight": {"0": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "25": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "95": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "250": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "600": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}}, "80|off": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "80|observe": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "80|standard": {"0": {"wrong_total": 3648, "cells": {"blocked": 143, "caught": 51, "harm": 166}, "total": 1628174, "harm": 1554650, "friction": 73524, "shipped": 2196, "noticed": 515, "blocked": 1452, "blocked_ok": 0, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 143, "caught": 51, "harm": 166}, "total": 1637756, "harm": 1554650, "friction": 83106, "shipped": 2196, "noticed": 515, "blocked": 1452, "blocked_ok": 0, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 143, "caught": 51, "harm": 166}, "total": 1664583, "harm": 1554650, "friction": 109933, "shipped": 2196, "noticed": 515, "blocked": 1452, "blocked_ok": 0, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 143, "caught": 51, "harm": 166}, "total": 1723987, "harm": 1554650, "friction": 169337, "shipped": 2196, "noticed": 515, "blocked": 1452, "blocked_ok": 0, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 143, "caught": 51, "harm": 166}, "total": 1858124, "harm": 1554650, "friction": 303474, "shipped": 2196, "noticed": 515, "blocked": 1452, "blocked_ok": 0, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "80|strict": {"0": {"wrong_total": 3648, "cells": {"blocked": 188, "caught": 41, "harm": 131}, "total": 1332774, "harm": 1267575, "friction": 65199, "shipped": 1742, "noticed": 414, "blocked": 7450, "blocked_ok": 5544, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 106, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 188, "caught": 41, "harm": 131}, "total": 1381180, "harm": 1267575, "friction": 113605, "shipped": 1742, "noticed": 414, "blocked": 7450, "blocked_ok": 5544, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 106, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 188, "caught": 41, "harm": 131}, "total": 1516717, "harm": 1267575, "friction": 249142, "shipped": 1742, "noticed": 414, "blocked": 7450, "blocked_ok": 5544, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 106, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 188, "caught": 41, "harm": 131}, "total": 1816836, "harm": 1267575, "friction": 549261, "shipped": 1742, "noticed": 414, "blocked": 7450, "blocked_ok": 5544, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 106, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 188, "caught": 41, "harm": 131}, "total": 2494524, "harm": 1267575, "friction": 1226949, "shipped": 1742, "noticed": 414, "blocked": 7450, "blocked_ok": 5544, "by_defect": {"wrong_filter": 184, "wrong_grain": 135, "stale_column": 62, "unapproved_calc": 106, "fan_out_join": 494, "wrong_question": 760}}}, "80|hindsight": {"0": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "25": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "95": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "250": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "600": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}}, "95|off": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "95|observe": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "95|standard": {"0": {"wrong_total": 3648, "cells": {"blocked": 172, "caught": 44, "harm": 144}, "total": 1417481, "harm": 1352775, "friction": 64706, "shipped": 1908, "noticed": 450, "blocked": 1740, "blocked_ok": 0, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 172, "caught": 44, "harm": 144}, "total": 1428862, "harm": 1352775, "friction": 76087, "shipped": 1908, "noticed": 450, "blocked": 1740, "blocked_ok": 0, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 172, "caught": 44, "harm": 144}, "total": 1460729, "harm": 1352775, "friction": 107954, "shipped": 1908, "noticed": 450, "blocked": 1740, "blocked_ok": 0, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 172, "caught": 44, "harm": 144}, "total": 1531293, "harm": 1352775, "friction": 178518, "shipped": 1908, "noticed": 450, "blocked": 1740, "blocked_ok": 0, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 172, "caught": 44, "harm": 144}, "total": 1690630, "harm": 1352775, "friction": 337855, "shipped": 1908, "noticed": 450, "blocked": 1740, "blocked_ok": 0, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "95|strict": {"0": {"wrong_total": 3648, "cells": {"blocked": 225, "caught": 32, "harm": 103}, "total": 1053686, "harm": 1003900, "friction": 49786, "shipped": 1370, "noticed": 330, "blocked": 3651, "blocked_ok": 1373, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 23, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 225, "caught": 32, "harm": 103}, "total": 1077336, "harm": 1003900, "friction": 73436, "shipped": 1370, "noticed": 330, "blocked": 3651, "blocked_ok": 1373, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 23, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 225, "caught": 32, "harm": 103}, "total": 1143556, "harm": 1003900, "friction": 139656, "shipped": 1370, "noticed": 330, "blocked": 3651, "blocked_ok": 1373, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 23, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 225, "caught": 32, "harm": 103}, "total": 1290186, "harm": 1003900, "friction": 286286, "shipped": 1370, "noticed": 330, "blocked": 3651, "blocked_ok": 1373, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 23, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 225, "caught": 32, "harm": 103}, "total": 1621286, "harm": 1003900, "friction": 617386, "shipped": 1370, "noticed": 330, "blocked": 3651, "blocked_ok": 1373, "by_defect": {"wrong_filter": 42, "wrong_grain": 38, "stale_column": 13, "unapproved_calc": 23, "fan_out_join": 494, "wrong_question": 760}}}, "95|hindsight": {"0": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "25": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "95": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "250": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "600": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}}, "100|off": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "100|observe": {"0": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 0, "caught": 84, "harm": 276}, "total": 2748410, "harm": 2628675, "friction": 119735, "shipped": 3648, "noticed": 855, "blocked": 0, "blocked_ok": 0, "by_defect": {"wrong_filter": 890, "wrong_grain": 663, "stale_column": 280, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "100|standard": {"0": {"wrong_total": 3648, "cells": {"blocked": 181, "caught": 42, "harm": 137}, "total": 1330023, "harm": 1268200, "friction": 61823, "shipped": 1815, "noticed": 429, "blocked": 1833, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 181, "caught": 42, "harm": 137}, "total": 1341942, "harm": 1268200, "friction": 73742, "shipped": 1815, "noticed": 429, "blocked": 1833, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 181, "caught": 42, "harm": 137}, "total": 1375314, "harm": 1268200, "friction": 107114, "shipped": 1815, "noticed": 429, "blocked": 1833, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 181, "caught": 42, "harm": 137}, "total": 1449211, "harm": 1268200, "friction": 181011, "shipped": 1815, "noticed": 429, "blocked": 1833, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 181, "caught": 42, "harm": 137}, "total": 1616073, "harm": 1268200, "friction": 347873, "shipped": 1815, "noticed": 429, "blocked": 1833, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 560, "fan_out_join": 494, "wrong_question": 760}}}, "100|strict": {"0": {"wrong_total": 3648, "cells": {"blocked": 236, "caught": 30, "harm": 94}, "total": 959892, "harm": 915125, "friction": 44767, "shipped": 1255, "noticed": 303, "blocked": 2394, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 494, "wrong_question": 760}}, "25": {"wrong_total": 3648, "cells": {"blocked": 236, "caught": 30, "harm": 94}, "total": 975267, "harm": 915125, "friction": 60142, "shipped": 1255, "noticed": 303, "blocked": 2394, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 494, "wrong_question": 760}}, "95": {"wrong_total": 3648, "cells": {"blocked": 236, "caught": 30, "harm": 94}, "total": 1018317, "harm": 915125, "friction": 103192, "shipped": 1255, "noticed": 303, "blocked": 2394, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 494, "wrong_question": 760}}, "250": {"wrong_total": 3648, "cells": {"blocked": 236, "caught": 30, "harm": 94}, "total": 1113642, "harm": 915125, "friction": 198517, "shipped": 1255, "noticed": 303, "blocked": 2394, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 494, "wrong_question": 760}}, "600": {"wrong_total": 3648, "cells": {"blocked": 236, "caught": 30, "harm": 94}, "total": 1328892, "harm": 915125, "friction": 413767, "shipped": 1255, "noticed": 303, "blocked": 2394, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 494, "wrong_question": 760}}}, "100|hindsight": {"0": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "25": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "95": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "250": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}, "600": {"wrong_total": 3648, "cells": {"blocked": 360, "caught": 0, "harm": 0}, "total": 4743, "harm": 0, "friction": 4743, "shipped": 0, "noticed": 0, "blocked": 3648, "blocked_ok": 0, "by_defect": {"wrong_filter": 0, "wrong_grain": 0, "stale_column": 0, "unapproved_calc": 0, "fan_out_join": 0, "wrong_question": 0}}}}, "autofix": {"coverage_plain": 0.62, "coverage_fixed": 0.674, "total_plain": 1922626, "total_fixed": 1886216, "shipped_plain": 2527, "shipped_fixed": 2477}};
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const el = (t, c, x) => { const n = document.createElement(t);
+  if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
+
+let mode = "standard", cov = 62, esc = 95;
+const at = (m, c, e) => DATA.grid[c + "|" + m][String(e)];
+/* c is whole per cent, as build.py writes the keys */
+const DEF_COLOUR = {wrong_filter:"#6f5210", wrong_grain:"#9c7a21",
+  stale_column:"#c9ab53", unapproved_calc:"#6f7a63", fan_out_join:"#a3301b",
+  wrong_question:"#d9794f"};
+
+/* ---------------- the grid of wrong answers ---------------- */
+function paintCells() {
+  const r = at(mode, cov, esc);
+  const box = document.getElementById("cells");
+  box.textContent = "";
+  for (const cls of ["blocked", "caught", "harm"])
+    for (let i = 0; i < r.cells[cls]; i++) box.appendChild(el("i", cls));
+  document.getElementById("cellNote").textContent =
+    "one square is " + DATA.settings.per_cell + " of the year's " +
+    r.wrong_total.toLocaleString("en-US") + " wrong answers";
+}
+
+/* ---------------- the three figures ---------------- */
+function paintReadout() {
+  const r = at(mode, cov, esc);
+  const off = at("off", cov, esc);
+  document.getElementById("figCost").firstChild.textContent = money(r.total);
+  document.getElementById("figOut").firstChild.textContent =
+    r.shipped.toLocaleString("en-US");
+  document.getElementById("figBlocked").firstChild.textContent =
+    r.blocked.toLocaleString("en-US");
+  const share = off.shipped ? Math.round(r.shipped / off.shipped * 100) : 0;
+  let s = DATA.labels[mode] + ", with " + cov +
+    "% of the warehouse described and a failed retry at " + money(esc) +
+    ": the year costs " + money(r.total) + " against " + money(off.total) +
+    " with no gate at all. " + r.blocked.toLocaleString("en-US") +
+    " queries are stopped, " + r.blocked_ok.toLocaleString("en-US") +
+    " of them correct, and " + r.shipped.toLocaleString("en-US") +
+    " wrong answers still reach somebody, " + share + "% of what reached them before.";
+  document.getElementById("readNote").textContent = s;
+}
+
+/* ---------------- defects ---------------- */
+function paintDefects() {
+  const r = at(mode, cov, esc);
+  const total = Object.values(r.by_defect).reduce((a, b) => a + b, 0);
+  const bar = document.getElementById("defbar");
+  bar.textContent = "";
+  const list = document.getElementById("deflist");
+  list.textContent = "";
+  for (const [name, n] of Object.entries(r.by_defect)) {
+    const s = el("span");
+    s.style.width = total ? (n / total * 100) + "%" : "0%";
+    s.style.background = DEF_COLOUR[name];
+    bar.appendChild(s);
+    const d = el("div");
+    if (!n) d.style.opacity = ".55";
+    const sw = el("i", "sw");
+    sw.style.background = DEF_COLOUR[name];
+    d.appendChild(sw);
+    d.appendChild(el("b", null, String(n)));
+    d.appendChild(document.createTextNode(
+      " " + name.replace(/_/g, " ") + " — seen " +
+      DATA.settings.defects[name].sight));
+    list.appendChild(d);
+  }
+  const blind = r.by_defect.fan_out_join + r.by_defect.wrong_question;
+  const note = document.getElementById("defNote");
+  note.textContent = "";
+  note.appendChild(el("p", null,
+    "At these conditions " + Math.round(blind / Math.max(1, total) * 100) + "% of what " +
+    "gets out — " + blind.toLocaleString("en-US") + " answers — is a fan-out join or the " +
+    "right SQL to the wrong question. A definition of a metric has nothing to say about " +
+    "either, so those two bars do not move when you describe more of the warehouse."));
+  const full = at("standard", 100, esc), part = at("standard", 30, esc);
+  note.appendChild(el("p", null,
+    "Going from 30% described to the whole warehouse takes the gate from " +
+    part.shipped.toLocaleString("en-US") + " wrong answers out to " +
+    full.shipped.toLocaleString("en-US") + ". It never reaches zero and it is not close."));
+}
+
+/* ---------------- tables ---------------- */
+function paintPlans() {
+  const body = document.getElementById("planBody");
+  body.textContent = "";
+  const real = DATA.modes.filter(m => m !== "hindsight");
+  const best = Math.min(...real.map(m => at(m, cov, esc).total));
+  for (const m of DATA.modes) {
+    const r = at(m, cov, esc);
+    const tr = el("tr");
+    const cls = [];
+    if (m !== "hindsight" && r.total === best) cls.push("best");
+    if (m === "hindsight") cls.push("dim");
+    if (m === mode) cls.push("here");
+    tr.className = cls.join(" ");
+    tr.appendChild(el("td", null, DATA.labels[m]));
+    for (const v of [money(r.total), money(r.harm), money(r.friction),
+                     r.shipped.toLocaleString("en-US"),
+                     r.blocked.toLocaleString("en-US"),
+                     r.blocked_ok.toLocaleString("en-US")])
+      tr.appendChild(el("td", null, v));
+    body.appendChild(tr);
+  }
+  const std = at("standard", cov, esc), str = at("strict", cov, esc);
+  const note = document.getElementById("planNote");
+  note.textContent = "";
+  note.appendChild(el("p", null,
+    "Refusing what the layer cannot clear stops " +
+    str.blocked_ok.toLocaleString("en-US") + " correct queries to catch " +
+    (std.shipped - str.shipped).toLocaleString("en-US") +
+    " more wrong ones, which costs " + money(str.friction) + " of friction against " +
+    money(std.friction) + ". At these conditions it is " +
+    (str.total < std.total ? "worth it." : "not worth it.")));
+  note.appendChild(el("p", null,
+    "Hindsight stops exactly the wrong queries and nothing else. It is here to show " +
+    "that nearly all of the bill is reachable in principle, and that none of these " +
+    "settings reaches much of it."));
+}
+
+function paintSweeps() {
+  const cb = document.getElementById("covBody");
+  cb.textContent = "";
+  for (const c of DATA.coverages) {
+    const tr = el("tr");
+    if (c === cov) tr.className = "best";
+    tr.appendChild(el("td", null, c + "%"));
+    for (const v of [money(at("off", c, esc).total), money(at("standard", c, esc).total),
+                     money(at("strict", c, esc).total),
+                     at("standard", c, esc).shipped.toLocaleString("en-US")])
+      tr.appendChild(el("td", null, v));
+    cb.appendChild(tr);
+  }
+  const eb = document.getElementById("escBody");
+  eb.textContent = "";
+  for (const e of DATA.escalations) {
+    const a = at("standard", cov, e).total, b = at("strict", cov, e).total;
+    const tr = el("tr");
+    if (e === esc) tr.className = "best";
+    tr.appendChild(el("td", null, money(e)));
+    tr.appendChild(el("td", null, money(a)));
+    tr.appendChild(el("td", null, money(b)));
+    tr.appendChild(el("td", null, b < a ? "refuse" : "prove"));
+    eb.appendChild(tr);
+  }
+  const worst = DATA.escalations[DATA.escalations.length - 1];
+  const note = document.getElementById("sweepNote");
+  note.textContent = "";
+  note.appendChild(el("p", null,
+    "At a failed retry of " + money(worst) + " the strict setting costs " +
+    money(at("strict", cov, worst).total) + " against " +
+    money(at("off", cov, worst).total) +
+    " for having no gate at all. The same setting that is right at one of these " +
+    "numbers is worse than nothing at another, and the number is a property of the " +
+    "customer's data team, not of the gate."));
+  const a = DATA.autofix;
+  note.appendChild(el("p", null,
+    "Drafting a pull request whenever a gap keeps causing errors takes coverage from " +
+    Math.round(a.coverage_plain * 100) + "% to " + Math.round(a.coverage_fixed * 100) +
+    "% over the year and saves " + money(a.total_plain - a.total_fixed) +
+    ". It compounds, and one year does not show much of that."));
+}
+
+/* ---------------- footer ---------------- */
+function paintFooter() {
+  const s = DATA.settings;
+  const items = [
+    "Not Vuon's product, data, code or customers. Not a real company, question, query, metric, dashboard or price.",
+    "Not advice about data governance, semantic layers or anybody's warehouse. It is arithmetic over a simulator, with no model, no SQL and no AI in it.",
+    "Six kinds of mistake with fixed rates is the whole model. The share a definition cannot see sets the ceiling, and that share is invented.",
+    "Every question is independent. A real agent that fans out a join does it in every query against that table until somebody fixes the model.",
+    "Blocking is a retry, not a conversation. A gate that says why should beat " + Math.round(s.retry_fixes * 100) + "%, and this does not model it improving.",
+    "The rates at which somebody notices a wrong number are a guess, and they decide which mistakes are expensive."
+  ];
+  const ul = document.getElementById("caveats");
+  for (const t of items) ul.appendChild(el("li", null, t));
+  const a = s.audience;
+  document.getElementById("settingsLine").textContent =
+    "Settings: " + s.asked.toLocaleString("en-US") + " questions over " + s.months +
+    " months, " + s.wrong.toLocaleString("en-US") + " of the answers wrong; a wrong number costs " +
+    money(a.glance.cost) + " if nobody acts on it, " + money(a.decision.cost) +
+    " if somebody makes a choice, " + money(a.recurring.cost) +
+    " in a reused dashboard and " + money(a.external.cost) +
+    " outside the building, and is spotted first " + Math.round(a.glance.noticed * 100) +
+    "% to " + Math.round(a.recurring.noticed * 100) + "% of the time; a correction costs " +
+    money(s.correction) + "; the agent fixes " + Math.round(s.retry_fixes * 100) +
+    "% of blocked queries by itself.";
+}
+
+/* ---------------- wiring ---------------- */
+function repaint() { paintCells(); paintReadout(); paintDefects(); paintPlans(); paintSweeps(); }
+
+function buttons(host, values, label, pick, current) {
+  const h = document.getElementById(host);
+  for (const v of values) {
+    const b = el("button", null, label(v));
+    b.setAttribute("aria-pressed", String(v === current()));
+    b.addEventListener("click", () => {
+      pick(v);
+      for (const o of h.querySelectorAll("button"))
+        o.setAttribute("aria-pressed", String(o.textContent === label(v)));
+      repaint();
+    });
+    h.appendChild(b);
+  }
+}
+
+buttons("modeBtns", DATA.modes.filter(m => m !== "hindsight"),
+        m => DATA.labels[m], m => { mode = m; }, () => mode);
+buttons("covBtns", DATA.coverages, c => c + "%", c => { cov = c; }, () => cov);
+buttons("escBtns", DATA.escalations, e => "$" + e, e => { esc = e; }, () => esc);
+repaint();
+paintFooter();
+</script>
+</body>
+</html>
