@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>usedonce — which permissions you can actually take away</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&family=Funnel+Sans:ital,wght@0,300..800;1,300..800&family=Ubuntu+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#e9ece9; --card:#f4f6f3; --ink:#161d18; --soft:#5d6a62;
+    --line:#c9d0c9; --forest:#1e4d3b; --forest-soft:#cfdcd3; --warn:#8a3a22;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Funnel Sans",system-ui,sans-serif; font-size:17px; line-height:1.6;
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px}
+  h1,h2,h3{font-family:"Funnel Display",system-ui,sans-serif; line-height:1.08; margin:0}
+  h1{font-size:clamp(2.1rem,5.4vw,3.5rem); font-weight:700; letter-spacing:-.025em}
+  h2{font-size:clamp(1.4rem,3vw,1.9rem); font-weight:600; letter-spacing:-.018em}
+  h3{font-size:1.05rem; font-weight:600}
+  p{margin:.7em 0}
+  .num{font-family:"Ubuntu Sans Mono",ui-monospace,monospace; font-weight:500}
+  a{color:var(--forest)}
+
+  header{padding:60px 0 20px; border-bottom:1px solid var(--line)}
+  .kicker{color:var(--soft); font-size:.95rem; margin:0 0 14px}
+  .lede{font-size:clamp(1.05rem,2.1vw,1.28rem); max-width:62ch; color:#27322b; margin-top:18px}
+
+  /* ---------------- hero log ---------------- */
+  .hero{padding:34px 0 10px}
+  .heroline{display:flex; flex-wrap:wrap; gap:18px 30px; align-items:flex-end; margin-bottom:18px}
+  .big{font-family:"Ubuntu Sans Mono",monospace; font-size:clamp(2.2rem,6vw,3.3rem);
+       font-weight:600; line-height:1; color:var(--forest)}
+  .big span{font-size:.42em; color:var(--soft); font-weight:500; display:block; margin-top:6px;
+            font-family:"Funnel Sans",sans-serif}
+  .logbox{background:var(--card); border:1px solid var(--line); padding:18px 16px 12px}
+  .logrows{display:flex; flex-direction:column; gap:2px}
+  .logrow{display:grid; grid-template-columns:1fr; height:9px; position:relative;
+          background:#dfe4df}
+  .logrow i{position:absolute; top:0; bottom:0; width:2px; background:#49584f}
+  .logrow.oncall i{background:var(--warn)}
+  .shade{position:absolute; top:0; bottom:0; left:0; background:rgba(30,77,59,.17);
+         border-right:2px solid var(--forest); transition:width .25s}
+  .logscale{display:flex; justify-content:space-between; color:var(--soft);
+            font-size:.78rem; margin-top:8px; font-family:"Ubuntu Sans Mono",monospace}
+  .legend{display:flex; flex-wrap:wrap; gap:14px; color:var(--soft); font-size:.85rem; margin-top:10px}
+  .legend b{font-weight:500; color:var(--ink)}
+  .swatch{display:inline-block; width:10px; height:10px; vertical-align:-1px; margin-right:5px}
+
+  /* ---------------- controls ---------------- */
+  .controls{display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 6px; align-items:center}
+  .controls .cl{color:var(--soft); font-size:.9rem; margin-right:4px}
+  button{
+    font:inherit; font-size:.92rem; font-family:"Ubuntu Sans Mono",monospace;
+    background:transparent; color:var(--ink); border:1px solid var(--line);
+    padding:5px 11px; cursor:pointer; border-radius:2px;
+  }
+  button:hover{border-color:var(--forest)}
+  button[aria-pressed="true"]{background:var(--forest); color:#f4f6f3; border-color:var(--forest)}
+  button:focus-visible{outline:2px solid var(--forest); outline-offset:2px}
+
+  section{padding:46px 0; border-top:1px solid var(--line)}
+  .intro{max-width:64ch; color:#27322b}
+
+  /* ---------------- plan table ---------------- */
+  .tablewrap{overflow-x:auto; -webkit-overflow-scrolling:touch; min-width:0; max-width:100%}
+  .pair > div{min-width:0}
+  section, .hero, header, footer{min-width:0}
+  table{width:100%; border-collapse:collapse; margin-top:20px; font-size:.95rem}
+  th,td{text-align:right; padding:9px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
+  th:first-child,td:first-child{text-align:left; white-space:normal; min-width:11rem}
+  thead th{color:var(--soft); font-weight:500; font-size:.82rem; border-bottom:1px solid var(--ink)}
+  tbody td{font-family:"Ubuntu Sans Mono",monospace}
+  tbody td:first-child{font-family:"Funnel Sans",sans-serif}
+  tr.best td{background:var(--forest-soft)}
+  tr.best td:first-child{font-weight:600}
+  tr.dim td{color:var(--soft)}
+  .bar{display:block; height:10px; background:var(--forest); position:relative}
+  .bar u{position:absolute; right:0; top:0; bottom:0; background:var(--warn); text-decoration:none}
+  .barcell{width:34%; min-width:120px}
+
+  .note{background:var(--card); border-left:3px solid var(--forest); padding:14px 18px;
+        margin-top:24px; max-width:68ch}
+  .note p{margin:.35em 0}
+
+  /* ---------------- small tables ---------------- */
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:34px}
+  @media (max-width:820px){.pair{grid-template-columns:1fr; gap:10px}}
+
+  @media (max-width:700px){
+    body{font-size:16px}
+    .barcell{display:none}
+    th,td{padding:8px 6px; font-size:.88rem}
+    th:first-child,td:first-child{min-width:9rem}
+    .wrap{padding:0 16px}
+    .heroline{gap:14px 20px}
+  }
+  footer{padding:40px 0 70px; color:var(--soft); font-size:.9rem; border-top:1px solid var(--line)}
+  footer ul{padding-left:18px; max-width:70ch}
+  footer li{margin:.4em 0}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="kicker">usedonce · a model, not a product · every figure here is invented</p>
+  <h1>Which permissions you can&nbsp;actually take away</h1>
+  <p class="lede">A proxy watches who reaches for what. A month later you have a list of
+  the access nobody used, and somebody has to decide what to revoke. This prices that
+  decision on a simulated estate, and the usage log turns out to be the easy half.</p>
+</header>
+
+<div class="hero">
+  <div class="heroline">
+    <div class="big" id="bigUnseen">0<span>grants look unused</span></div>
+    <div class="big" id="bigLater">0<span>of those are used in the year after</span></div>
+  </div>
+
+  <div class="logbox">
+    <div class="logrows" id="logrows"></div>
+    <div class="shadewrap" style="position:relative;height:0"></div>
+    <div class="logscale"><span>day 0</span><span>day 182</span><span id="scaleEnd">day 365</span></div>
+    <div class="legend">
+      <span><i class="swatch" style="background:rgba(30,77,59,.3);border:1px solid var(--forest)"></i>the window you watched</span>
+      <span><i class="swatch" style="background:#49584f"></i>a request</span>
+      <span><i class="swatch" style="background:var(--warn)"></i>a request while working an incident</span>
+      <span id="heroCount"></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span class="cl">watch for</span>
+    <span id="windowBtns"></span>
+    <span class="cl">days</span>
+  </div>
+  <p class="intro" id="heroNote"></p>
+</div>
+
+<section>
+  <h2>What each plan costs over the year after</h2>
+  <p class="intro">Exposure left standing plus the breakage the revokes cause.
+  Both are a year of money, averaged over six estates. The bar shows
+  <span style="color:var(--forest);font-weight:600">exposure</span> and
+  <span style="color:var(--warn);font-weight:600">breakage</span> together.</p>
+  <div class="tablewrap"><table>
+    <thead><tr>
+      <th>plan</th><th class="barcell">a year</th><th>total</th>
+      <th>revoked</th><th>denials</th><th>on an incident</th>
+    </tr></thead>
+    <tbody id="planBody"></tbody>
+  </table></div>
+  <div class="note" id="planNote"></div>
+</section>
+
+<section>
+  <div class="pair">
+    <div>
+      <h2>What one flat guess costs</h2>
+      <p class="intro">The rule above scores each grant as exposure cut minus
+      what a denial is assumed to cost. The proxy log cannot say what that is,
+      so somebody picks a number.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>assumed</th><th>a year</th><th>revoked</th><th>on an incident</th></tr></thead>
+        <tbody id="guessBody"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2>The setting it all turns on</h2>
+      <p class="intro">Exposure is not the sum of what an account can reach.
+      Somebody who gets in takes the best thing, then a fraction of the next.
+      That fraction is a guess, and it decides whether pruning the tail is worth
+      anything at all.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>decay</th><th>nobody used it</th><th>errand priced</th><th>hindsight</th></tr></thead>
+        <tbody id="decayBody"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="note" id="sweepNote"></div>
+</section>
+
+<footer>
+  <h3>What this is not</h3>
+  <ul id="caveats"></ul>
+  <p id="settingsLine"></p>
+</footer>
+
+</div>
+<script>
+const DATA = {"settings": {"days": 365, "assumed": 250, "decay": 0.45, "break_cost": {"routine": 90, "month_end": 1400, "incident": 5200, "agent_job": 620}, "reach": {"public": 400, "internal": 4000, "customer": 46000, "secret": 180000}, "trouble": 0.07, "agent_multiplier": 2.4}, "shape": {"grants": 2122, "principals": 52, "agents": 18, "exposure": 2376871}, "windows": [7, 14, 30, 60, 90, 120], "counts": {"7": {"unseen": 1591, "later": 468, "grants": 2122}, "14": {"unseen": 1524, "later": 402, "grants": 2122}, "30": {"unseen": 1357, "later": 234, "grants": 2122}, "60": {"unseen": 1290, "later": 167, "grants": 2122}, "90": {"unseen": 1223, "later": 100, "grants": 2122}, "120": {"unseen": 1208, "later": 86, "grants": 2122}}, "tables": {"7": [{"label": "leave it alone", "total": 2343377, "exposure": 2343377, "breakage": 0, "revoked": 0, "denials": 0, "oncall": 0.0}, {"label": "revoke what nobody used", "total": 4378760, "exposure": 1160620, "breakage": 3218140, "revoked": 75, "denials": 2879, "oncall": 429.8}, {"label": "that, but only customer data or worse", "total": 2223550, "exposure": 1164310, "breakage": 1059240, "revoked": 23, "denials": 920, "oncall": 143.2}, {"label": "worth it, every denial guessed at $250", "total": 1791668, "exposure": 969175, "breakage": 822493, "revoked": 13, "denials": 940, "oncall": 88.5}, {"label": "worth it, each denial priced by its errand", "total": 1549926, "exposure": 1001030, "breakage": 548897, "revoked": 13, "denials": 1034, "oncall": 52.3}, {"label": "hindsight", "total": 1231922, "exposure": 1060174, "breakage": 171748, "revoked": 57, "denials": 846, "oncall": 0.7}], "14": [{"label": "leave it alone", "total": 2343377, "exposure": 2343377, "breakage": 0, "revoked": 0, "denials": 0, "oncall": 0.0}, {"label": "revoke what nobody used", "total": 3726631, "exposure": 1283324, "breakage": 2443307, "revoked": 72, "denials": 2191, "oncall": 322.5}, {"label": "that, but only customer data or worse", "total": 2112861, "exposure": 1285715, "breakage": 827147, "revoked": 22, "denials": 689, "oncall": 115.2}, {"label": "worth it, every denial guessed at $250", "total": 1751277, "exposure": 966976, "breakage": 784302, "revoked": 13, "denials": 871, "oncall": 83.7}, {"label": "worth it, each denial priced by its errand", "total": 1490527, "exposure": 1038670, "breakage": 451857, "revoked": 12, "denials": 951, "oncall": 41.5}, {"label": "hindsight", "total": 1231922, "exposure": 1060174, "breakage": 171748, "revoked": 57, "denials": 846, "oncall": 0.7}], "30": [{"label": "leave it alone", "total": 2343377, "exposure": 2343377, "breakage": 0, "revoked": 0, "denials": 0, "oncall": 0.0}, {"label": "revoke what nobody used", "total": 2106393, "exposure": 1516159, "breakage": 590233, "revoked": 64, "denials": 580, "oncall": 76.5}, {"label": "that, but only customer data or worse", "total": 1680143, "exposure": 1517089, "breakage": 163053, "revoked": 19, "denials": 176, "oncall": 19.2}, {"label": "worth it, every denial guessed at $250", "total": 1591611, "exposure": 963516, "breakage": 628095, "revoked": 12, "denials": 809, "oncall": 59.7}, {"label": "worth it, each denial priced by its errand", "total": 1289684, "exposure": 1088693, "breakage": 200992, "revoked": 11, "denials": 852, "oncall": 5.7}, {"label": "hindsight", "total": 1231922, "exposure": 1060174, "breakage": 171748, "revoked": 57, "denials": 846, "oncall": 0.7}], "60": [{"label": "leave it alone", "total": 2343377, "exposure": 2343377, "breakage": 0, "revoked": 0, "denials": 0, "oncall": 0.0}, {"label": "revoke what nobody used", "total": 1964480, "exposure": 1591390, "breakage": 373090, "revoked": 61, "denials": 344, "oncall": 49.5}, {"label": "that, but only customer data or worse", "total": 1695231, "exposure": 1592038, "breakage": 103193, "revoked": 18, "denials": 104, "oncall": 12.5}, {"label": "worth it, every denial guessed at $250", "total": 1583136, "exposure": 964073, "breakage": 619063, "revoked": 12, "denials": 794, "oncall": 62.3}, {"label": "worth it, each denial priced by its errand", "total": 1276850, "exposure": 1084249, "breakage": 192602, "revoked": 11, "denials": 854, "oncall": 3.7}, {"label": "hindsight", "total": 1231922, "exposure": 1060174, "breakage": 171748, "revoked": 57, "denials": 846, "oncall": 0.7}], "90": [{"label": "leave it alone", "total": 2343377, "exposure": 2343377, "breakage": 0, "revoked": 0, "denials": 0, "oncall": 0.0}, {"label": "revoke what nobody used", "total": 1755710, "exposure": 1639682, "breakage": 116028, "revoked": 58, "denials": 109, "oncall": 15.2}, {"label": "that, but only customer data or worse", "total": 1666672, "exposure": 1640154, "breakage": 26518, "revoked": 17, "denials": 30, "oncall": 3.0}, {"label": "worth it, every denial guessed at $250", "total": 1595893, "exposure": 959916, "breakage": 635977, "revoked": 12, "denials": 791, "oncall": 63.7}, {"label": "worth it, each denial priced by its errand", "total": 1265832, "exposure": 1095665, "breakage": 170167, "revoked": 11, "denials": 838, "oncall": 0.8}, {"label": "hindsight", "total": 1231922, "exposure": 1060174, "breakage": 171748, "revoked": 57, "denials": 846, "oncall": 0.7}], "120": [{"label": "leave it alone", "total": 2343377, "exposure": 2343377, "breakage": 0, "revoked": 0, "denials": 0, "oncall": 0.0}, {"label": "revoke what nobody used", "total": 1743166, "exposure": 1655353, "breakage": 87813, "revoked": 57, "denials": 86, "oncall": 11.8}, {"label": "that, but only customer data or worse", "total": 1676843, "exposure": 1655781, "breakage": 21062, "revoked": 17, "denials": 23, "oncall": 2.7}, {"label": "worth it, every denial guessed at $250", "total": 1585843, "exposure": 965733, "breakage": 620110, "revoked": 12, "denials": 777, "oncall": 60.8}, {"label": "worth it, each denial priced by its errand", "total": 1266640, "exposure": 1097847, "breakage": 168793, "revoked": 11, "denials": 834, "oncall": 0.8}, {"label": "hindsight", "total": 1231922, "exposure": 1060174, "breakage": 171748, "revoked": 57, "denials": 846, "oncall": 0.7}]}, "guesses": [{"assumed": 90, "total": 2251174, "revoked": 16, "oncall": 92.5}, {"assumed": 250, "total": 1591611, "revoked": 12, "oncall": 59.7}, {"assumed": 620, "total": 1489611, "revoked": 9, "oncall": 32.3}, {"assumed": 1400, "total": 1501348, "revoked": 6, "oncall": 11.2}, {"assumed": 2600, "total": 1586276, "revoked": 4, "oncall": 5.7}, {"assumed": 5200, "total": 1715853, "revoked": 3, "oncall": 1.2}], "decays": [{"decay": 0.0, "nobody_used": 1712910, "errand": 1223186, "hindsight": 1223186}, {"decay": 0.25, "nobody_used": 1900288, "errand": 1126134, "hindsight": 1072290}, {"decay": 0.45, "nobody_used": 2106393, "errand": 1289684, "hindsight": 1231922}, {"decay": 0.7, "nobody_used": 2487386, "errand": 1573836, "hindsight": 1485844}, {"decay": 1.0, "nobody_used": 3361475, "errand": 2114692, "hindsight": 1947505}], "hero": [{"days": [29, 120, 211, 302], "errand": "agent_job", "sensitivity": "public", "agent": true}, {"days": [12, 103, 194, 285], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [83, 174, 265, 356], "errand": "incident", "sensitivity": "internal", "agent": true}, {"days": [55, 146, 237, 328], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [32, 123, 214, 305], "errand": "routine", "sensitivity": "public", "agent": false}, {"days": [42, 133, 224, 315], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320, 350], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [24, 54, 84, 114, 144, 174, 204, 234, 264, 294, 324, 354], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [26, 56, 86, 116, 146, 176, 206, 236, 266, 296, 326, 356], "errand": "incident", "sensitivity": "customer", "agent": true}, {"days": [6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 258, 265, 272, 279, 286, 293, 300, 307, 314, 321, 328, 335, 342, 349, 356, 363], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [5, 12, 19, 26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96, 103, 110, 117, 124, 131, 138, 145, 152, 159, 166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 257, 264, 271, 278, 285, 292, 299, 306, 313, 320, 327, 334, 341, 348, 355, 362], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [1, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141, 148, 155, 162, 169, 176, 183, 190, 197, 204, 211, 218, 225, 232, 239, 246, 253, 260, 267, 274, 281, 288, 295, 302, 309, 316, 323, 330, 337, 344, 351, 358], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [6, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 258, 265, 272, 279, 286, 293, 300, 307, 314, 321, 328, 335, 342, 349, 356, 363], "errand": "routine", "sensitivity": "public", "agent": false}, {"days": [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 259, 266, 273, 280, 287, 294, 301, 308, 315, 322, 329, 336, 343, 350, 357, 364], "errand": "routine", "sensitivity": "internal", "agent": true}, {"days": [3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143, 150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 262, 269, 276, 283, 290, 297, 304, 311, 318, 325, 332, 339, 346, 353, 360], "errand": "agent_job", "sensitivity": "customer", "agent": true}, {"days": [1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15, 16, 17, 19, 20, 22, 23, 24, 26, 27, 29, 30, 31, 33, 34, 36, 37, 38, 40, 41, 43, 44, 45, 47, 48, 50, 51, 52, 54, 55, 57, 58, 59, 61, 62, 64, 65, 66, 68, 69, 71, 72, 73, 75, 76, 78, 79, 80, 82, 83, 85, 86, 87, 89, 90, 92, 93, 94, 96, 97, 99, 100, 101, 103, 104, 106, 107, 108, 110, 111, 113, 114, 115, 117, 118, 120, 121, 122, 124, 125, 127, 128, 129, 131, 132, 134, 135, 136, 138, 139, 141, 142, 143, 145, 146, 148, 149, 150, 152, 153, 155, 156, 157, 159, 160, 162, 163, 164, 166, 167, 169, 170, 171, 173, 174, 176, 177, 178, 180, 181, 183, 184, 185, 187, 188, 190, 191, 192, 194, 195, 197, 198, 199, 201, 202, 204, 205, 206, 208, 209, 211, 212, 213, 215, 216, 218, 219, 220, 222, 223, 225, 226, 227, 229, 230, 232, 233, 234, 236, 237, 239, 240, 241, 243, 244, 246, 247, 248, 250, 251, 253, 254, 255, 257, 258, 260, 261, 262, 264, 265, 267, 268, 269, 271, 272, 274, 275, 276, 278, 279, 281, 282, 283, 285, 286, 288, 289, 290, 292, 293, 295, 296, 297, 299, 300, 302, 303, 304, 306, 307, 309, 310, 311, 313, 314, 316, 317, 318, 320, 321, 323, 324, 325, 327, 328, 330, 331, 332, 334, 335, 337, 338, 339, 341, 342, 344, 345, 346, 348, 349, 351, 352, 353, 355, 356, 358, 359, 360, 362, 363], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [1, 2, 3, 5, 6, 8, 9, 10, 12, 13, 15, 16, 17, 19, 20, 22, 23, 24, 26, 27, 29, 30, 31, 33, 34, 36, 37, 38, 40, 41, 43, 44, 45, 47, 48, 50, 51, 52, 54, 55, 57, 58, 59, 61, 62, 64, 65, 66, 68, 69, 71, 72, 73, 75, 76, 78, 79, 80, 82, 83, 85, 86, 87, 89, 90, 92, 93, 94, 96, 97, 99, 100, 101, 103, 104, 106, 107, 108, 110, 111, 113, 114, 115, 117, 118, 120, 121, 122, 124, 125, 127, 128, 129, 131, 132, 134, 135, 136, 138, 139, 141, 142, 143, 145, 146, 148, 149, 150, 152, 153, 155, 156, 157, 159, 160, 162, 163, 164, 166, 167, 169, 170, 171, 173, 174, 176, 177, 178, 180, 181, 183, 184, 185, 187, 188, 190, 191, 192, 194, 195, 197, 198, 199, 201, 202, 204, 205, 206, 208, 209, 211, 212, 213, 215, 216, 218, 219, 220, 222, 223, 225, 226, 227, 229, 230, 232, 233, 234, 236, 237, 239, 240, 241, 243, 244, 246, 247, 248, 250, 251, 253, 254, 255, 257, 258, 260, 261, 262, 264, 265, 267, 268, 269, 271, 272, 274, 275, 276, 278, 279, 281, 282, 283, 285, 286, 288, 289, 290, 292, 293, 295, 296, 297, 299, 300, 302, 303, 304, 306, 307, 309, 310, 311, 313, 314, 316, 317, 318, 320, 321, 323, 324, 325, 327, 328, 330, 331, 332, 334, 335, 337, 338, 339, 341, 342, 344, 345, 346, 348, 349, 351, 352, 353, 355, 356, 358, 359, 360, 362, 363], "errand": "routine", "sensitivity": "internal", "agent": true}, {"days": [195], "errand": "agent_job", "sensitivity": "secret", "agent": true}, {"days": [], "errand": "month_end", "sensitivity": "internal", "agent": false}, {"days": [], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [], "errand": "incident", "sensitivity": "internal", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "public", "agent": true}, {"days": [], "errand": "routine", "sensitivity": "public", "agent": false}, {"days": [], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "internal", "agent": true}, {"days": [], "errand": "routine", "sensitivity": "public", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "internal", "agent": true}, {"days": [], "errand": "routine", "sensitivity": "internal", "agent": true}, {"days": [], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "internal", "agent": true}, {"days": [], "errand": "agent_job", "sensitivity": "customer", "agent": true}, {"days": [], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [], "errand": "month_end", "sensitivity": "public", "agent": false}, {"days": [], "errand": "incident", "sensitivity": "internal", "agent": false}, {"days": [], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [], "errand": "month_end", "sensitivity": "internal", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "internal", "agent": true}, {"days": [], "errand": "routine", "sensitivity": "internal", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "internal", "agent": true}, {"days": [], "errand": "agent_job", "sensitivity": "public", "agent": true}, {"days": [], "errand": "incident", "sensitivity": "public", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "public", "agent": true}, {"days": [], "errand": "routine", "sensitivity": "customer", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "customer", "agent": true}, {"days": [], "errand": "routine", "sensitivity": "public", "agent": false}, {"days": [], "errand": "routine", "sensitivity": "public", "agent": false}, {"days": [], "errand": "routine", "sensitivity": "secret", "agent": false}, {"days": [], "errand": "agent_job", "sensitivity": "internal", "agent": true}, {"days": [], "errand": "incident", "sensitivity": "internal", "agent": false}]};
+
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+
+let window_ = 30;
+
+/* ---------------- hero ---------------- */
+function drawLog() {
+  const box = document.getElementById("logrows");
+  box.textContent = "";
+  for (const row of DATA.hero) {
+    const r = el("div", "logrow" + (row.errand === "incident" ? " oncall" : ""));
+    for (const d of row.days) {
+      const i = el("i");
+      i.style.left = (d / DATA.settings.days * 100) + "%";
+      r.appendChild(i);
+    }
+    box.appendChild(r);
+  }
+  const shade = el("div", "shade");
+  shade.id = "shade";
+  box.style.position = "relative";
+  box.appendChild(shade);
+  document.getElementById("heroCount").textContent =
+    DATA.hero.length + " of " + DATA.shape.grants.toLocaleString("en-US") + " grants shown";
+}
+
+function paintHero() {
+  const c = DATA.counts[String(window_)];
+  document.getElementById("shade").style.width =
+    (window_ / DATA.settings.days * 100) + "%";
+  const un = document.getElementById("bigUnseen");
+  un.firstChild.textContent = c.unseen.toLocaleString("en-US");
+  const la = document.getElementById("bigLater");
+  la.firstChild.textContent = c.later.toLocaleString("en-US");
+  document.getElementById("heroNote").textContent =
+    "Watch for " + window_ + " days and " + c.unseen.toLocaleString("en-US") + " of " +
+    c.grants.toLocaleString("en-US") + " grants go untouched, " +
+    Math.round(c.unseen / c.grants * 100) + "% of the estate. " +
+    c.later.toLocaleString("en-US") + " of them are used in the year after the window closes, " +
+    "and the log cannot tell you which.";
+}
+
+/* ---------------- plan table ---------------- */
+function paintPlans() {
+  const rows = DATA.tables[String(window_)];
+  const worst = Math.max(...Object.values(DATA.tables).flat().map(r => r.total));
+  const best = Math.min(...rows.filter(r => r.label !== "hindsight").map(r => r.total));
+  const body = document.getElementById("planBody");
+  body.textContent = "";
+  for (const r of rows) {
+    const tr = el("tr");
+    if (r.total === best) tr.className = "best";
+    if (r.label === "hindsight") tr.className = "dim";
+    tr.appendChild(el("td", null, r.label));
+    const bc = el("td", "barcell");
+    const bar = el("span", "bar");
+    bar.style.width = (r.total / worst * 100) + "%";
+    const brk = el("u");
+    brk.style.width = r.total ? (r.breakage / r.total * 100) + "%" : "0%";
+    bar.appendChild(brk);
+    bc.appendChild(bar);
+    tr.appendChild(bc);
+    tr.appendChild(el("td", null, money(r.total)));
+    tr.appendChild(el("td", null, r.revoked + "%"));
+    tr.appendChild(el("td", null, r.denials.toLocaleString("en-US")));
+    tr.appendChild(el("td", null, r.oncall.toFixed(1)));
+    body.appendChild(tr);
+  }
+  const by = Object.fromEntries(rows.map(r => [r.label, r]));
+  const nobody = by["revoke what nobody used"];
+  const flat = by["worth it, every denial guessed at $250"];
+  const errand = by["worth it, each denial priced by its errand"];
+  const hind = by["hindsight"];
+  const leave = by["leave it alone"];
+  const note = document.getElementById("planNote");
+  note.textContent = "";
+  note.appendChild(el("p", null,
+    "At " + window_ + " days, revoking everything nobody touched costs " +
+    money(nobody.total) + " a year against " + money(leave.total) +
+    " for leaving it alone" +
+    (nobody.total > leave.total ? ", so it is worse than doing nothing." : ".")));
+  note.appendChild(el("p", null,
+    "The same log, with each denial priced by what it sits on instead of one flat $" +
+    DATA.settings.assumed + ", costs " + money(errand.total) + " against " +
+    money(flat.total) + ". The flat guess revokes a smaller share of the estate and " +
+    "still lands " + flat.oncall.toFixed(1) + " denials a year on somebody working an " +
+    "incident, against " + errand.oncall.toFixed(1) + ". Hindsight, which reads next " +
+    "year's log, costs " + money(hind.total) + "."));
+}
+
+/* ---------------- sweeps ---------------- */
+function paintSweeps() {
+  const gb = document.getElementById("guessBody");
+  gb.textContent = "";
+  const bestGuess = Math.min(...DATA.guesses.map(g => g.total));
+  for (const g of DATA.guesses) {
+    const tr = el("tr");
+    if (g.total === bestGuess) tr.className = "best";
+    tr.appendChild(el("td", null, money(g.assumed)));
+    tr.appendChild(el("td", null, money(g.total)));
+    tr.appendChild(el("td", null, g.revoked + "%"));
+    tr.appendChild(el("td", null, g.oncall.toFixed(1)));
+    gb.appendChild(tr);
+  }
+  const db = document.getElementById("decayBody");
+  db.textContent = "";
+  for (const d of DATA.decays) {
+    const tr = el("tr");
+    if (d.decay === DATA.settings.decay) tr.className = "best";
+    tr.appendChild(el("td", null, d.decay.toFixed(2)));
+    tr.appendChild(el("td", null, money(d.nobody_used)));
+    tr.appendChild(el("td", null, money(d.errand)));
+    tr.appendChild(el("td", null, money(d.hindsight)));
+    db.appendChild(tr);
+  }
+  const cheapest = DATA.guesses.reduce((a, b) => a.total <= b.total ? a : b);
+  const lowest = DATA.guesses[0];
+  const flat0 = DATA.decays.find(d => d.decay === 0);
+  const flat1 = DATA.decays.find(d => d.decay === 1);
+  const here = DATA.decays.find(d => d.decay === DATA.settings.decay);
+  const note = document.getElementById("sweepNote");
+  note.textContent = "";
+  note.appendChild(el("p", null,
+    "Guessing low is the expensive error. $" + lowest.assumed + " is the commonest true " +
+    "cost in the estate and the worst number to assume: " + money(lowest.total) +
+    " against " + money(cheapest.total) + " at $" + cheapest.assumed +
+    ". A rule that stops too late revokes " + lowest.revoked + "% of the estate."));
+  note.appendChild(el("p", null,
+    "And the decay is doing most of the work. At 0, where only each account's worst " +
+    "grant matters, the dumb rule comes within " +
+    money(flat0.nobody_used - flat0.hindsight) + " of hindsight. At 0.45 the gap is " +
+    money(here.nobody_used - here.hindsight) + ", and at 1.0, " +
+    money(flat1.nobody_used - flat1.hindsight) + ". Measuring that number at a real " +
+    "company is worth more than any of the rules above."));
+}
+
+/* ---------------- caveats ---------------- */
+function paintFooter() {
+  const s = DATA.settings;
+  const items = [
+    "Not Formal's product, data or customers. Not a real company, person, agent, resource, incident or price.",
+    "Not security advice, and not a claim about how anybody's least-privilege tooling behaves. It is arithmetic over a simulator, with no model and no AI in it.",
+    "The errand tag is assumed correct. In practice somebody writes it down, and the grants nobody has looked at in two years are the likeliest to be tagged wrong.",
+    "A denial is charged once per use. Real denials come in bursts and the second one is cheaper, because by then somebody is already escalating.",
+    "Hindsight is greedy one account at a time, so it is the cheapest plan this search found, not a proof that none is cheaper.",
+    "Revoking is free here. Re-granting costs nothing and takes no time."
+  ];
+  const ul = document.getElementById("caveats");
+  for (const t of items) ul.appendChild(el("li", null, t));
+  document.getElementById("settingsLine").textContent =
+    "Settings: a denial assumed at " + money(s.assumed) + " against a real " +
+    money(s.break_cost.incident) + " on an incident, " +
+    money(s.break_cost.month_end) + " at the close and " + money(s.break_cost.routine) +
+    " for routine work; the worst resource reaches " + money(s.reach.secret) +
+    "; an account is taken over " + (s.trouble * 100).toFixed(0) +
+    "% of years, an agent " + s.agent_multiplier + "× that; " + s.days +
+    " days counted after the revoke; decay " + s.decay + ". " +
+    DATA.shape.grants.toLocaleString("en-US") + " grants, " + DATA.shape.principals +
+    " accounts, " + DATA.shape.agents + " of them agents, " +
+    money(DATA.shape.exposure) + " of exposure if nothing is revoked.";
+}
+
+/* ---------------- wiring ---------------- */
+function buildButtons() {
+  const host = document.getElementById("windowBtns");
+  for (const w of DATA.windows) {
+    const b = el("button", null, String(w));
+    b.setAttribute("aria-pressed", String(w === window_));
+    b.addEventListener("click", () => {
+      window_ = w;
+      for (const o of host.querySelectorAll("button"))
+        o.setAttribute("aria-pressed", String(Number(o.textContent) === w));
+      paintHero();
+      paintPlans();
+    });
+    host.appendChild(b);
+  }
+}
+
+drawLog();
+buildButtons();
+paintHero();
+paintPlans();
+paintSweeps();
+paintFooter();
+</script>
+</body>
+</html>
