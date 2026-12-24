@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>heldopen — what an empty scanner hour is really made of</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400;500;600&family=Work+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#eceae6;
+  --panel:#f6f5f2;
+  --ink:#15181c;
+  --soft:#5f6168;
+  --rule:#d2cfc8;
+  --green:#10724f;
+  --green-pale:#dae9e2;
+  --scan:#10724f;
+  --short:#b79b3f;
+  --noshow:#9c3c2e;
+  --ot:#5a6b7d;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font-family:'Work Sans',system-ui,sans-serif;font-size:17px;line-height:1.6;
+  font-variant-numeric:tabular-nums;
+}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px;}
+h1,h2,h3{font-family:Antonio,sans-serif;font-weight:500;line-height:1.08;margin:0;}
+
+.top{border-bottom:2px solid var(--ink);padding:24px 0 13px;}
+.top .wrap{display:flex;align-items:baseline;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;}
+.mark{font-family:Antonio,sans-serif;font-size:25px;font-weight:600;
+  letter-spacing:.02em;}
+.mark span{color:var(--green);}
+.standfirst{font-family:'Syne Mono',monospace;font-size:13px;color:var(--soft);}
+
+.hero{padding:50px 0 40px;}
+.hero h1{font-size:clamp(36px,6.2vw,66px);max-width:16ch;}
+.hero p{max-width:60ch;margin:22px 0 0;color:var(--soft);}
+
+/* the year of scanner time, as one bar */
+.year{margin:40px 0 0;}
+.yearbar{display:flex;height:60px;border:1px solid var(--ink);overflow:hidden;}
+.yearbar div{height:100%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;}
+.yearkey{display:flex;flex-wrap:wrap;gap:6px 24px;margin:14px 0 0;font-size:15px;}
+.yearkey span{display:flex;align-items:baseline;gap:8px;color:var(--soft);}
+.yearkey i{width:12px;height:12px;display:inline-block;transform:translateY(1px);}
+.yearkey b{color:var(--ink);font-weight:600;}
+
+.claim{margin:34px 0 0;border-top:2px solid var(--ink);padding-top:22px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;}
+.claim div h3{font-family:Antonio,sans-serif;font-size:clamp(28px,4.4vw,42px);
+  font-weight:600;}
+.claim div:first-child h3{color:var(--soft);}
+.claim div:last-child h3{color:var(--green);}
+.claim p{margin:6px 0 0;font-size:16px;color:var(--soft);}
+
+.panel{background:var(--panel);border:1px solid var(--rule);margin:54px 0;}
+.panel-head{padding:20px 24px;border-bottom:1px solid var(--rule);}
+.panel-head h2{font-size:28px;}
+.panel-head p{margin:8px 0 0;color:var(--soft);font-size:15px;max-width:64ch;}
+
+.controls{border-bottom:1px solid var(--rule);}
+.control{padding:17px 24px;border-bottom:1px solid var(--rule);}
+.control:last-child{border-bottom:0;}
+.control h3{font-family:'Syne Mono',monospace;font-size:12px;font-weight:400;
+  color:var(--soft);margin-bottom:11px;}
+.seg{display:flex;flex-wrap:wrap;gap:6px;}
+.seg button{font-family:'Work Sans',sans-serif;font-size:15px;
+  font-variant-numeric:tabular-nums;padding:7px 13px;border:1px solid var(--rule);
+  background:#fff;color:var(--ink);cursor:pointer;line-height:1.2;}
+.seg button:hover{border-color:var(--green);}
+.seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);
+  color:#fff;}
+.seg button:focus-visible{outline:3px solid var(--green);outline-offset:2px;}
+
+.readout{padding:24px;}
+.headline{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}
+.headline .big{font-family:Antonio,sans-serif;font-size:clamp(40px,7vw,68px);
+  font-weight:600;line-height:1;}
+.headline .per{color:var(--soft);font-size:16px;}
+.verdict{margin:14px 0 0;max-width:66ch;}
+.bar{display:flex;height:30px;border:1px solid var(--ink);overflow:hidden;
+  margin:24px 0 0;}
+.bar div{height:100%;}
+.bar .pad{background:repeating-linear-gradient(135deg,#fff 0 5px,#efeee9 5px 10px);}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;margin:13px 0 0;font-size:14px;
+  color:var(--soft);}
+.key span{display:flex;align-items:center;gap:7px;}
+.key i{width:11px;height:11px;display:inline-block;}
+.key b{color:var(--ink);font-weight:600;}
+
+.tscroll{overflow-x:auto;margin:24px 0 0;}
+table{border-collapse:collapse;width:100%;min-width:300px;font-size:15px;}
+th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--rule);}
+th:first-child,td:first-child{text-align:left;}
+thead th{font-family:'Syne Mono',monospace;font-size:12px;font-weight:400;
+  color:var(--soft);}
+tbody th{font-weight:400;}
+tr.hl td,tr.hl th{background:var(--green-pale);}
+
+section{padding:12px 0 46px;}
+section h2{font-size:30px;margin-bottom:16px;}
+section p{max-width:66ch;}
+section p+p{margin-top:15px;}
+.caution{border-left:4px solid var(--noshow);padding-left:18px;}
+footer{border-top:2px solid var(--ink);padding:26px 0 60px;color:var(--soft);
+  font-size:15px;}
+footer p{max-width:70ch;}
+code{font-family:'Syne Mono',monospace;font-size:14px;background:#e1dfd9;
+  padding:1px 5px;}
+
+@media (max-width:640px){
+  body{font-size:16px;}
+  .claim{grid-template-columns:1fr;gap:18px;}
+  .yearbar{height:48px;}
+  .yearbar div{font-size:11px;}
+  table{font-size:14px;}
+  th,td{padding:8px 5px;}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bar div{transition:width .22s ease;}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <div class="mark">held<span>open</span></div>
+  <div class="standfirst">a simulated year of 14 scanners</div>
+</div></div>
+
+<div class="wrap">
+
+<div class="hero">
+  <h1>Most of an empty scanner is nobody's fault.</h1>
+  <p>Departments overbook against no-shows, because an idle scanner earns
+  nothing. But before you decide how hard to overbook, it is worth asking what
+  the idle time is actually made of. Here is one department's year, with one
+  patient booked per slot.</p>
+
+  <div class="year">
+    <div class="yearbar" id="y-bar"></div>
+    <div class="yearkey" id="y-key"></div>
+  </div>
+
+  <div class="claim">
+    <div>
+      <h3 id="c-kind">—</h3>
+      <p>a year, which is what it is worth to aim those standby patients by
+      exam type instead of at random.</p>
+    </div>
+    <div>
+      <h3 id="c-patient">—</h3>
+      <p>a year, which is what the same number of standbys is worth when aimed
+      at the individual patient who will not arrive.</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Put a standby patient in some slots</h2>
+    <p>Every setting below books about the same number of standbys for a given
+    rate. They differ only in which slots get one, so nothing here wins by
+    simply booking more. Every figure is computed from the simulation.</p>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <h3>standbys, as a share of slots</h3>
+      <div class="seg" id="c-rate" role="group" aria-label="standby rate"></div>
+    </div>
+    <div class="control">
+      <h3>how those standbys are aimed</h3>
+      <div class="seg" id="c-aim" role="group" aria-label="aiming"></div>
+    </div>
+    <div class="control">
+      <h3>share of no-shows who ring ahead</h3>
+      <div class="seg" id="c-notice" role="group" aria-label="notice"></div>
+    </div>
+  </div>
+
+  <div class="readout">
+    <div class="headline">
+      <div class="big" id="r-total">—</div>
+      <div class="per">a year · <span id="r-used">—</span>% of scanner time
+        used · <span id="r-standby">—</span> standbys booked</div>
+    </div>
+    <p class="verdict" id="r-verdict">—</p>
+
+    <div class="bar" id="r-bar" role="img" aria-label="where the money goes"></div>
+    <div class="key" id="r-key"></div>
+
+    <div class="tscroll"><table>
+      <thead><tr><th>the year in hours</th><th>hours</th><th>share of idle</th></tr></thead>
+      <tbody>
+        <tr><th>scanning</th><td id="r-busy">—</td><td>—</td></tr>
+        <tr><th>idle: slots nobody came to</th><td id="r-ns">—</td><td id="r-ns-p">—</td></tr>
+        <tr><th>idle: the day ran short</th><td id="r-short">—</td><td id="r-short-p">—</td></tr>
+        <tr><th>past closing time</th><td id="r-ot">—</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<section>
+  <h2>Why the exam type tells you so little</h2>
+  <p>The kinds really do differ. What they do not do is differ enough. Once the
+  multipliers are normalised so the department books the same total number of
+  standbys, the whole spread is between 0.93 and 1.08 — so moving standbys from
+  one kind to another moves almost nothing.</p>
+  <div class="tscroll"><table id="t-kinds">
+    <thead><tr><th>exam</th><th>no-show rate</th><th>usually finishes early by</th><th>standby multiplier</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p>A department is not a collection of exam types that behave differently
+  enough to exploit. It is a collection of individual patients, and the whole
+  prize is in telling them apart.</p>
+</section>
+
+<section>
+  <h2>The part nothing above can reach</h2>
+  <p>Run a predictor that is right about every patient, overbook at its best
+  rate, and <span id="m-unreach">—</span> idle hours are still there — worth
+  <span id="m-unreachcost">—</span> a year. Not one of them is a patient who
+  failed to arrive. They are days that ended early, because most exams finish
+  inside the slot the schedule gave them, and the schedule cannot know in
+  advance which ones.</p>
+  <p>Closing that gap is a different job from predicting no-shows: it means
+  re-planning the day while it is running, as each exam comes off the table
+  earlier or later than booked. Worth knowing which of the two you are buying.</p>
+</section>
+
+<section>
+  <h2>What this leaves out</h2>
+  <p class="caution">Nothing here is real. The seven exam kinds, their
+  durations, their no-show rates, the $<span id="m-idlehour">—</span> an idle
+  scanner hour, the overtime rate and the cost of a bumped exam are all
+  invented settings. Patients are independent, so no-shows do not cluster by
+  weather, clinic or day of the week. Every scanner is interchangeable. There
+  is no emergency work pushing in, no exam cancelled mid-list, and staffing is
+  a cost per hour rather than a constraint.</p>
+  <p>This models a department's schedule. It says nothing about patients, about
+  care, or about clinical priority, and it is not an argument for or against
+  overbooking.</p>
+</section>
+
+<footer><div>
+  <p><strong>heldopen</strong> — about 300 lines of Python and a benchmark. Run
+  it with <code>python -m heldopen examples/fourteen-scanners.json</code>. 18
+  tests: one correlates 4,000 pairs of random draws and fails above 0.05,
+  because <code>zlib.crc32</code> is linear and salted draws come out
+  correlated; another records a claim I got wrong and corrected, rather than
+  tuning the model until the claim was true.</p>
+</div></footer>
+
+</div>
+
+<script>
+const D = {"grid": {"0|random|0": {"total": 2352653, "idleCost": 2196099, "otCost": 20756, "bumpCost": 0, "backCost": 135798, "idle": 5356, "noshowGap": 1254, "shortGap": 4102, "busy": 29784, "overtime": 140, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|random|38": {"total": 2342691, "idleCost": 2188779, "otCost": 18114, "bumpCost": 0, "backCost": 135798, "idle": 5338, "noshowGap": 796, "shortGap": 4542, "busy": 29784, "overtime": 122, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|random|90": {"total": 2329616, "idleCost": 2179172, "otCost": 14646, "bumpCost": 0, "backCost": 135798, "idle": 5315, "noshowGap": 116, "shortGap": 5199, "busy": 29784, "overtime": 99, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.9"}, "0|kind|0": {"total": 2352653, "idleCost": 2196099, "otCost": 20756, "bumpCost": 0, "backCost": 135798, "idle": 5356, "noshowGap": 1254, "shortGap": 4102, "busy": 29784, "overtime": 140, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|kind|38": {"total": 2342691, "idleCost": 2188779, "otCost": 18114, "bumpCost": 0, "backCost": 135798, "idle": 5338, "noshowGap": 796, "shortGap": 4542, "busy": 29784, "overtime": 122, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|kind|90": {"total": 2329616, "idleCost": 2179172, "otCost": 14646, "bumpCost": 0, "backCost": 135798, "idle": 5315, "noshowGap": 116, "shortGap": 5199, "busy": 29784, "overtime": 99, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.9"}, "0|s40|0": {"total": 2352653, "idleCost": 2196099, "otCost": 20756, "bumpCost": 0, "backCost": 135798, "idle": 5356, "noshowGap": 1254, "shortGap": 4102, "busy": 29784, "overtime": 140, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|s40|38": {"total": 2342691, "idleCost": 2188779, "otCost": 18114, "bumpCost": 0, "backCost": 135798, "idle": 5338, "noshowGap": 796, "shortGap": 4542, "busy": 29784, "overtime": 122, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|s40|90": {"total": 2329616, "idleCost": 2179172, "otCost": 14646, "bumpCost": 0, "backCost": 135798, "idle": 5315, "noshowGap": 116, "shortGap": 5199, "busy": 29784, "overtime": 99, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.9"}, "0|s70|0": {"total": 2352653, "idleCost": 2196099, "otCost": 20756, "bumpCost": 0, "backCost": 135798, "idle": 5356, "noshowGap": 1254, "shortGap": 4102, "busy": 29784, "overtime": 140, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|s70|38": {"total": 2342691, "idleCost": 2188779, "otCost": 18114, "bumpCost": 0, "backCost": 135798, "idle": 5338, "noshowGap": 796, "shortGap": 4542, "busy": 29784, "overtime": 122, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|s70|90": {"total": 2329616, "idleCost": 2179172, "otCost": 14646, "bumpCost": 0, "backCost": 135798, "idle": 5315, "noshowGap": 116, "shortGap": 5199, "busy": 29784, "overtime": 99, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.9"}, "0|s100|0": {"total": 2352653, "idleCost": 2196099, "otCost": 20756, "bumpCost": 0, "backCost": 135798, "idle": 5356, "noshowGap": 1254, "shortGap": 4102, "busy": 29784, "overtime": 140, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|s100|38": {"total": 2342691, "idleCost": 2188779, "otCost": 18114, "bumpCost": 0, "backCost": 135798, "idle": 5338, "noshowGap": 796, "shortGap": 4542, "busy": 29784, "overtime": 122, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.8"}, "0|s100|90": {"total": 2329616, "idleCost": 2179172, "otCost": 14646, "bumpCost": 0, "backCost": 135798, "idle": 5315, "noshowGap": 116, "shortGap": 5199, "busy": 29784, "overtime": 99, "bumped": 0, "standbys": 0, "doubled": 0, "noShows": 5223, "used": "84.9"}, "4|random|0": {"total": 2014608, "idleCost": 1803581, "otCost": 69171, "bumpCost": 5720, "backCost": 136136, "idle": 4399, "noshowGap": 1214, "shortGap": 3185, "busy": 31068, "overtime": 467, "bumped": 11, "standbys": 2659, "doubled": 2465, "noShows": 5223, "used": "87.6"}, "4|random|38": {"total": 1986594, "idleCost": 1783761, "otCost": 62069, "bumpCost": 4680, "backCost": 136084, "idle": 4351, "noshowGap": 774, "shortGap": 3576, "busy": 31069, "overtime": 419, "bumped": 9, "standbys": 2659, "doubled": 2465, "noShows": 5223, "used": "87.7"}, "4|random|90": {"total": 1948261, "idleCost": 1755879, "otCost": 52190, "bumpCost": 4160, "backCost": 136032, "idle": 4283, "noshowGap": 114, "shortGap": 4169, "busy": 31070, "overtime": 353, "bumped": 8, "standbys": 2660, "doubled": 2466, "noShows": 5223, "used": "87.9"}, "4|kind|0": {"total": 2014425, "idleCost": 1805963, "otCost": 67698, "bumpCost": 4680, "backCost": 136084, "idle": 4405, "noshowGap": 1214, "shortGap": 3191, "busy": 31053, "overtime": 457, "bumped": 9, "standbys": 2663, "doubled": 2462, "noShows": 5223, "used": "87.6"}, "4|kind|38": {"total": 1986417, "idleCost": 1786148, "otCost": 60598, "bumpCost": 3640, "backCost": 136032, "idle": 4356, "noshowGap": 774, "shortGap": 3583, "busy": 31053, "overtime": 409, "bumped": 7, "standbys": 2663, "doubled": 2462, "noShows": 5223, "used": "87.7"}, "4|kind|90": {"total": 1947809, "idleCost": 1758063, "otCost": 50646, "bumpCost": 3120, "backCost": 135980, "idle": 4288, "noshowGap": 114, "shortGap": 4174, "busy": 31054, "overtime": 342, "bumped": 6, "standbys": 2664, "doubled": 2463, "noShows": 5223, "used": "87.9"}, "4|s40|0": {"total": 1938088, "idleCost": 1750360, "otCost": 50266, "bumpCost": 1560, "backCost": 135902, "idle": 4269, "noshowGap": 979, "shortGap": 3291, "busy": 31070, "overtime": 340, "bumped": 3, "standbys": 2646, "doubled": 1497, "noShows": 5223, "used": "87.9"}, "4|s40|38": {"total": 1921021, "idleCost": 1737820, "otCost": 45739, "bumpCost": 1560, "backCost": 135902, "idle": 4239, "noshowGap": 611, "shortGap": 3627, "busy": 31070, "overtime": 309, "bumped": 3, "standbys": 2646, "doubled": 1497, "noShows": 5223, "used": "88.0"}, "4|s40|90": {"total": 1895094, "idleCost": 1718770, "otCost": 38862, "bumpCost": 1560, "backCost": 135902, "idle": 4192, "noshowGap": 86, "shortGap": 4106, "busy": 31070, "overtime": 263, "bumped": 3, "standbys": 2646, "doubled": 1497, "noShows": 5223, "used": "88.1"}, "4|s70|0": {"total": 1899309, "idleCost": 1724673, "otCost": 38838, "bumpCost": 0, "backCost": 135798, "idle": 4207, "noshowGap": 802, "shortGap": 3404, "busy": 31056, "overtime": 262, "bumped": 0, "standbys": 2635, "doubled": 741, "noShows": 5223, "used": "88.1"}, "4|s70|38": {"total": 1887874, "idleCost": 1716271, "otCost": 35805, "bumpCost": 0, "backCost": 135798, "idle": 4186, "noshowGap": 499, "shortGap": 3687, "busy": 31056, "overtime": 242, "bumped": 0, "standbys": 2635, "doubled": 741, "noShows": 5223, "used": "88.1"}, "4|s70|90": {"total": 1870783, "idleCost": 1703713, "otCost": 31272, "bumpCost": 0, "backCost": 135798, "idle": 4155, "noshowGap": 71, "shortGap": 4084, "busy": 31056, "overtime": 211, "bumped": 0, "standbys": 2635, "doubled": 741, "noShows": 5223, "used": "88.2"}, "4|s100|0": {"total": 1859693, "idleCost": 1696106, "otCost": 27789, "bumpCost": 0, "backCost": 135798, "idle": 4137, "noshowGap": 632, "shortGap": 3504, "busy": 31051, "overtime": 188, "bumped": 0, "standbys": 2659, "doubled": 0, "noShows": 5223, "used": "88.2"}, "4|s100|38": {"total": 1853663, "idleCost": 1691676, "otCost": 26189, "bumpCost": 0, "backCost": 135798, "idle": 4126, "noshowGap": 398, "shortGap": 3728, "busy": 31051, "overtime": 177, "bumped": 0, "standbys": 2659, "doubled": 0, "noShows": 5223, "used": "88.3"}, "4|s100|90": {"total": 1843139, "idleCost": 1683943, "otCost": 23398, "bumpCost": 0, "backCost": 135798, "idle": 4107, "noshowGap": 56, "shortGap": 4051, "busy": 31051, "overtime": 158, "bumped": 0, "standbys": 2659, "doubled": 0, "noShows": 5223, "used": "88.3"}, "8|random|0": {"total": 1751056, "idleCost": 1459432, "otCost": 130580, "bumpCost": 23920, "backCost": 137124, "idle": 3560, "noshowGap": 1156, "shortGap": 2404, "busy": 32323, "overtime": 882, "bumped": 46, "standbys": 5265, "doubled": 4852, "noShows": 5222, "used": "90.1"}, "8|random|38": {"total": 1702806, "idleCost": 1425080, "otCost": 118346, "bumpCost": 22360, "backCost": 137020, "idle": 3476, "noshowGap": 735, "shortGap": 2741, "busy": 32324, "overtime": 800, "bumped": 43, "standbys": 5266, "doubled": 4853, "noShows": 5222, "used": "90.3"}, "8|random|90": {"total": 1634187, "idleCost": 1376737, "otCost": 101398, "bumpCost": 19240, "backCost": 136812, "idle": 3358, "noshowGap": 110, "shortGap": 3247, "busy": 32327, "overtime": 685, "bumped": 37, "standbys": 5268, "doubled": 4855, "noShows": 5222, "used": "90.6"}, "8|kind|0": {"total": 1758432, "idleCost": 1468846, "otCost": 128542, "bumpCost": 23920, "backCost": 137124, "idle": 3583, "noshowGap": 1156, "shortGap": 2427, "busy": 32286, "overtime": 869, "bumped": 46, "standbys": 5249, "doubled": 4831, "noShows": 5222, "used": "90.0"}, "8|kind|38": {"total": 1709323, "idleCost": 1433863, "otCost": 116080, "bumpCost": 22360, "backCost": 137020, "idle": 3497, "noshowGap": 733, "shortGap": 2764, "busy": 32287, "overtime": 784, "bumped": 43, "standbys": 5250, "doubled": 4832, "noShows": 5222, "used": "90.2"}, "8|kind|90": {"total": 1641376, "idleCost": 1386014, "otCost": 99310, "bumpCost": 19240, "backCost": 136812, "idle": 3381, "noshowGap": 110, "shortGap": 3271, "busy": 32290, "overtime": 671, "bumped": 37, "standbys": 5252, "doubled": 4834, "noShows": 5222, "used": "90.5"}, "8|s40|0": {"total": 1605361, "idleCost": 1361138, "otCost": 96284, "bumpCost": 11440, "backCost": 136500, "idle": 3320, "noshowGap": 786, "shortGap": 2534, "busy": 32331, "overtime": 651, "bumped": 22, "standbys": 5283, "doubled": 3335, "noShows": 5223, "used": "90.7"}, "8|s40|38": {"total": 1578620, "idleCost": 1342596, "otCost": 89722, "bumpCost": 9880, "backCost": 136422, "idle": 3275, "noshowGap": 492, "shortGap": 2783, "busy": 32332, "overtime": 606, "bumped": 19, "standbys": 5283, "doubled": 3335, "noShows": 5223, "used": "90.8"}, "8|s40|90": {"total": 1543564, "idleCost": 1316838, "otCost": 80424, "bumpCost": 9880, "backCost": 136422, "idle": 3212, "noshowGap": 67, "shortGap": 3145, "busy": 32332, "overtime": 543, "bumped": 19, "standbys": 5283, "doubled": 3335, "noShows": 5223, "used": "91.0"}, "8|s70|0": {"total": 1490901, "idleCost": 1282520, "otCost": 69826, "bumpCost": 2600, "backCost": 135954, "idle": 3128, "noshowGap": 478, "shortGap": 2650, "busy": 32344, "overtime": 472, "bumped": 5, "standbys": 5287, "doubled": 2115, "noShows": 5223, "used": "91.2"}, "8|s70|38": {"total": 1478548, "idleCost": 1273444, "otCost": 66550, "bumpCost": 2600, "backCost": 135954, "idle": 3106, "noshowGap": 295, "shortGap": 2811, "busy": 32344, "overtime": 450, "bumped": 5, "standbys": 5287, "doubled": 2115, "noShows": 5223, "used": "91.2"}, "8|s70|90": {"total": 1461286, "idleCost": 1260761, "otCost": 61971, "bumpCost": 2600, "backCost": 135954, "idle": 3075, "noshowGap": 40, "shortGap": 3035, "busy": 32344, "overtime": 419, "bumped": 5, "standbys": 5287, "doubled": 2115, "noShows": 5223, "used": "91.3"}, "8|s100|0": {"total": 1384986, "idleCost": 1207859, "otCost": 41330, "bumpCost": 0, "backCost": 135798, "idle": 2946, "noshowGap": 164, "shortGap": 2782, "busy": 32333, "overtime": 279, "bumped": 0, "standbys": 5264, "doubled": 786, "noShows": 5223, "used": "91.6"}, "8|s100|38": {"total": 1382391, "idleCost": 1205952, "otCost": 40641, "bumpCost": 0, "backCost": 135798, "idle": 2941, "noshowGap": 103, "shortGap": 2838, "busy": 32333, "overtime": 275, "bumped": 0, "standbys": 5264, "doubled": 786, "noShows": 5223, "used": "91.7"}, "8|s100|90": {"total": 1377990, "idleCost": 1202718, "otCost": 39474, "bumpCost": 0, "backCost": 135798, "idle": 2933, "noshowGap": 15, "shortGap": 2918, "busy": 32333, "overtime": 267, "bumped": 0, "standbys": 5264, "doubled": 786, "noShows": 5223, "used": "91.7"}, "11|random|0": {"total": 1623622, "idleCost": 1234642, "otCost": 195254, "bumpCost": 55120, "backCost": 138606, "idle": 3011, "noshowGap": 1112, "shortGap": 1899, "busy": 33308, "overtime": 1319, "bumped": 106, "standbys": 7340, "doubled": 6759, "noShows": 5214, "used": "91.7"}, "11|random|38": {"total": 1555723, "idleCost": 1187030, "otCost": 178841, "bumpCost": 51480, "backCost": 138372, "idle": 2895, "noshowGap": 712, "shortGap": 2183, "busy": 33313, "overtime": 1208, "bumped": 99, "standbys": 7342, "doubled": 6761, "noShows": 5214, "used": "92.0"}, "11|random|90": {"total": 1461253, "idleCost": 1120800, "otCost": 155488, "bumpCost": 46800, "backCost": 138164, "idle": 2734, "noshowGap": 105, "shortGap": 2629, "busy": 33317, "overtime": 1051, "bumped": 90, "standbys": 7343, "doubled": 6762, "noShows": 5216, "used": "92.4"}, "11|kind|0": {"total": 1620941, "idleCost": 1241994, "otCost": 190162, "bumpCost": 50440, "backCost": 138346, "idle": 3029, "noshowGap": 1114, "shortGap": 1916, "busy": 33256, "overtime": 1285, "bumped": 97, "standbys": 7319, "doubled": 6738, "noShows": 5214, "used": "91.7"}, "11|kind|38": {"total": 1553130, "idleCost": 1194828, "otCost": 173910, "bumpCost": 46280, "backCost": 138112, "idle": 2914, "noshowGap": 712, "shortGap": 2202, "busy": 33261, "overtime": 1175, "bumped": 89, "standbys": 7321, "doubled": 6740, "noShows": 5215, "used": "91.9"}, "11|kind|90": {"total": 1461610, "idleCost": 1130384, "otCost": 151202, "bumpCost": 42120, "backCost": 137904, "idle": 2757, "noshowGap": 105, "shortGap": 2652, "busy": 33265, "overtime": 1022, "bumped": 81, "standbys": 7322, "doubled": 6741, "noShows": 5216, "used": "92.3"}, "11|s40|0": {"total": 1434898, "idleCost": 1121671, "otCost": 147242, "bumpCost": 28600, "backCost": 137384, "idle": 2736, "noshowGap": 720, "shortGap": 2016, "busy": 33259, "overtime": 995, "bumped": 55, "standbys": 7205, "doubled": 4984, "noShows": 5222, "used": "92.4"}, "11|s40|38": {"total": 1396657, "idleCost": 1094957, "otCost": 137926, "bumpCost": 26520, "backCost": 137254, "idle": 2671, "noshowGap": 451, "shortGap": 2220, "busy": 33261, "overtime": 932, "bumped": 51, "standbys": 7206, "doubled": 4985, "noShows": 5222, "used": "92.6"}, "11|s40|90": {"total": 1347410, "idleCost": 1060205, "otCost": 125616, "bumpCost": 24440, "backCost": 137150, "idle": 2586, "noshowGap": 63, "shortGap": 2523, "busy": 33263, "overtime": 849, "bumped": 47, "standbys": 7206, "doubled": 4985, "noShows": 5222, "used": "92.8"}, "11|s70|0": {"total": 1290453, "idleCost": 1026401, "otCost": 115566, "bumpCost": 11960, "backCost": 136526, "idle": 2503, "noshowGap": 376, "shortGap": 2128, "busy": 33277, "overtime": 781, "bumped": 23, "standbys": 7214, "doubled": 3628, "noShows": 5223, "used": "93.0"}, "11|s70|38": {"total": 1273035, "idleCost": 1014710, "otCost": 111477, "bumpCost": 10400, "backCost": 136448, "idle": 2475, "noshowGap": 226, "shortGap": 2249, "busy": 33278, "overtime": 753, "bumped": 20, "standbys": 7214, "doubled": 3628, "noShows": 5223, "used": "93.1"}, "11|s70|90": {"total": 1251389, "idleCost": 998805, "otCost": 105735, "bumpCost": 10400, "backCost": 136448, "idle": 2436, "noshowGap": 31, "shortGap": 2405, "busy": 33278, "overtime": 714, "bumped": 20, "standbys": 7214, "doubled": 3628, "noShows": 5223, "used": "93.2"}, "11|s100|0": {"total": 1155074, "idleCost": 933019, "otCost": 82383, "bumpCost": 3640, "backCost": 136032, "idle": 2276, "noshowGap": 37, "shortGap": 2238, "busy": 33281, "overtime": 557, "bumped": 7, "standbys": 7223, "doubled": 2196, "noShows": 5222, "used": "93.6"}, "11|s100|38": {"total": 1153926, "idleCost": 932175, "otCost": 82079, "bumpCost": 3640, "backCost": 136032, "idle": 2274, "noshowGap": 20, "shortGap": 2254, "busy": 33281, "overtime": 555, "bumped": 7, "standbys": 7223, "doubled": 2196, "noShows": 5222, "used": "93.6"}, "11|s100|90": {"total": 1152317, "idleCost": 930993, "otCost": 81652, "bumpCost": 3640, "backCost": 136032, "idle": 2271, "noshowGap": 4, "shortGap": 2267, "busy": 33281, "overtime": 552, "bumped": 7, "standbys": 7223, "doubled": 2196, "noShows": 5222, "used": "93.6"}, "15|random|0": {"total": 1558043, "idleCost": 999432, "otCost": 289121, "bumpCost": 126880, "backCost": 142610, "idle": 2438, "noshowGap": 1058, "shortGap": 1379, "busy": 34516, "overtime": 1954, "bumped": 244, "standbys": 9950, "doubled": 9149, "noShows": 5206, "used": "93.4"}, "15|random|38": {"total": 1461515, "idleCost": 935582, "otCost": 267362, "bumpCost": 116480, "backCost": 142090, "idle": 2282, "noshowGap": 676, "shortGap": 1606, "busy": 34525, "overtime": 1807, "bumped": 224, "standbys": 9953, "doubled": 9152, "noShows": 5209, "used": "93.8"}, "15|random|90": {"total": 1333736, "idleCost": 849947, "otCost": 237829, "bumpCost": 104520, "backCost": 141440, "idle": 2073, "noshowGap": 101, "shortGap": 1972, "busy": 34534, "overtime": 1607, "bumped": 201, "standbys": 9957, "doubled": 9156, "noShows": 5211, "used": "94.3"}, "15|kind|0": {"total": 1547538, "idleCost": 1003351, "otCost": 284551, "bumpCost": 117520, "backCost": 142116, "idle": 2447, "noshowGap": 1062, "shortGap": 1385, "busy": 34475, "overtime": 1923, "bumped": 226, "standbys": 9976, "doubled": 9176, "noShows": 5206, "used": "93.4"}, "15|kind|38": {"total": 1453046, "idleCost": 939896, "otCost": 262769, "bumpCost": 108680, "backCost": 141700, "idle": 2292, "noshowGap": 678, "shortGap": 1614, "busy": 34483, "overtime": 1775, "bumped": 209, "standbys": 9978, "doubled": 9178, "noShows": 5209, "used": "93.8"}, "15|kind|90": {"total": 1328634, "idleCost": 856374, "otCost": 233944, "bumpCost": 97240, "backCost": 141076, "idle": 2089, "noshowGap": 102, "shortGap": 1987, "busy": 34492, "overtime": 1581, "bumped": 187, "standbys": 9982, "doubled": 9182, "noShows": 5211, "used": "94.3"}, "15|s40|0": {"total": 1313180, "idleCost": 852693, "otCost": 241385, "bumpCost": 79040, "backCost": 140062, "idle": 2080, "noshowGap": 668, "shortGap": 1412, "busy": 34551, "overtime": 1631, "bumped": 152, "standbys": 9932, "doubled": 7505, "noShows": 5211, "used": "94.3"}, "15|s40|38": {"total": 1260278, "idleCost": 815920, "otCost": 229130, "bumpCost": 75400, "backCost": 139828, "idle": 1990, "noshowGap": 421, "shortGap": 1569, "busy": 34558, "overtime": 1548, "bumped": 145, "standbys": 9934, "doubled": 7507, "noShows": 5211, "used": "94.6"}, "15|s40|90": {"total": 1189093, "idleCost": 767185, "otCost": 212115, "bumpCost": 70200, "backCost": 139594, "idle": 1871, "noshowGap": 57, "shortGap": 1814, "busy": 34562, "overtime": 1433, "bumped": 135, "standbys": 9935, "doubled": 7507, "noShows": 5213, "used": "94.9"}, "15|s70|0": {"total": 1140953, "idleCost": 745894, "otCost": 201723, "bumpCost": 54600, "backCost": 138736, "idle": 1819, "noshowGap": 330, "shortGap": 1489, "busy": 34544, "overtime": 1363, "bumped": 105, "standbys": 9911, "doubled": 6118, "noShows": 5217, "used": "95.0"}, "15|s70|38": {"total": 1115385, "idleCost": 727922, "otCost": 195792, "bumpCost": 53040, "backCost": 138632, "idle": 1775, "noshowGap": 202, "shortGap": 1573, "busy": 34547, "overtime": 1323, "bumped": 102, "standbys": 9912, "doubled": 6119, "noShows": 5217, "used": "95.1"}, "15|s70|90": {"total": 1081236, "idleCost": 705705, "otCost": 188227, "bumpCost": 48880, "backCost": 138424, "idle": 1721, "noshowGap": 27, "shortGap": 1694, "busy": 34551, "overtime": 1272, "bumped": 94, "standbys": 9913, "doubled": 6119, "noShows": 5218, "used": "95.3"}, "15|s100|0": {"total": 968932, "idleCost": 643288, "otCost": 163976, "bumpCost": 24440, "backCost": 137228, "idle": 1569, "noshowGap": 0, "shortGap": 1569, "busy": 34539, "overtime": 1108, "bumped": 47, "standbys": 9870, "doubled": 4649, "noShows": 5221, "used": "95.7"}, "15|s100|38": {"total": 968932, "idleCost": 643288, "otCost": 163976, "bumpCost": 24440, "backCost": 137228, "idle": 1569, "noshowGap": 0, "shortGap": 1569, "busy": 34539, "overtime": 1108, "bumped": 47, "standbys": 9870, "doubled": 4649, "noShows": 5221, "used": "95.7"}, "15|s100|90": {"total": 968932, "idleCost": 643288, "otCost": 163976, "bumpCost": 24440, "backCost": 137228, "idle": 1569, "noshowGap": 0, "shortGap": 1569, "busy": 34539, "overtime": 1108, "bumped": 47, "standbys": 9870, "doubled": 4649, "noShows": 5221, "used": "95.7"}, "20|random|0": {"total": 1603535, "idleCost": 766961, "otCost": 428556, "bumpCost": 257400, "backCost": 150618, "idle": 1871, "noshowGap": 980, "shortGap": 890, "busy": 36025, "overtime": 2896, "bumped": 495, "standbys": 13229, "doubled": 12148, "noShows": 5189, "used": "95.1"}, "20|random|38": {"total": 1477333, "idleCost": 688773, "otCost": 403006, "bumpCost": 236080, "backCost": 149474, "idle": 1680, "noshowGap": 625, "shortGap": 1055, "busy": 36043, "overtime": 2723, "bumped": 454, "standbys": 13235, "doubled": 12154, "noShows": 5192, "used": "95.5"}, "20|random|90": {"total": 1309512, "idleCost": 581962, "otCost": 367840, "bumpCost": 211640, "backCost": 148070, "idle": 1419, "noshowGap": 97, "shortGap": 1323, "busy": 36066, "overtime": 2485, "bumped": 407, "standbys": 13245, "doubled": 12164, "noShows": 5195, "used": "96.2"}, "20|kind|0": {"total": 1588863, "idleCost": 773401, "otCost": 421329, "bumpCost": 244400, "backCost": 149734, "idle": 1886, "noshowGap": 983, "shortGap": 904, "busy": 35960, "overtime": 2847, "bumped": 470, "standbys": 13239, "doubled": 12155, "noShows": 5189, "used": "95.0"}, "20|kind|38": {"total": 1465801, "idleCost": 696300, "otCost": 396194, "bumpCost": 224640, "backCost": 148668, "idle": 1698, "noshowGap": 626, "shortGap": 1073, "busy": 35979, "overtime": 2677, "bumped": 432, "standbys": 13245, "doubled": 12161, "noShows": 5192, "used": "95.5"}, "20|kind|90": {"total": 1297509, "idleCost": 588718, "otCost": 360781, "bumpCost": 200720, "backCost": 147290, "idle": 1436, "noshowGap": 96, "shortGap": 1340, "busy": 36002, "overtime": 2438, "bumped": 386, "standbys": 13256, "doubled": 12170, "noShows": 5196, "used": "96.2"}, "20|s40|0": {"total": 1339534, "idleCost": 626795, "otCost": 384567, "bumpCost": 182000, "backCost": 146172, "idle": 1529, "noshowGap": 621, "shortGap": 907, "busy": 36070, "overtime": 2598, "bumped": 350, "standbys": 13183, "doubled": 10587, "noShows": 5197, "used": "95.9"}, "20|s40|38": {"total": 1263737, "idleCost": 577771, "otCost": 368246, "bumpCost": 172120, "backCost": 145600, "idle": 1409, "noshowGap": 391, "shortGap": 1018, "busy": 36079, "overtime": 2488, "bumped": 331, "standbys": 13188, "doubled": 10591, "noShows": 5199, "used": "96.2"}, "20|s40|90": {"total": 1163815, "idleCost": 513577, "otCost": 346765, "bumpCost": 158600, "backCost": 144872, "idle": 1253, "noshowGap": 54, "shortGap": 1199, "busy": 36090, "overtime": 2343, "bumped": 305, "standbys": 13192, "doubled": 10594, "noShows": 5201, "used": "96.6"}, "20|s70|0": {"total": 1132819, "idleCost": 505199, "otCost": 343649, "bumpCost": 140400, "backCost": 143572, "idle": 1232, "noshowGap": 309, "shortGap": 923, "busy": 36090, "overtime": 2322, "bumped": 270, "standbys": 13203, "doubled": 9329, "noShows": 5202, "used": "96.7"}, "20|s70|38": {"total": 1095302, "idleCost": 480773, "otCost": 335471, "bumpCost": 135720, "backCost": 143338, "idle": 1173, "noshowGap": 188, "shortGap": 984, "busy": 36094, "overtime": 2267, "bumped": 261, "standbys": 13206, "doubled": 9330, "noShows": 5205, "used": "96.9"}, "20|s70|90": {"total": 1045653, "idleCost": 448576, "otCost": 324597, "bumpCost": 129480, "backCost": 143000, "idle": 1094, "noshowGap": 26, "shortGap": 1069, "busy": 36099, "overtime": 2193, "bumped": 249, "standbys": 13208, "doubled": 9331, "noShows": 5206, "used": "97.1"}, "20|s100|0": {"total": 938854, "idleCost": 385385, "otCost": 303402, "bumpCost": 108160, "backCost": 141908, "idle": 940, "noshowGap": 0, "shortGap": 940, "busy": 36110, "overtime": 2050, "bumped": 208, "standbys": 13202, "doubled": 7994, "noShows": 5208, "used": "97.5"}, "20|s100|38": {"total": 938854, "idleCost": 385385, "otCost": 303402, "bumpCost": 108160, "backCost": 141908, "idle": 940, "noshowGap": 0, "shortGap": 940, "busy": 36110, "overtime": 2050, "bumped": 208, "standbys": 13202, "doubled": 7994, "noShows": 5208, "used": "97.5"}, "20|s100|90": {"total": 938854, "idleCost": 385385, "otCost": 303402, "bumpCost": 108160, "backCost": 141908, "idle": 940, "noshowGap": 0, "shortGap": 940, "busy": 36110, "overtime": 2050, "bumped": 208, "standbys": 13202, "doubled": 7994, "noShows": 5208, "used": "97.5"}, "26|random|0": {"total": 1858009, "idleCost": 568842, "otCost": 597203, "bumpCost": 525200, "backCost": 166764, "idle": 1387, "noshowGap": 902, "shortGap": 486, "busy": 37648, "overtime": 4035, "bumped": 1010, "standbys": 16971, "doubled": 15597, "noShows": 5136, "used": "96.4"}, "26|random|38": {"total": 1702246, "idleCost": 478902, "otCost": 569808, "bumpCost": 488800, "backCost": 164736, "idle": 1168, "noshowGap": 578, "shortGap": 590, "busy": 37682, "overtime": 3850, "bumped": 940, "standbys": 16984, "doubled": 15609, "noShows": 5141, "used": "97.0"}, "26|random|90": {"total": 1486019, "idleCost": 348514, "otCost": 528871, "bumpCost": 446680, "backCost": 161954, "idle": 850, "noshowGap": 91, "shortGap": 759, "busy": 37723, "overtime": 3573, "bumped": 859, "standbys": 17018, "doubled": 15638, "noShows": 5149, "used": "97.8"}, "26|kind|0": {"total": 1820781, "idleCost": 574692, "otCost": 588886, "bumpCost": 492440, "backCost": 164762, "idle": 1402, "noshowGap": 904, "shortGap": 498, "busy": 37577, "overtime": 3979, "bumped": 947, "standbys": 16992, "doubled": 15606, "noShows": 5141, "used": "96.4"}, "26|kind|38": {"total": 1663387, "idleCost": 486331, "otCost": 561974, "bumpCost": 452400, "backCost": 162682, "idle": 1186, "noshowGap": 582, "shortGap": 605, "busy": 37611, "overtime": 3797, "bumped": 870, "standbys": 17004, "doubled": 15617, "noShows": 5150, "used": "96.9"}, "26|kind|90": {"total": 1446541, "idleCost": 355161, "otCost": 520601, "bumpCost": 410800, "backCost": 159978, "idle": 866, "noshowGap": 91, "shortGap": 775, "busy": 37651, "overtime": 3518, "bumped": 790, "standbys": 17037, "doubled": 15644, "noShows": 5159, "used": "97.8"}, "26|s40|0": {"total": 1586798, "idleCost": 434083, "otCost": 561033, "bumpCost": 430560, "backCost": 161122, "idle": 1059, "noshowGap": 563, "shortGap": 496, "busy": 37732, "overtime": 3791, "bumped": 828, "standbys": 17001, "doubled": 14208, "noShows": 5157, "used": "97.3"}, "26|s40|38": {"total": 1488477, "idleCost": 379412, "otCost": 544709, "bumpCost": 404560, "backCost": 159796, "idle": 925, "noshowGap": 358, "shortGap": 567, "busy": 37755, "overtime": 3680, "bumped": 778, "standbys": 17009, "doubled": 14214, "noShows": 5164, "used": "97.6"}, "26|s40|90": {"total": 1363323, "idleCost": 300559, "otCost": 519546, "bumpCost": 384800, "backCost": 158418, "idle": 733, "noshowGap": 50, "shortGap": 683, "busy": 37777, "overtime": 3510, "bumped": 740, "standbys": 17027, "doubled": 14229, "noShows": 5167, "used": "98.1"}, "26|s70|0": {"total": 1357900, "idleCost": 313105, "otCost": 528512, "bumpCost": 359320, "backCost": 156962, "idle": 764, "noshowGap": 278, "shortGap": 486, "busy": 37807, "overtime": 3571, "bumped": 691, "standbys": 17036, "doubled": 13081, "noShows": 5167, "used": "98.0"}, "26|s70|38": {"total": 1306551, "idleCost": 284165, "otCost": 519885, "bumpCost": 346320, "backCost": 156182, "idle": 693, "noshowGap": 169, "shortGap": 524, "busy": 37820, "overtime": 3513, "bumped": 666, "standbys": 17045, "doubled": 13086, "noShows": 5171, "used": "98.2"}, "26|s70|90": {"total": 1246305, "idleCost": 245943, "otCost": 507298, "bumpCost": 337480, "backCost": 155584, "idle": 600, "noshowGap": 22, "shortGap": 578, "busy": 37828, "overtime": 3428, "bumped": 649, "standbys": 17052, "doubled": 13092, "noShows": 5172, "used": "98.4"}, "26|s100|0": {"total": 1134888, "idleCost": 202264, "otCost": 497019, "bumpCost": 282880, "backCost": 152724, "idle": 493, "noshowGap": 0, "shortGap": 493, "busy": 37865, "overtime": 3358, "bumped": 544, "standbys": 17033, "doubled": 11852, "noShows": 5181, "used": "98.7"}, "26|s100|38": {"total": 1134888, "idleCost": 202264, "otCost": 497019, "bumpCost": 282880, "backCost": 152724, "idle": 493, "noshowGap": 0, "shortGap": 493, "busy": 37865, "overtime": 3358, "bumped": 544, "standbys": 17033, "doubled": 11852, "noShows": 5181, "used": "98.7"}, "26|s100|90": {"total": 1134888, "idleCost": 202264, "otCost": 497019, "bumpCost": 282880, "backCost": 152724, "idle": 493, "noshowGap": 0, "shortGap": 493, "busy": 37865, "overtime": 3358, "bumped": 544, "standbys": 17033, "doubled": 11852, "noShows": 5181, "used": "98.7"}, "34|random|0": {"total": 2533098, "idleCost": 412763, "otCost": 830319, "bumpCost": 1085240, "backCost": 204776, "idle": 1007, "noshowGap": 790, "shortGap": 217, "busy": 39604, "overtime": 5610, "bumped": 2087, "standbys": 21848, "doubled": 20112, "noShows": 5064, "used": "97.5"}, "34|random|38": {"total": 2354663, "idleCost": 316967, "otCost": 803034, "bumpCost": 1033240, "backCost": 201422, "idle": 773, "noshowGap": 504, "shortGap": 269, "busy": 39653, "overtime": 5426, "bumped": 1987, "standbys": 21882, "doubled": 20143, "noShows": 5069, "used": "98.1"}, "34|random|90": {"total": 2099222, "idleCost": 176551, "otCost": 761614, "bumpCost": 964080, "backCost": 196976, "idle": 431, "noshowGap": 75, "shortGap": 355, "busy": 39715, "overtime": 5146, "bumped": 1854, "standbys": 21933, "doubled": 20183, "noShows": 5082, "used": "98.9"}, "34|kind|0": {"total": 2477850, "idleCost": 418928, "otCost": 819683, "bumpCost": 1037400, "backCost": 201838, "idle": 1022, "noshowGap": 797, "shortGap": 225, "busy": 39517, "overtime": 5538, "bumped": 1995, "standbys": 21891, "doubled": 20141, "noShows": 5067, "used": "97.5"}, "34|kind|38": {"total": 2298643, "idleCost": 322614, "otCost": 792223, "bumpCost": 985400, "backCost": 198406, "idle": 787, "noshowGap": 510, "shortGap": 277, "busy": 39566, "overtime": 5353, "bumped": 1895, "standbys": 21927, "doubled": 20175, "noShows": 5071, "used": "98.1"}, "34|kind|90": {"total": 2040327, "idleCost": 181161, "otCost": 750656, "bumpCost": 914680, "backCost": 193830, "idle": 442, "noshowGap": 77, "shortGap": 365, "busy": 39630, "overtime": 5072, "bumped": 1759, "standbys": 21983, "doubled": 20219, "noShows": 5087, "used": "98.9"}, "34|s40|0": {"total": 2234089, "idleCost": 284267, "otCost": 802677, "bumpCost": 951080, "backCost": 196066, "idle": 693, "noshowGap": 493, "shortGap": 200, "busy": 39730, "overtime": 5423, "bumped": 1829, "standbys": 21886, "doubled": 18887, "noShows": 5073, "used": "98.3"}, "34|s40|38": {"total": 2123615, "idleCost": 226735, "otCost": 786602, "bumpCost": 916240, "backCost": 194038, "idle": 553, "noshowGap": 319, "shortGap": 234, "busy": 39762, "overtime": 5315, "bumped": 1762, "standbys": 21904, "doubled": 18901, "noShows": 5080, "used": "98.6"}, "34|s40|90": {"total": 1963804, "idleCost": 137060, "otCost": 759652, "bumpCost": 875680, "backCost": 191412, "idle": 334, "noshowGap": 45, "shortGap": 290, "busy": 39798, "overtime": 5133, "bumped": 1684, "standbys": 21936, "doubled": 18925, "noShows": 5089, "used": "99.2"}, "34|s70|0": {"total": 2018826, "idleCost": 178810, "otCost": 773834, "bumpCost": 875160, "backCost": 191022, "idle": 436, "noshowGap": 246, "shortGap": 190, "busy": 39792, "overtime": 5229, "bumped": 1683, "standbys": 21904, "doubled": 17886, "noShows": 5085, "used": "98.9"}, "34|s70|38": {"total": 1954797, "idleCost": 147330, "otCost": 765517, "bumpCost": 852280, "backCost": 189670, "idle": 359, "noshowGap": 152, "shortGap": 208, "busy": 39813, "overtime": 5172, "bumped": 1639, "standbys": 21915, "doubled": 17895, "noShows": 5088, "used": "99.1"}, "34|s70|90": {"total": 1877020, "idleCost": 103261, "otCost": 752427, "bumpCost": 833040, "backCost": 188292, "idle": 252, "noshowGap": 19, "shortGap": 233, "busy": 39832, "overtime": 5084, "bumped": 1602, "standbys": 21935, "doubled": 17911, "noShows": 5092, "used": "99.4"}, "34|s100|0": {"total": 1805684, "idleCost": 73425, "otCost": 755491, "bumpCost": 790920, "backCost": 185848, "idle": 179, "noshowGap": 0, "shortGap": 179, "busy": 39926, "overtime": 5105, "bumped": 1521, "standbys": 22028, "doubled": 16918, "noShows": 5110, "used": "99.6"}, "34|s100|38": {"total": 1805684, "idleCost": 73425, "otCost": 755491, "bumpCost": 790920, "backCost": 185848, "idle": 179, "noshowGap": 0, "shortGap": 179, "busy": 39926, "overtime": 5105, "bumped": 1521, "standbys": 22028, "doubled": 16918, "noShows": 5110, "used": "99.6"}, "34|s100|90": {"total": 1805684, "idleCost": 73425, "otCost": 755491, "bumpCost": 790920, "backCost": 185848, "idle": 179, "noshowGap": 0, "shortGap": 179, "busy": 39926, "overtime": 5105, "bumped": 1521, "standbys": 22028, "doubled": 16918, "noShows": 5110, "used": "99.6"}}, "rates": [0, 4, 8, 11, 15, 20, 26, 34], "aims": [{"key": "random", "label": "picked at random"}, {"key": "kind", "label": "aimed by exam kind"}, {"key": "s40", "label": "a predictor right 40% of the time"}, {"key": "s70", "label": "a predictor right 70% of the time"}, {"key": "s100", "label": "a predictor that is always right"}], "notice": [0, 38, 90], "best": {"random": {"rate": 15, "total": 1461515}, "kind": {"rate": 15, "total": 1453046}, "s40": {"rate": 15, "total": 1260278}, "s70": {"rate": 20, "total": 1095302}, "s100": {"rate": 20, "total": 938854}}, "scanners": 14, "days": 250, "idleHour": 410, "kinds": [{"name": "MR brain", "noShow": "8.2", "early": "4.4", "mult": "0.982"}, {"name": "MR spine", "noShow": "9.4", "early": "1.2", "mult": "0.965"}, {"name": "MR body", "noShow": "7.1", "early": "0.0", "mult": "0.934"}, {"name": "CT with contrast", "noShow": "5.8", "early": "5.0", "mult": "0.966"}, {"name": "CT plain", "noShow": "4.5", "early": "13.3", "mult": "1.028"}, {"name": "Ultrasound", "noShow": "13.1", "early": "10.0", "mult": "1.073"}, {"name": "Mammography", "noShow": "11.4", "early": "12.5", "mult": "1.080"}], "plainShortShare": 85, "plainIdle": 5338, "plainTotal": 2342691, "kindWorth": 8469, "patientWorth": 522661, "unreachable": 940, "unreachableCost": 385400, "worst": 2533098};
+
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const hours = n => Math.round(n).toLocaleString("en-US");
+const state = {rate: 15, aim: "random", notice: 38};
+
+const PARTS = [
+  ["idleCost", "idle scanners", "var(--scan)"],
+  ["otCost", "past closing", "var(--ot)"],
+  ["bumpCost", "exams bumped", "var(--noshow)"],
+  ["backCost", "waiting to be booked", "var(--short)"]
+];
+
+function cell(){ return D.grid[state.rate + "|" + state.aim + "|" + state.notice]; }
+
+function seg(id, values, labeller, key){
+  const host = document.getElementById(id);
+  host.innerHTML = "";
+  values.forEach(v => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = labeller(v);
+    b.setAttribute("aria-pressed", String(state[key] === v));
+    b.dataset.value = String(v);
+    b.addEventListener("click", () => {
+      state[key] = v;
+      host.querySelectorAll("button").forEach(o =>
+        o.setAttribute("aria-pressed", String(o.dataset.value === String(v))));
+      render();
+    });
+    host.appendChild(b);
+  });
+}
+
+// the hero bar: one department's year with no standbys
+(function(){
+  const p = D.grid["0|random|38"];
+  const total = p.busy + p.noshowGap + p.shortGap;
+  const segs = [
+    ["scanning", p.busy, "var(--scan)"],
+    ["the day ran short", p.shortGap, "var(--short)"],
+    ["nobody came", p.noshowGap, "var(--noshow)"]
+  ];
+  const bar = document.getElementById("y-bar");
+  const key = document.getElementById("y-key");
+  segs.forEach(([label, v, colour]) => {
+    const d = document.createElement("div");
+    d.style.width = (100 * v / total) + "%";
+    d.style.background = colour;
+    d.textContent = Math.round(100 * v / total) + "%";
+    bar.appendChild(d);
+    const s = document.createElement("span");
+    s.innerHTML = '<i style="background:' + colour + '"></i>' + label
+      + " <b>" + hours(v) + " h</b>";
+    key.appendChild(s);
+  });
+})();
+
+document.getElementById("c-kind").textContent = money(D.kindWorth);
+document.getElementById("c-patient").textContent = money(D.patientWorth);
+document.getElementById("m-unreach").textContent = hours(D.unreachable);
+document.getElementById("m-unreachcost").textContent = money(D.unreachableCost);
+document.getElementById("m-idlehour").textContent = D.idleHour;
+
+(function(){
+  const body = document.querySelector("#t-kinds tbody");
+  D.kinds.forEach(k => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<th>" + k.name + "</th><td>" + k.noShow + "%</td><td>"
+      + k.early + "%</td><td>" + k.mult + "</td>";
+    body.appendChild(tr);
+  });
+})();
+
+function render(){
+  const c = cell();
+  document.getElementById("r-total").textContent = money(c.total);
+  document.getElementById("r-used").textContent = c.used;
+  document.getElementById("r-standby").textContent = c.standbys.toLocaleString("en-US");
+
+  let v;
+  if (state.rate === 0){
+    v = "With one patient per slot the scanners never run late, and "
+      + hours(c.idle) + " hours of the year go unused.";
+  } else {
+    const rand = D.grid[state.rate + "|random|" + state.notice].total;
+    const gain = rand - c.total;
+    v = c.standbys.toLocaleString("en-US") + " standby patients were booked, and "
+      + c.doubled.toLocaleString("en-US") + " times both the patient and the "
+      + "standby turned up, which is what pushes the day past closing. ";
+    v += state.aim === "random"
+      ? "They were placed at random, which is the baseline every other setting "
+        + "is measured against."
+      : "Aiming them this way is worth " + money(gain) + " a year against "
+        + "placing the same number at random.";
+  }
+  document.getElementById("r-verdict").textContent = v;
+
+  const bar = document.getElementById("r-bar");
+  const key = document.getElementById("r-key");
+  bar.innerHTML = ""; key.innerHTML = "";
+  PARTS.forEach(([f, label, colour]) => {
+    const d = document.createElement("div");
+    d.style.width = (100 * c[f] / D.worst) + "%";
+    d.style.background = colour;
+    bar.appendChild(d);
+    const s = document.createElement("span");
+    s.innerHTML = '<i style="background:' + colour + '"></i>' + label
+      + " <b>" + money(c[f]) + "</b>";
+    key.appendChild(s);
+  });
+  const pad = document.createElement("div");
+  pad.className = "pad";
+  pad.style.width = (100 * (D.worst - c.total) / D.worst) + "%";
+  bar.appendChild(pad);
+
+  const pct = n => c.idle ? Math.round(100 * n / c.idle) + "%" : "0%";
+  document.getElementById("r-busy").textContent = hours(c.busy);
+  document.getElementById("r-ns").textContent = hours(c.noshowGap);
+  document.getElementById("r-ns-p").textContent = pct(c.noshowGap);
+  document.getElementById("r-short").textContent = hours(c.shortGap);
+  document.getElementById("r-short-p").textContent = pct(c.shortGap);
+  document.getElementById("r-ot").textContent = hours(c.overtime);
+}
+
+seg("c-rate", D.rates, v => v + "%", "rate");
+seg("c-aim", D.aims.map(a => a.key),
+    k => D.aims.find(a => a.key === k).label, "aim");
+seg("c-notice", D.notice, v => v + "%", "notice");
+render();
+</script>
+</body>
+</html>
