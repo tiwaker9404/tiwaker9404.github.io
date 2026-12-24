@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ontouch — the rows that will not go in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Sono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#e8eaeb; --card:#f7f8f8; --ink:#191c1f; --soft:#636b72;
+  --rule:#cfd4d7; --indigo:#3f4c9b; --warn:#9a3b32; --good:#2d6a4a;
+  --pale:#d4d8da; --mid:#9aa2a8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--page); color:var(--ink);
+  font-family:"Outfit",system-ui,sans-serif; font-weight:300;
+  font-size:16.5px; line-height:1.62}
+.wrap{max-width:62rem; margin:0 auto; padding:3rem 1.25rem 5rem}
+h1,h2{font-weight:500; line-height:1.15; letter-spacing:-0.02em; margin:0}
+h1{font-size:clamp(1.85rem,5.2vw,3rem)}
+h2{font-size:clamp(1.2rem,3vw,1.6rem); margin:3.2rem 0 .7rem}
+p{margin:.85rem 0; max-width:39em}
+.lede{font-size:clamp(1rem,2.1vw,1.15rem); color:var(--soft); max-width:36em}
+.mono{font-family:"Sono",ui-monospace,monospace; font-size:.93em}
+b{font-weight:500}
+
+.strip{display:flex; gap:2px; height:4.2rem; margin:2rem 0 .4rem}
+.strip i{flex:1 1 0; display:block; height:100%}
+.strip i.c0{background:var(--pale)}
+.strip i.c1{background:var(--mid)}
+.strip i.c2{background:var(--ink)}
+.strip i.c3{background:var(--indigo)}
+.axis{display:flex; justify-content:space-between; font-size:.76rem;
+  color:var(--soft); margin-bottom:.9rem}
+.key{display:flex; flex-wrap:wrap; gap:.3rem 1.3rem; font-size:.82rem; color:var(--soft)}
+.sw{display:inline-block; width:.62rem; height:.62rem; margin-right:.38rem}
+
+.panel{margin:2.3rem 0 0; background:var(--card); border:1px solid var(--rule);
+  padding:1.3rem 1.2rem 1.5rem}
+.controls{display:grid; gap:1rem}
+.ctl-name{font-size:.79rem; color:var(--soft); margin:0 0 .35rem}
+.opts{display:flex; flex-wrap:wrap; gap:.35rem}
+button.opt{font:inherit; font-size:.85rem; font-weight:300; padding:.3rem .66rem;
+  border:1px solid var(--rule); background:#fff; color:var(--ink); cursor:pointer}
+button.opt.num{font-family:"Sono",ui-monospace,monospace; font-size:.8rem}
+button.opt:hover{border-color:var(--indigo)}
+button.opt[aria-pressed="true"]{background:var(--indigo); border-color:var(--indigo);
+  color:#fff; font-weight:400}
+button.opt:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+
+.headline{display:flex; flex-wrap:wrap; align-items:baseline; gap:.1rem 1.6rem;
+  margin:1.4rem 0 .2rem}
+.big{font-family:"Sono",ui-monospace,monospace; font-weight:600;
+  font-size:clamp(1.6rem,5vw,2.5rem); letter-spacing:-0.03em; color:var(--indigo)}
+.beside{font-size:.88rem; color:var(--soft)}
+.bar{display:flex; height:2.1rem; border:1px solid var(--rule); background:#fff;
+  margin:.7rem 0 .45rem}
+.bar span{display:flex; align-items:center; justify-content:center; height:100%;
+  font-family:"Sono",ui-monospace,monospace; font-size:.68rem; color:#fff;
+  overflow:hidden; white-space:nowrap}
+.bar .b1{background:var(--ink)} .bar .b2{background:var(--indigo)}
+.bar .b3{background:#7b84b8} .bar .b4{background:var(--warn)}
+.bar .b5{background:#b08a3e}
+
+.scroll{overflow-x:auto; margin:1rem 0}
+table{border-collapse:collapse; width:100%; font-size:.87rem; min-width:31rem}
+th,td{text-align:right; padding:.38rem .5rem; border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:400; font-size:.76rem; color:var(--soft)}
+td.n{font-family:"Sono",ui-monospace,monospace}
+tr.here td{background:#dfe2ea; font-weight:400}
+tr.floor td{color:var(--soft)}
+td.bad{color:var(--warn)}
+td.good{color:var(--good)}
+
+.note{margin:1.2rem 0; padding:.85rem 1rem; background:var(--card);
+  border-left:3px solid var(--indigo); font-size:.94rem}
+.note p{margin:.3rem 0}
+ul{max-width:39em; padding-left:1.1rem}
+li{margin:.42rem 0}
+hr{border:0; border-top:1px solid var(--rule); margin:2.9rem 0}
+footer{margin-top:2.9rem; font-size:.85rem; color:var(--soft)}
+footer p{max-width:45em}
+@media (max-width:420px){ .wrap{padding:2rem 1rem 3.5rem} .panel{padding:1rem .9rem 1.1rem} }
+@media (prefers-reduced-motion:no-preference){
+  button.opt{transition:background .12s,border-color .12s,color .12s} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>The rows that will not go in</h1>
+<p class="lede">An equipment distributor moves off its old system onto an app
+built for the way it works. The export holds records the new app will not
+take: a customer with no phone number, a job whose status nobody has a list
+for, a site that points at a customer deleted years ago. Somebody has to
+decide what happens to each one.</p>
+
+<div class="strip" id="strip"></div>
+<div class="axis"><span>last touched years ago</span><span>last touched this month</span></div>
+<div class="key">
+  <span><span class="sw" style="background:var(--pale)"></span>fine, and nobody opens it</span>
+  <span><span class="sw" style="background:var(--mid)"></span>will not go in, and nobody opens it</span>
+  <span><span class="sw" style="background:var(--ink)"></span>fine, and somebody opens it</span>
+  <span><span class="sw" style="background:var(--indigo)"></span>will not go in, and somebody opens it</span>
+</div>
+<p>Of <span class="mono" id="e-records">—</span> records, <span class="mono"
+id="e-broken">—</span> will not go in. Only <span class="mono"
+id="e-bo">—</span> of those, <span id="e-bos">—</span>, does anybody open in
+the first year — the old rows are the dirty ones and the new rows are the busy
+ones. Cleaning the lot is <span class="mono" id="e-hours">—</span> hours of the
+customer's own people, about <span class="mono" id="e-weeks">—</span> weeks
+before anyone can start using the new app.</p>
+
+<div class="panel">
+  <div class="controls">
+    <div>
+      <p class="ctl-name">What a week of waiting for the new app costs the business</p>
+      <div class="opts" id="delays"></div>
+    </div>
+    <div>
+      <p class="ctl-name">How much of it is cleaned before go-live</p>
+      <div class="opts" id="shares"></div>
+    </div>
+    <div>
+      <p class="ctl-name">And in what order</p>
+      <div class="opts" id="orders"></div>
+    </div>
+  </div>
+
+  <div class="headline">
+    <span class="big" id="total">—</span>
+    <span class="beside" id="beside">—</span>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="key">
+    <span><span class="sw" style="background:var(--ink)"></span>cleaning before go-live</span>
+    <span><span class="sw" style="background:var(--indigo)"></span>waiting for go-live</span>
+    <span><span class="sw" style="background:#7b84b8"></span>fixing it as you go</span>
+    <span><span class="sw" style="background:var(--warn)"></span>records that are not there</span>
+    <span><span class="sw" style="background:#b08a3e"></span>what a relaxed rule lets in later</span>
+  </div>
+</div>
+
+<div class="note" id="verdict"><p>—</p></div>
+
+<h2>Against the four things you could do instead</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>plan</th><th>a year of it</th><th>weeks late</th><th>fixed first</th><th>fixed on opening</th></tr></thead>
+<tbody id="plans"></tbody>
+</table>
+</div>
+<p id="order-note">—</p>
+
+<h2>Rule by rule</h2>
+<p>Relaxing a rule is relaxed for the records entered after go-live too. These
+are the <span class="mono" id="c-new">—</span> records a month that arrive
+once the business is on the new app, not the ones that came across.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>rule</th><th>rows in the export</th><th>minutes each</th><th>fix them all</th><th>relax it for a year</th></tr></thead>
+<tbody id="rules"></tbody>
+</table>
+</div>
+<p id="relax-note">—</p>
+
+<h2>What the links cost</h2>
+<p id="links-note">—</p>
+
+<hr>
+
+<h2>What this is not</h2>
+<ul>
+  <li><b>Nothing here is real.</b> The distributor, the records, the defects,
+  the rates and the prices are settings in two files. No customer, system or
+  export of anybody's was involved.</li>
+  <li><b>There is no AI in it.</b> It is arithmetic over a simulator.</li>
+  <li><b>The ranking leans on one field.</b> Which rows to clean first is
+  worked out from how recently a record last moved. Old systems keep that
+  badly, and where it is unreliable the ranking has nothing to rank on.</li>
+  <li><b>A week of waiting costs 1,400 by default, and that number decides the
+  table.</b> It is the first thing to measure at a real site, and it is the
+  control above.</li>
+  <li><b>Nothing here prices the migration going wrong</b> — only its being
+  slow and its being incomplete.</li>
+</ul>
+
+<footer>
+<p>Built by Ashwin. Twenty-seven tests, and every figure on this page is
+computed in Python by the same code as the benchmark and substituted in, so
+the page cannot drift from the model.</p>
+</footer>
+
+</div>
+<script>
+const DATA = {"delays":["0","350","700","1400","2800","5600"],"shares":["0.00","0.10","0.25","0.50","0.75","1.00"],"shareWords":["0%","10%","25%","50%","75%","100%"],"orders":["best","random","worst"],"orderWords":{"best":"likeliest to be opened, quickest first","random":"in no particular order","worst":"the worst records first"},"base":{"delay":"1400","order":"best","share":"0.25"},"settings":{"0|best|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"0|best|0.10":{"total":"18,458","totalRaw":18458,"before":"564","delay":"0","during":"17,894","missing":"0","leaked":"0","weeks":"0.8","fixedBefore":"438","fixedDuring":"2,335"},"0|best|0.25":{"total":"16,372","totalRaw":16372,"before":"1,577","delay":"0","during":"14,795","missing":"0","leaked":"0","weeks":"2.2","fixedBefore":"1,096","fixedDuring":"1,780"},"0|best|0.50":{"total":"13,658","totalRaw":13658,"before":"3,979","delay":"0","during":"9,679","missing":"0","leaked":"0","weeks":"5.5","fixedBefore":"2,192","fixedDuring":"982"},"0|best|0.75":{"total":"12,281","totalRaw":12281,"before":"8,232","delay":"0","during":"4,049","missing":"0","leaked":"0","weeks":"11.4","fixedBefore":"3,289","fixedDuring":"340"},"0|best|1.00":{"total":"15,135","totalRaw":15135,"before":"15,135","delay":"0","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"0|random|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"0|random|0.10":{"total":"19,523","totalRaw":19523,"before":"1,507","delay":"0","during":"18,016","missing":"0","leaked":"0","weeks":"2.1","fixedBefore":"438","fixedDuring":"2,463"},"0|random|0.25":{"total":"18,964","totalRaw":18964,"before":"3,801","delay":"0","during":"15,163","missing":"0","leaked":"0","weeks":"5.3","fixedBefore":"1,096","fixedDuring":"2,078"},"0|random|0.50":{"total":"18,267","totalRaw":18267,"before":"7,620","delay":"0","during":"10,647","missing":"0","leaked":"0","weeks":"10.6","fixedBefore":"2,192","fixedDuring":"1,464"},"0|random|0.75":{"total":"17,051","totalRaw":17051,"before":"11,415","delay":"0","during":"5,636","missing":"0","leaked":"0","weeks":"15.9","fixedBefore":"3,289","fixedDuring":"777"},"0|random|1.00":{"total":"15,135","totalRaw":15135,"before":"15,135","delay":"0","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"0|worst|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"0|worst|0.10":{"total":"20,901","totalRaw":20901,"before":"4,446","delay":"0","during":"16,455","missing":"0","leaked":"0","weeks":"6.2","fixedBefore":"438","fixedDuring":"2,484"},"0|worst|0.25":{"total":"21,675","totalRaw":21675,"before":"9,539","delay":"0","during":"12,136","missing":"0","leaked":"0","weeks":"13.2","fixedBefore":"1,096","fixedDuring":"2,116"},"0|worst|0.50":{"total":"19,344","totalRaw":19344,"before":"12,334","delay":"0","during":"7,010","missing":"0","leaked":"0","weeks":"17.1","fixedBefore":"2,192","fixedDuring":"1,322"},"0|worst|0.75":{"total":"16,607","totalRaw":16607,"before":"13,820","delay":"0","during":"2,787","missing":"0","leaked":"0","weeks":"19.2","fixedBefore":"3,289","fixedDuring":"536"},"0|worst|1.00":{"total":"15,135","totalRaw":15135,"before":"15,135","delay":"0","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"350|best|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"350|best|0.10":{"total":"18,732","totalRaw":18732,"before":"564","delay":"274","during":"17,894","missing":"0","leaked":"0","weeks":"0.8","fixedBefore":"438","fixedDuring":"2,335"},"350|best|0.25":{"total":"17,138","totalRaw":17138,"before":"1,577","delay":"766","during":"14,795","missing":"0","leaked":"0","weeks":"2.2","fixedBefore":"1,096","fixedDuring":"1,780"},"350|best|0.50":{"total":"15,593","totalRaw":15593,"before":"3,979","delay":"1,934","during":"9,679","missing":"0","leaked":"0","weeks":"5.5","fixedBefore":"2,192","fixedDuring":"982"},"350|best|0.75":{"total":"16,283","totalRaw":16283,"before":"8,232","delay":"4,002","during":"4,049","missing":"0","leaked":"0","weeks":"11.4","fixedBefore":"3,289","fixedDuring":"340"},"350|best|1.00":{"total":"22,493","totalRaw":22493,"before":"15,135","delay":"7,357","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"350|random|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"350|random|0.10":{"total":"20,256","totalRaw":20256,"before":"1,507","delay":"733","during":"18,016","missing":"0","leaked":"0","weeks":"2.1","fixedBefore":"438","fixedDuring":"2,463"},"350|random|0.25":{"total":"20,812","totalRaw":20812,"before":"3,801","delay":"1,848","during":"15,163","missing":"0","leaked":"0","weeks":"5.3","fixedBefore":"1,096","fixedDuring":"2,078"},"350|random|0.50":{"total":"21,971","totalRaw":21971,"before":"7,620","delay":"3,704","during":"10,647","missing":"0","leaked":"0","weeks":"10.6","fixedBefore":"2,192","fixedDuring":"1,464"},"350|random|0.75":{"total":"22,599","totalRaw":22599,"before":"11,415","delay":"5,549","during":"5,636","missing":"0","leaked":"0","weeks":"15.9","fixedBefore":"3,289","fixedDuring":"777"},"350|random|1.00":{"total":"22,493","totalRaw":22493,"before":"15,135","delay":"7,357","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"350|worst|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"350|worst|0.10":{"total":"23,062","totalRaw":23062,"before":"4,446","delay":"2,161","during":"16,455","missing":"0","leaked":"0","weeks":"6.2","fixedBefore":"438","fixedDuring":"2,484"},"350|worst|0.25":{"total":"26,312","totalRaw":26312,"before":"9,539","delay":"4,637","during":"12,136","missing":"0","leaked":"0","weeks":"13.2","fixedBefore":"1,096","fixedDuring":"2,116"},"350|worst|0.50":{"total":"25,340","totalRaw":25340,"before":"12,334","delay":"5,996","during":"7,010","missing":"0","leaked":"0","weeks":"17.1","fixedBefore":"2,192","fixedDuring":"1,322"},"350|worst|0.75":{"total":"23,325","totalRaw":23325,"before":"13,820","delay":"6,718","during":"2,787","missing":"0","leaked":"0","weeks":"19.2","fixedBefore":"3,289","fixedDuring":"536"},"350|worst|1.00":{"total":"22,493","totalRaw":22493,"before":"15,135","delay":"7,357","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"700|best|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"700|best|0.10":{"total":"19,007","totalRaw":19007,"before":"564","delay":"548","during":"17,894","missing":"0","leaked":"0","weeks":"0.8","fixedBefore":"438","fixedDuring":"2,335"},"700|best|0.25":{"total":"17,905","totalRaw":17905,"before":"1,577","delay":"1,533","during":"14,795","missing":"0","leaked":"0","weeks":"2.2","fixedBefore":"1,096","fixedDuring":"1,780"},"700|best|0.50":{"total":"17,527","totalRaw":17527,"before":"3,979","delay":"3,869","during":"9,679","missing":"0","leaked":"0","weeks":"5.5","fixedBefore":"2,192","fixedDuring":"982"},"700|best|0.75":{"total":"20,284","totalRaw":20284,"before":"8,232","delay":"8,003","during":"4,049","missing":"0","leaked":"0","weeks":"11.4","fixedBefore":"3,289","fixedDuring":"340"},"700|best|1.00":{"total":"29,850","totalRaw":29850,"before":"15,135","delay":"14,715","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"700|random|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"700|random|0.10":{"total":"20,989","totalRaw":20989,"before":"1,507","delay":"1,466","during":"18,016","missing":"0","leaked":"0","weeks":"2.1","fixedBefore":"438","fixedDuring":"2,463"},"700|random|0.25":{"total":"22,659","totalRaw":22659,"before":"3,801","delay":"3,696","during":"15,163","missing":"0","leaked":"0","weeks":"5.3","fixedBefore":"1,096","fixedDuring":"2,078"},"700|random|0.50":{"total":"25,675","totalRaw":25675,"before":"7,620","delay":"7,408","during":"10,647","missing":"0","leaked":"0","weeks":"10.6","fixedBefore":"2,192","fixedDuring":"1,464"},"700|random|0.75":{"total":"28,148","totalRaw":28148,"before":"11,415","delay":"11,098","during":"5,636","missing":"0","leaked":"0","weeks":"15.9","fixedBefore":"3,289","fixedDuring":"777"},"700|random|1.00":{"total":"29,850","totalRaw":29850,"before":"15,135","delay":"14,715","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"700|worst|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"700|worst|0.10":{"total":"25,223","totalRaw":25223,"before":"4,446","delay":"4,322","during":"16,455","missing":"0","leaked":"0","weeks":"6.2","fixedBefore":"438","fixedDuring":"2,484"},"700|worst|0.25":{"total":"30,949","totalRaw":30949,"before":"9,539","delay":"9,274","during":"12,136","missing":"0","leaked":"0","weeks":"13.2","fixedBefore":"1,096","fixedDuring":"2,116"},"700|worst|0.50":{"total":"31,336","totalRaw":31336,"before":"12,334","delay":"11,992","during":"7,010","missing":"0","leaked":"0","weeks":"17.1","fixedBefore":"2,192","fixedDuring":"1,322"},"700|worst|0.75":{"total":"30,043","totalRaw":30043,"before":"13,820","delay":"13,436","during":"2,787","missing":"0","leaked":"0","weeks":"19.2","fixedBefore":"3,289","fixedDuring":"536"},"700|worst|1.00":{"total":"29,850","totalRaw":29850,"before":"15,135","delay":"14,715","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"1400|best|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"1400|best|0.10":{"total":"19,555","totalRaw":19555,"before":"564","delay":"1,097","during":"17,894","missing":"0","leaked":"0","weeks":"0.8","fixedBefore":"438","fixedDuring":"2,335"},"1400|best|0.25":{"total":"19,437","totalRaw":19437,"before":"1,577","delay":"3,066","during":"14,795","missing":"0","leaked":"0","weeks":"2.2","fixedBefore":"1,096","fixedDuring":"1,780"},"1400|best|0.50":{"total":"21,396","totalRaw":21396,"before":"3,979","delay":"7,738","during":"9,679","missing":"0","leaked":"0","weeks":"5.5","fixedBefore":"2,192","fixedDuring":"982"},"1400|best|0.75":{"total":"28,287","totalRaw":28287,"before":"8,232","delay":"16,007","during":"4,049","missing":"0","leaked":"0","weeks":"11.4","fixedBefore":"3,289","fixedDuring":"340"},"1400|best|1.00":{"total":"44,565","totalRaw":44565,"before":"15,135","delay":"29,430","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"1400|random|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"1400|random|0.10":{"total":"22,455","totalRaw":22455,"before":"1,507","delay":"2,931","during":"18,016","missing":"0","leaked":"0","weeks":"2.1","fixedBefore":"438","fixedDuring":"2,463"},"1400|random|0.25":{"total":"26,355","totalRaw":26355,"before":"3,801","delay":"7,391","during":"15,163","missing":"0","leaked":"0","weeks":"5.3","fixedBefore":"1,096","fixedDuring":"2,078"},"1400|random|0.50":{"total":"33,083","totalRaw":33083,"before":"7,620","delay":"14,816","during":"10,647","missing":"0","leaked":"0","weeks":"10.6","fixedBefore":"2,192","fixedDuring":"1,464"},"1400|random|0.75":{"total":"39,246","totalRaw":39246,"before":"11,415","delay":"22,195","during":"5,636","missing":"0","leaked":"0","weeks":"15.9","fixedBefore":"3,289","fixedDuring":"777"},"1400|random|1.00":{"total":"44,565","totalRaw":44565,"before":"15,135","delay":"29,430","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"1400|worst|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"1400|worst|0.10":{"total":"29,545","totalRaw":29545,"before":"4,446","delay":"8,644","during":"16,455","missing":"0","leaked":"0","weeks":"6.2","fixedBefore":"438","fixedDuring":"2,484"},"1400|worst|0.25":{"total":"40,223","totalRaw":40223,"before":"9,539","delay":"18,548","during":"12,136","missing":"0","leaked":"0","weeks":"13.2","fixedBefore":"1,096","fixedDuring":"2,116"},"1400|worst|0.50":{"total":"43,328","totalRaw":43328,"before":"12,334","delay":"23,984","during":"7,010","missing":"0","leaked":"0","weeks":"17.1","fixedBefore":"2,192","fixedDuring":"1,322"},"1400|worst|0.75":{"total":"43,479","totalRaw":43479,"before":"13,820","delay":"26,872","during":"2,787","missing":"0","leaked":"0","weeks":"19.2","fixedBefore":"3,289","fixedDuring":"536"},"1400|worst|1.00":{"total":"44,565","totalRaw":44565,"before":"15,135","delay":"29,430","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"2800|best|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"2800|best|0.10":{"total":"20,652","totalRaw":20652,"before":"564","delay":"2,194","during":"17,894","missing":"0","leaked":"0","weeks":"0.8","fixedBefore":"438","fixedDuring":"2,335"},"2800|best|0.25":{"total":"22,503","totalRaw":22503,"before":"1,577","delay":"6,131","during":"14,795","missing":"0","leaked":"0","weeks":"2.2","fixedBefore":"1,096","fixedDuring":"1,780"},"2800|best|0.50":{"total":"29,134","totalRaw":29134,"before":"3,979","delay":"15,476","during":"9,679","missing":"0","leaked":"0","weeks":"5.5","fixedBefore":"2,192","fixedDuring":"982"},"2800|best|0.75":{"total":"44,294","totalRaw":44294,"before":"8,232","delay":"32,013","during":"4,049","missing":"0","leaked":"0","weeks":"11.4","fixedBefore":"3,289","fixedDuring":"340"},"2800|best|1.00":{"total":"73,995","totalRaw":73995,"before":"15,135","delay":"58,860","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"2800|random|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"2800|random|0.10":{"total":"25,386","totalRaw":25386,"before":"1,507","delay":"5,862","during":"18,016","missing":"0","leaked":"0","weeks":"2.1","fixedBefore":"438","fixedDuring":"2,463"},"2800|random|0.25":{"total":"33,746","totalRaw":33746,"before":"3,801","delay":"14,782","during":"15,163","missing":"0","leaked":"0","weeks":"5.3","fixedBefore":"1,096","fixedDuring":"2,078"},"2800|random|0.50":{"total":"47,899","totalRaw":47899,"before":"7,620","delay":"29,632","during":"10,647","missing":"0","leaked":"0","weeks":"10.6","fixedBefore":"2,192","fixedDuring":"1,464"},"2800|random|0.75":{"total":"61,441","totalRaw":61441,"before":"11,415","delay":"44,390","during":"5,636","missing":"0","leaked":"0","weeks":"15.9","fixedBefore":"3,289","fixedDuring":"777"},"2800|random|1.00":{"total":"73,995","totalRaw":73995,"before":"15,135","delay":"58,860","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"2800|worst|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"2800|worst|0.10":{"total":"38,189","totalRaw":38189,"before":"4,446","delay":"17,288","during":"16,455","missing":"0","leaked":"0","weeks":"6.2","fixedBefore":"438","fixedDuring":"2,484"},"2800|worst|0.25":{"total":"58,771","totalRaw":58771,"before":"9,539","delay":"37,096","during":"12,136","missing":"0","leaked":"0","weeks":"13.2","fixedBefore":"1,096","fixedDuring":"2,116"},"2800|worst|0.50":{"total":"67,312","totalRaw":67312,"before":"12,334","delay":"47,967","during":"7,010","missing":"0","leaked":"0","weeks":"17.1","fixedBefore":"2,192","fixedDuring":"1,322"},"2800|worst|0.75":{"total":"70,351","totalRaw":70351,"before":"13,820","delay":"53,744","during":"2,787","missing":"0","leaked":"0","weeks":"19.2","fixedBefore":"3,289","fixedDuring":"536"},"2800|worst|1.00":{"total":"73,995","totalRaw":73995,"before":"15,135","delay":"58,860","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"5600|best|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"5600|best|0.10":{"total":"22,846","totalRaw":22846,"before":"564","delay":"4,388","during":"17,894","missing":"0","leaked":"0","weeks":"0.8","fixedBefore":"438","fixedDuring":"2,335"},"5600|best|0.25":{"total":"28,635","totalRaw":28635,"before":"1,577","delay":"12,263","during":"14,795","missing":"0","leaked":"0","weeks":"2.2","fixedBefore":"1,096","fixedDuring":"1,780"},"5600|best|0.50":{"total":"44,610","totalRaw":44610,"before":"3,979","delay":"30,951","during":"9,679","missing":"0","leaked":"0","weeks":"5.5","fixedBefore":"2,192","fixedDuring":"982"},"5600|best|0.75":{"total":"76,307","totalRaw":76307,"before":"8,232","delay":"64,026","during":"4,049","missing":"0","leaked":"0","weeks":"11.4","fixedBefore":"3,289","fixedDuring":"340"},"5600|best|1.00":{"total":"132,855","totalRaw":132855,"before":"15,135","delay":"117,719","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"5600|random|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"5600|random|0.10":{"total":"31,248","totalRaw":31248,"before":"1,507","delay":"11,725","during":"18,016","missing":"0","leaked":"0","weeks":"2.1","fixedBefore":"438","fixedDuring":"2,463"},"5600|random|0.25":{"total":"48,528","totalRaw":48528,"before":"3,801","delay":"29,564","during":"15,163","missing":"0","leaked":"0","weeks":"5.3","fixedBefore":"1,096","fixedDuring":"2,078"},"5600|random|0.50":{"total":"77,530","totalRaw":77530,"before":"7,620","delay":"59,264","during":"10,647","missing":"0","leaked":"0","weeks":"10.6","fixedBefore":"2,192","fixedDuring":"1,464"},"5600|random|0.75":{"total":"105,831","totalRaw":105831,"before":"11,415","delay":"88,781","during":"5,636","missing":"0","leaked":"0","weeks":"15.9","fixedBefore":"3,289","fixedDuring":"777"},"5600|random|1.00":{"total":"132,855","totalRaw":132855,"before":"15,135","delay":"117,719","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"5600|worst|0.00":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"5600|worst|0.10":{"total":"55,477","totalRaw":55477,"before":"4,446","delay":"34,576","during":"16,455","missing":"0","leaked":"0","weeks":"6.2","fixedBefore":"438","fixedDuring":"2,484"},"5600|worst|0.25":{"total":"95,867","totalRaw":95867,"before":"9,539","delay":"74,192","during":"12,136","missing":"0","leaked":"0","weeks":"13.2","fixedBefore":"1,096","fixedDuring":"2,116"},"5600|worst|0.50":{"total":"115,279","totalRaw":115279,"before":"12,334","delay":"95,934","during":"7,010","missing":"0","leaked":"0","weeks":"17.1","fixedBefore":"2,192","fixedDuring":"1,322"},"5600|worst|0.75":{"total":"124,096","totalRaw":124096,"before":"13,820","delay":"107,488","during":"2,787","missing":"0","leaked":"0","weeks":"19.2","fixedBefore":"3,289","fixedDuring":"536"},"5600|worst|1.00":{"total":"132,855","totalRaw":132855,"before":"15,135","delay":"117,719","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"}},"worlds":{"0":{"fixed":{"cleanAll":{"total":"15,135","totalRaw":15135,"before":"15,135","delay":"0","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"relax":{"total":"73,231","totalRaw":73231,"before":"0","delay":"0","during":"0","missing":"0","leaked":"73,231","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"leave":{"total":"704,251","totalRaw":704251,"before":"0","delay":"0","during":"0","missing":"704,251","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"onTouch":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"floor":{"total":"9,073","totalRaw":9073,"before":"9,073","delay":"0","during":"0","missing":"0","leaked":"0","weeks":"12.6","fixedBefore":"2,738","fixedDuring":"0"}},"cheapest":{"share":"75%","best":{"total":"12,281","totalRaw":12281},"random":{"total":"17,051","totalRaw":17051},"worst":{"total":"16,607","totalRaw":16607}}},"350":{"fixed":{"cleanAll":{"total":"22,493","totalRaw":22493,"before":"15,135","delay":"7,357","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"relax":{"total":"73,231","totalRaw":73231,"before":"0","delay":"0","during":"0","missing":"0","leaked":"73,231","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"leave":{"total":"704,251","totalRaw":704251,"before":"0","delay":"0","during":"0","missing":"704,251","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"onTouch":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"floor":{"total":"13,196","totalRaw":13196,"before":"4,616","delay":"2,244","during":"6,336","missing":"0","leaked":"0","weeks":"6.4","fixedBefore":"2,268","fixedDuring":"470"}},"cheapest":{"share":"50%","best":{"total":"15,593","totalRaw":15593},"random":{"total":"21,971","totalRaw":21971},"worst":{"total":"25,340","totalRaw":25340}}},"700":{"fixed":{"cleanAll":{"total":"29,850","totalRaw":29850,"before":"15,135","delay":"14,715","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"relax":{"total":"73,231","totalRaw":73231,"before":"0","delay":"0","during":"0","missing":"0","leaked":"73,231","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"leave":{"total":"704,251","totalRaw":704251,"before":"0","delay":"0","during":"0","missing":"704,251","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"onTouch":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"floor":{"total":"15,128","totalRaw":15128,"before":"3,674","delay":"3,572","during":"7,882","missing":"0","leaked":"0","weeks":"5.1","fixedBefore":"2,117","fixedDuring":"621"}},"cheapest":{"share":"50%","best":{"total":"17,527","totalRaw":17527},"random":{"total":"25,675","totalRaw":25675},"worst":{"total":"31,336","totalRaw":31336}}},"1400":{"fixed":{"cleanAll":{"total":"44,565","totalRaw":44565,"before":"15,135","delay":"29,430","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"relax":{"total":"73,231","totalRaw":73231,"before":"0","delay":"0","during":"0","missing":"0","leaked":"73,231","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"leave":{"total":"704,251","totalRaw":704251,"before":"0","delay":"0","during":"0","missing":"704,251","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"onTouch":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"floor":{"total":"17,860","totalRaw":17860,"before":"2,125","delay":"4,131","during":"11,605","missing":"0","leaked":"0","weeks":"3.0","fixedBefore":"1,574","fixedDuring":"1,164"}},"cheapest":{"share":"25%","best":{"total":"19,437","totalRaw":19437},"random":{"total":"26,355","totalRaw":26355},"worst":{"total":"40,223","totalRaw":40223}}},"2800":{"fixed":{"cleanAll":{"total":"73,995","totalRaw":73995,"before":"15,135","delay":"58,860","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"relax":{"total":"73,231","totalRaw":73231,"before":"0","delay":"0","during":"0","missing":"0","leaked":"73,231","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"leave":{"total":"704,251","totalRaw":704251,"before":"0","delay":"0","during":"0","missing":"704,251","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"onTouch":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"floor":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"}},"cheapest":{"share":"0%","best":{"total":"20,024","totalRaw":20024},"random":{"total":"20,024","totalRaw":20024},"worst":{"total":"20,024","totalRaw":20024}}},"5600":{"fixed":{"cleanAll":{"total":"132,855","totalRaw":132855,"before":"15,135","delay":"117,719","during":"0","missing":"0","leaked":"0","weeks":"21.0","fixedBefore":"4,385","fixedDuring":"0"},"relax":{"total":"73,231","totalRaw":73231,"before":"0","delay":"0","during":"0","missing":"0","leaked":"73,231","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"leave":{"total":"704,251","totalRaw":704251,"before":"0","delay":"0","during":"0","missing":"704,251","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"0"},"onTouch":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"},"floor":{"total":"20,024","totalRaw":20024,"before":"0","delay":"0","during":"20,024","missing":"0","leaked":"0","weeks":"0.0","fixedBefore":"0","fixedDuring":"2,738"}},"cheapest":{"share":"0%","best":{"total":"20,024","totalRaw":20024},"random":{"total":"20,024","totalRaw":20024},"worst":{"total":"20,024","totalRaw":20024}}}},"strip":[0,0,0,0,1,1,0,1,1,1,0,0,3,0,1,0,0,0,0,0,3,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,3,2,0,2,1,3,2,0,0,1,1,0,1,1,1,1,0,0,3,3,2,0,2,0,0,1,3,0,2,0,0,0,3,2,2,0,1,0,0,0,0,2,0,2,2,0,2,1,3,0,2,2,2,3,0,2,0,3,3,0,2,0,2,2,2,3,2,0,2,3,2,2,3,2,0,3,0,3,2,3,1,2,2,2,2,0,2,2,2,2,0,0,2,1,2,0,3,3,3,0,2,2,2,2,2,0,0,2,2,2,2,2,3,2,3,2,2,3,2,0,3,3,3,2,2,2,3,2,2,0,0],"rules":[{"rule":"orphan","rows":"726","minutes":"11.0","fixAll":"6,389","leak":"18,144"},{"rule":"units","rows":"510","minutes":"4.0","fixAll":"1,632","leak":"14,112"},{"rule":"duplicate","rows":"262","minutes":"9.0","fixAll":"1,886","leak":"13,860"},{"rule":"phone","rows":"480","minutes":"3.0","fixAll":"1,152","leak":"12,197"},{"rule":"status","rows":"2,181","minutes":"1.5","fixAll":"2,617","leak":"9,979"},{"rule":"postcode","rows":"870","minutes":"2.0","fixAll":"1,392","leak":"4,939"}],"export":{"records":"14,100","broken":"4,402","opened":"6,836","brokenOpened":"1,992","brokenOpenedShare":"45%","pulled":"2,720","onlyInTheWay":"728","hours":"314","weeks":"21"},"links":{"with":"20,024","without":"14,647","gap":"5,377","share":"27%"},"relax":{"aMonth":"6,103","once":"20,024","crossMonth":"3.3","aYear":"73,231"},"constants":{"opsHour":"48","interruption":"5","hoursAWeek":"15","newAMonth":"420","months":"12"}};
+const state = {delay: DATA.base.delay, order: DATA.base.order, share: DATA.base.share};
+const el = id => document.getElementById(id);
+const num = t => parseFloat(String(t).replace(/,/g, ""));
+
+function buildOpts(node, items, labels, pick){
+  node.innerHTML = "";
+  items.forEach(function(v, i){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt" + (labels === null ? " num" : "");
+    b.textContent = labels === null ? v : labels[i];
+    b.dataset.value = v;
+    b.addEventListener("click", function(){ pick(v); });
+    node.appendChild(b);
+  });
+}
+function press(node, value){
+  Array.prototype.forEach.call(node.children, function(b){
+    b.setAttribute("aria-pressed", b.dataset.value === value ? "true" : "false");
+  });
+}
+
+el("strip").innerHTML = DATA.strip.map(function(c){
+  return '<i class="c' + c + '"></i>'; }).join("");
+el("e-records").textContent = DATA.export.records;
+el("e-broken").textContent = DATA.export.broken;
+el("e-bo").textContent = DATA.export.brokenOpened;
+el("e-bos").textContent = DATA.export.brokenOpenedShare;
+el("e-hours").textContent = DATA.export.hours;
+el("e-weeks").textContent = DATA.export.weeks;
+el("c-new").textContent = DATA.constants.newAMonth;
+
+el("rules").innerHTML = DATA.rules.map(function(r){
+  return "<tr><td>" + r.rule + '</td><td class="n">' + r.rows +
+    '</td><td class="n">' + r.minutes + '</td><td class="n">' + r.fixAll +
+    '</td><td class="n bad">' + r.leak + "</td></tr>";
+}).join("");
+
+el("relax-note").innerHTML = "Relaxing every rule costs nothing on the day and " +
+  "<b>" + DATA.relax.aMonth + "</b> a month afterwards, against <b>" +
+  DATA.relax.once + "</b> once for letting the legacy rows in and fixing each " +
+  "one as it is opened. They cross in month <b>" + DATA.relax.crossMonth +
+  "</b>. It is the cheapest plan on the day of the migration and the dearest " +
+  "by the first anniversary, at " + DATA.relax.aYear + ".";
+
+el("links-note").innerHTML = "A job cannot be opened without its site, so " +
+  "fixing it on the day somebody opens it means fixing the site too, even " +
+  "though nobody will ever open the site itself. " + DATA.export.pulled +
+  " broken records have to be put right for somebody's work, and " +
+  DATA.export.onlyInTheWay + " of them only because something else points at " +
+  "them. Cut every link and fixing on opening falls from <b>" +
+  DATA.links["with"] + "</b> to <b>" + DATA.links.without + "</b>, so the " +
+  "links are " + DATA.links.share + " of that bill.";
+
+function render(){
+  press(el("delays"), state.delay);
+  press(el("shares"), state.share);
+  press(el("orders"), state.order);
+  const s = DATA.settings[state.delay + "|" + state.order + "|" + state.share];
+  const w = DATA.worlds[state.delay];
+
+  el("total").textContent = s.total;
+  el("beside").textContent = "a year of it \u00b7 " + s.weeks +
+    " weeks late \u00b7 " + s.fixedBefore + " records put right first, " +
+    s.fixedDuring + " as somebody opened them";
+
+  const parts = [["b1", num(s.before)], ["b2", num(s.delay)], ["b3", num(s.during)],
+                 ["b4", num(s.missing)], ["b5", num(s.leaked)]];
+  const tot = parts.reduce(function(a, p){ return a + p[1]; }, 0) || 1;
+  el("bar").innerHTML = parts.map(function(p){
+    const pc = p[1] / tot * 100;
+    return '<span class="' + p[0] + '" style="width:' + pc.toFixed(2) + '%">' +
+      (pc > 9 ? p[1].toLocaleString("en-US") : "") + "</span>";
+  }).join("");
+
+  const rows = [["clean it all first", w.fixed.cleanAll],
+                ["relax every rule and go", w.fixed.relax],
+                ["leave the bad rows behind", w.fixed.leave],
+                ["let them in, fix on opening", w.fixed.onTouch],
+                ["what you have picked", s],
+                ["knowing what the year would open", w.fixed.floor]];
+  const best = Math.min.apply(null, rows.slice(0, 5).map(function(r){
+    return r[1].totalRaw; }));
+  el("plans").innerHTML = rows.map(function(r, i){
+    const cls = (i === 4 ? "here" : "") + (i === 5 ? "floor" : "");
+    const mark = r[1].totalRaw === best ? " good" : "";
+    return '<tr class="' + cls + '"><td>' + r[0] + '</td><td class="n' + mark +
+      '">' + r[1].total + '</td><td class="n">' + r[1].weeks +
+      '</td><td class="n">' + r[1].fixedBefore + '</td><td class="n">' +
+      r[1].fixedDuring + "</td></tr>";
+  }).join("");
+
+  const c = w.cheapest;
+  el("order-note").innerHTML = "At this price for waiting, the cheapest thing " +
+    "to do is clean <b>" + c.share + "</b> of it first, starting with the rows " +
+    "likeliest to be opened and quickest to put right: <b>" + c.best.total +
+    "</b>. Exactly the same amount of work in no particular order costs " +
+    c.random.total + ", and spent on the worst records first, which is what a " +
+    "cleanup list does, it costs <b>" + c.worst.total + "</b>.";
+
+  const picked = s.totalRaw, onTouch = w.fixed.onTouch.totalRaw,
+        cleanAll = w.fixed.cleanAll.totalRaw, floor = w.fixed.floor.totalRaw;
+  let line;
+  if(state.share === "0.00"){
+    line = "Nothing is cleaned before go-live, so the business waits no weeks " +
+      "and every fix happens with somebody on the phone. " + s.total +
+      " against " + w.fixed.cleanAll.total + " for cleaning the lot first.";
+  } else if(state.share === "1.00"){
+    line = "Everything is cleaned before go-live. The business waits " + s.weeks +
+      " weeks for it, which is " + s.delay + " of the " + s.total + ".";
+  } else if(picked <= onTouch){
+    line = "Cleaning this much first saves " +
+      (onTouch - picked).toLocaleString("en-US") + " against letting it all in " +
+      "and fixing on opening, and leaves " + (picked - floor).toLocaleString("en-US") +
+      " on the table against somebody who knew what the year would open.";
+  } else {
+    line = "This costs " + (picked - onTouch).toLocaleString("en-US") +
+      " more than letting it all in and fixing each record the first time " +
+      "somebody opens it. The weeks of waiting are worth more than the " +
+      "interruptions they save.";
+  }
+  el("verdict").innerHTML = "<p>" + line + "</p>";
+}
+
+buildOpts(el("delays"), DATA.delays,
+  DATA.delays.map(function(d){ return d === "0" ? "nothing" : Number(d).toLocaleString("en-US"); }),
+  function(v){ state.delay = v; render(); });
+buildOpts(el("shares"), DATA.shares, DATA.shareWords,
+  function(v){ state.share = v; render(); });
+buildOpts(el("orders"), DATA.orders,
+  DATA.orders.map(function(o){ return DATA.orderWords[o]; }),
+  function(v){ state.order = v; render(); });
+render();
+</script>
+</body>
+</html>
