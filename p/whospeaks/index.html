@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whospeaks — who needs an interpreter held, and who does not</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#F0EEF2, #111016);
+  --card: light-dark(#FCFBFD, #1A1821);
+  --ink: light-dark(#1A1626, #E9E7EF);
+  --soft: light-dark(#625C73, #948DA6);
+  --line: light-dark(#DBD7E1, #28242F);
+  --hold: light-dark(#5B2E8C, #BCA0F0);
+  --holdbg: light-dark(#EFE8F8, #241B33);
+  --ask: light-dark(#8A5000, #E0A75B);
+  --askbg: light-dark(#F8EFE2, #2B2113);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Asap,system-ui,sans-serif;line-height:1.5;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding:40px 24px 70px}
+h1{font-size:clamp(26px,4vw,39px);font-weight:700;letter-spacing:-.025em;line-height:1.14;margin:0 0 12px;max-width:19ch}
+.lede{color:var(--soft);max-width:63ch;margin:0 0 24px;font-size:16.5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:3px}
+h2{font-size:14px;margin:0;padding:15px 18px 4px}
+h2 + p{font-size:13px;color:var(--soft);margin:0;padding:0 18px 12px}
+.slots{padding:2px 0 8px}
+.slot{display:grid;grid-template-columns:132px 1fr 104px;gap:12px;padding:10px 18px;
+  border-top:1px solid var(--line);align-items:start}
+.who{font-size:13.5px;font-weight:500}
+.kind{font-size:12px;color:var(--soft)}
+.rec{font-family:"Courier Prime",monospace;font-size:12px;color:var(--soft);line-height:1.6}
+.rec em{font-style:normal;color:var(--ink)}
+.call{text-align:right}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:2px;
+  letter-spacing:.02em}
+.tag.h{background:var(--holdbg);color:var(--hold)}
+.tag.a{background:var(--askbg);color:var(--ask)}
+.tag.n{color:var(--soft)}
+.lang{font-size:12px;color:var(--soft);display:block;margin-top:3px}
+.why{grid-column:1/-1;font-size:12.5px;color:var(--soft);padding-left:144px;margin-top:-2px}
+.dials{display:flex;flex-wrap:wrap;gap:16px 26px;padding:16px 18px;margin:16px 0}
+.dial label{display:block;font-size:12px;color:var(--soft);margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 11px;background:transparent;color:var(--soft);border:0;
+  border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--hold);color:#fff;font-weight:500}
+.seg button:focus-visible{outline:2px solid var(--hold);outline-offset:-2px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;font-size:11.5px;color:var(--soft);font-weight:600;padding:12px 10px;
+  border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;
+  font-family:"Courier Prime",monospace;font-size:13px}
+td:first-child{text-align:left;font-family:Asap,sans-serif}
+tr:last-child td{border-bottom:0}
+tr.me td{background:var(--holdbg);font-weight:500}
+td.bad{color:var(--hold);font-weight:700}
+.after{margin-top:20px;font-size:14.5px;color:var(--soft);max-width:76ch}
+.after b{color:var(--ink)}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+code{font-family:"Courier Prime",monospace;font-size:12px}
+@media(max-width:760px){.wrap{padding:28px 15px 56px}.slot{grid-template-columns:1fr 86px}
+  .rec{grid-column:1/-1}.why{padding-left:0}th.hide,td.hide{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Tomorrow's clinic: who needs an interpreter held?</h1>
+<p class="lede">The record has a "preferred language" field, and it is often whatever somebody ticked at a registration desk four years ago. Book on that field and you hold a scarce, expensive person for people who do not need one. Book nobody and a consent conversation happens through a patient's daughter. Here is one invented morning, read from what each patient's own last visits were actually conducted in.</p>
+
+<div class="panel">
+  <h2>An invented morning, 22 slots</h2>
+  <p>The middle column is everything the rules are allowed to use.</p>
+  <div class="slots" id="slots"></div>
+</div>
+
+<div class="panel dials">
+  <div class="dial"><label>What a pre-visit call really costs</label><div class="seg" id="call"></div></div>
+  <div class="dial"><label>How often the language field is wrong</label><div class="seg" id="wrong"></div></div>
+  <div class="dial"><label>Patients who can carry a routine visit in English</label><div class="seg" id="eng"></div></div>
+</div>
+
+<div class="panel">
+  <h2>40 simulated weeks, 120 slots a week</h2>
+  <p>A held interpreter who is not needed costs the minimum charge. One needed and not held costs a scramble. A consent conversation with nobody qualified costs far more than either.</p>
+  <table>
+    <thead><tr><th>how the clinic decides</th><th>held a week</th><th class="hide">held, not needed</th>
+      <th class="hide">needed, not held</th><th>high-stakes with nobody qualified</th><th>calls</th>
+      <th>cost a week</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<p class="after" id="after"></p>
+
+<footer>Every number here is computed in Python by <code>demo/build.py</code>, from the same code as the command line tool. The clinic, the patients, the visits, the language shares, the on-demand cover and all four costs are invented by <code>bench/make.py</code>; no real patient, clinic, interpreter service or health system is involved, and nothing here is clinical or legal advice. The thresholds — 540 days before a language field stops counting as evidence, 50% on-demand cover, which visit types count as high-stakes — are one clinic's settings, not standards. Built by Ashwin.</footer>
+</div>
+<script>
+const DATA = {"ways": ["book whenever the record says so", "never book, use on demand", "ask every patient the day before", "whospeaks"], "calls": [3.5, 9.0, 18.0], "wrongs": [0.18, 0.36], "englishes": [0.22, 0.05], "weeks": 40, "morning": [{"who": "patient A0", "kind": "discharge teaching", "declared": "English", "age": 1184, "visits": [{"days": 411, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient B1", "kind": "routine follow-up", "declared": "Vietnamese", "age": 236, "visits": [{"days": 481, "lang": "Vietnamese", "interp": false, "family": true}], "book": true, "ask": false, "language": "Vietnamese", "why": ["a relative interpreted at a recent visit, which is the thing a booked interpreter exists to prevent"], "needs": true, "real": "Vietnamese"}, {"who": "patient C2", "kind": "results review", "declared": "Spanish", "age": 1547, "visits": [], "book": false, "ask": true, "language": "Spanish", "why": ["the language field is 1547 days old and no visit since says what was spoken"], "needs": true, "real": "Spanish"}, {"who": "patient D3", "kind": "new problem", "declared": "Mandarin", "age": 1317, "visits": [{"days": 523, "lang": "Mandarin", "interp": false, "family": false}], "book": false, "ask": false, "language": "Mandarin", "why": ["an interpreter has been needed before, but this is a short routine slot and the language is well covered on demand"], "needs": true, "real": "Mandarin"}, {"who": "patient E4", "kind": "routine follow-up", "declared": "Spanish", "age": 633, "visits": [{"days": 401, "lang": "Spanish", "interp": true, "family": false}, {"days": 744, "lang": "Spanish", "interp": true, "family": false}, {"days": 852, "lang": "Spanish", "interp": false, "family": false}], "book": false, "ask": false, "language": "Spanish", "why": ["an interpreter has been needed before, but this is a short routine slot and the language is well covered on demand"], "needs": true, "real": "Spanish"}, {"who": "patient F5", "kind": "new problem", "declared": "Spanish", "age": 379, "visits": [{"days": 184, "lang": "Spanish", "interp": false, "family": false}, {"days": 510, "lang": "Spanish", "interp": false, "family": true}], "book": true, "ask": false, "language": "Spanish", "why": ["a relative interpreted at a recent visit, which is the thing a booked interpreter exists to prevent"], "needs": true, "real": "Spanish"}, {"who": "patient G6", "kind": "new problem", "declared": "English", "age": 399, "visits": [{"days": 127, "lang": "English", "interp": false, "family": false}, {"days": 548, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient H7", "kind": "routine follow-up", "declared": "English", "age": 439, "visits": [{"days": 535, "lang": "English", "interp": false, "family": false}, {"days": 1132, "lang": "English", "interp": false, "family": false}, {"days": 1206, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient J8", "kind": "routine follow-up", "declared": "English", "age": 1710, "visits": [{"days": 160, "lang": "English", "interp": false, "family": false}, {"days": 1166, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient K9", "kind": "routine follow-up", "declared": "Spanish", "age": 1026, "visits": [{"days": 164, "lang": "Spanish", "interp": true, "family": false}, {"days": 472, "lang": "English", "interp": false, "family": false}, {"days": 426, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "Spanish", "why": ["an interpreter has been needed before, but this is a short routine slot and the language is well covered on demand"], "needs": false, "real": "Spanish"}, {"who": "patient L10", "kind": "results review", "declared": "Spanish", "age": 177, "visits": [{"days": 553, "lang": "Spanish", "interp": true, "family": false}, {"days": 250, "lang": "Spanish", "interp": true, "family": false}, {"days": 1938, "lang": "Spanish", "interp": false, "family": false}], "book": false, "ask": false, "language": "Spanish", "why": ["an interpreter has been needed before, but this is a short routine slot and the language is well covered on demand"], "needs": true, "real": "Spanish"}, {"who": "patient M11", "kind": "results review", "declared": "English", "age": 170, "visits": [{"days": 224, "lang": "English", "interp": false, "family": false}, {"days": 624, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient N12", "kind": "discharge teaching", "declared": "English", "age": 1154, "visits": [{"days": 528, "lang": "English", "interp": false, "family": false}, {"days": 490, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient P13", "kind": "new problem", "declared": "English", "age": 484, "visits": [{"days": 175, "lang": "English", "interp": false, "family": false}, {"days": 1010, "lang": "English", "interp": false, "family": false}, {"days": 1110, "lang": "English", "interp": false, "family": false}, {"days": 1092, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient R14", "kind": "procedure consent", "declared": "English", "age": 781, "visits": [], "book": false, "ask": false, "language": "English", "why": ["nothing in the record says another language is needed"], "needs": false, "real": "English"}, {"who": "patient S15", "kind": "routine follow-up", "declared": "English", "age": 763, "visits": [{"days": 252, "lang": "English", "interp": false, "family": false}, {"days": 186, "lang": "English", "interp": false, "family": false}, {"days": 990, "lang": "English", "interp": false, "family": false}, {"days": 2868, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient T16", "kind": "routine follow-up", "declared": "English", "age": 350, "visits": [{"days": 208, "lang": "English", "interp": false, "family": false}, {"days": 504, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient W17", "kind": "procedure consent", "declared": "English", "age": 751, "visits": [{"days": 816, "lang": "English", "interp": false, "family": false}, {"days": 162, "lang": "English", "interp": false, "family": false}, {"days": 1005, "lang": "English", "interp": false, "family": false}, {"days": 504, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": false, "real": "English"}, {"who": "patient A18", "kind": "results review", "declared": "English", "age": 921, "visits": [{"days": 641, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["nothing in the record says another language is needed"], "needs": false, "real": "English"}, {"who": "patient B19", "kind": "routine follow-up", "declared": "English", "age": 605, "visits": [{"days": 84, "lang": "Tagalog", "interp": false, "family": false}], "book": false, "ask": false, "language": "Tagalog", "why": ["an interpreter has been needed before, but this is a short routine slot and the language is well covered on demand"], "needs": true, "real": "Tagalog"}, {"who": "patient C20", "kind": "procedure consent", "declared": "Spanish", "age": 676, "visits": [], "book": true, "ask": false, "language": "Spanish", "why": ["the language field is 676 days old and no visit since says what was spoken", "a procedure consent is where getting it wrong is expensive, so this one is booked rather than left to the day"], "needs": true, "real": "Spanish"}, {"who": "patient D21", "kind": "new problem", "declared": "Mam", "age": 901, "visits": [{"days": 135, "lang": "English", "interp": false, "family": false}, {"days": 1366, "lang": "English", "interp": false, "family": false}], "book": false, "ask": false, "language": "English", "why": ["the last visits were in English with nobody interpreting"], "needs": true, "real": "Tagalog"}], "tables": {"0|0|0": {"book whenever the record says so": {"booked": 47.5, "idle": 14.3, "late": 3.2, "unmet": 0.07, "asked": 0.0, "cost": "$1,731"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.5, "unmet": 1.7, "asked": 0.0, "cost": "$2,623"}, "ask every patient the day before": {"booked": 47.5, "idle": 2.3, "late": 0.5, "unmet": 0.0, "asked": 120.0, "cost": "$690"}, "whospeaks": {"booked": 18.8, "idle": 2.0, "late": 2.5, "unmet": 0.05, "asked": 9.0, "cost": "$783"}}, "0|0|1": {"book whenever the record says so": {"booked": 47.9, "idle": 10.4, "late": 3.7, "unmet": 0.07, "asked": 0.0, "cost": "$1,535"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.7, "unmet": 1.02, "asked": 0.0, "cost": "$2,127"}, "ask every patient the day before": {"booked": 47.9, "idle": 1.6, "late": 0.6, "unmet": 0.03, "asked": 120.0, "cost": "$666"}, "whospeaks": {"booked": 19.9, "idle": 1.2, "late": 2.5, "unmet": 0.03, "asked": 9.1, "cost": "$714"}}, "0|1|0": {"book whenever the record says so": {"booked": 47.1, "idle": 21.6, "late": 6.0, "unmet": 0.42, "asked": 0.0, "cost": "$3,097"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.5, "unmet": 1.43, "asked": 0.0, "cost": "$2,388"}, "ask every patient the day before": {"booked": 47.1, "idle": 3.4, "late": 0.9, "unmet": 0.12, "asked": 120.0, "cost": "$948"}, "whospeaks": {"booked": 19.0, "idle": 2.7, "late": 2.5, "unmet": 0.2, "asked": 9.4, "cost": "$956"}}, "0|1|1": {"book whenever the record says so": {"booked": 47.1, "idle": 18.4, "late": 7.0, "unmet": 0.2, "asked": 0.0, "cost": "$2,868"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 6.2, "unmet": 1.32, "asked": 0.0, "cost": "$2,464"}, "ask every patient the day before": {"booked": 47.1, "idle": 2.7, "late": 0.8, "unmet": 0.05, "asked": 120.0, "cost": "$824"}, "whospeaks": {"booked": 19.9, "idle": 1.9, "late": 3.2, "unmet": 0.07, "asked": 9.2, "cost": "$928"}}, "1|0|0": {"book whenever the record says so": {"booked": 47.5, "idle": 14.3, "late": 3.2, "unmet": 0.07, "asked": 0.0, "cost": "$1,731"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.5, "unmet": 1.7, "asked": 0.0, "cost": "$2,623"}, "ask every patient the day before": {"booked": 47.5, "idle": 2.3, "late": 0.5, "unmet": 0.0, "asked": 120.0, "cost": "$1,350"}, "whospeaks": {"booked": 18.8, "idle": 2.0, "late": 2.5, "unmet": 0.05, "asked": 9.0, "cost": "$832"}}, "1|0|1": {"book whenever the record says so": {"booked": 47.9, "idle": 10.4, "late": 3.7, "unmet": 0.07, "asked": 0.0, "cost": "$1,535"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.7, "unmet": 1.02, "asked": 0.0, "cost": "$2,127"}, "ask every patient the day before": {"booked": 47.9, "idle": 1.6, "late": 0.6, "unmet": 0.03, "asked": 120.0, "cost": "$1,326"}, "whospeaks": {"booked": 19.9, "idle": 1.2, "late": 2.5, "unmet": 0.03, "asked": 9.1, "cost": "$764"}}, "1|1|0": {"book whenever the record says so": {"booked": 47.1, "idle": 21.6, "late": 6.0, "unmet": 0.42, "asked": 0.0, "cost": "$3,097"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.5, "unmet": 1.43, "asked": 0.0, "cost": "$2,388"}, "ask every patient the day before": {"booked": 47.1, "idle": 3.4, "late": 0.9, "unmet": 0.12, "asked": 120.0, "cost": "$1,608"}, "whospeaks": {"booked": 19.0, "idle": 2.7, "late": 2.5, "unmet": 0.2, "asked": 9.4, "cost": "$1,008"}}, "1|1|1": {"book whenever the record says so": {"booked": 47.1, "idle": 18.4, "late": 7.0, "unmet": 0.2, "asked": 0.0, "cost": "$2,868"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 6.2, "unmet": 1.32, "asked": 0.0, "cost": "$2,464"}, "ask every patient the day before": {"booked": 47.1, "idle": 2.7, "late": 0.8, "unmet": 0.05, "asked": 120.0, "cost": "$1,484"}, "whospeaks": {"booked": 19.9, "idle": 1.9, "late": 3.2, "unmet": 0.07, "asked": 9.2, "cost": "$979"}}, "2|0|0": {"book whenever the record says so": {"booked": 47.5, "idle": 14.3, "late": 3.2, "unmet": 0.07, "asked": 0.0, "cost": "$1,731"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.5, "unmet": 1.7, "asked": 0.0, "cost": "$2,623"}, "ask every patient the day before": {"booked": 47.5, "idle": 2.3, "late": 0.5, "unmet": 0.0, "asked": 120.0, "cost": "$2,430"}, "whospeaks": {"booked": 18.8, "idle": 2.0, "late": 2.5, "unmet": 0.05, "asked": 9.0, "cost": "$914"}}, "2|0|1": {"book whenever the record says so": {"booked": 47.9, "idle": 10.4, "late": 3.7, "unmet": 0.07, "asked": 0.0, "cost": "$1,535"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.7, "unmet": 1.02, "asked": 0.0, "cost": "$2,127"}, "ask every patient the day before": {"booked": 47.9, "idle": 1.6, "late": 0.6, "unmet": 0.03, "asked": 120.0, "cost": "$2,406"}, "whospeaks": {"booked": 19.9, "idle": 1.2, "late": 2.5, "unmet": 0.03, "asked": 9.1, "cost": "$846"}}, "2|1|0": {"book whenever the record says so": {"booked": 47.1, "idle": 21.6, "late": 6.0, "unmet": 0.42, "asked": 0.0, "cost": "$3,097"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 5.5, "unmet": 1.43, "asked": 0.0, "cost": "$2,388"}, "ask every patient the day before": {"booked": 47.1, "idle": 3.4, "late": 0.9, "unmet": 0.12, "asked": 120.0, "cost": "$2,688"}, "whospeaks": {"booked": 19.0, "idle": 2.7, "late": 2.5, "unmet": 0.2, "asked": 9.4, "cost": "$1,093"}}, "2|1|1": {"book whenever the record says so": {"booked": 47.1, "idle": 18.4, "late": 7.0, "unmet": 0.2, "asked": 0.0, "cost": "$2,868"}, "never book, use on demand": {"booked": 0.0, "idle": 0.0, "late": 6.2, "unmet": 1.32, "asked": 0.0, "cost": "$2,464"}, "ask every patient the day before": {"booked": 47.1, "idle": 2.7, "late": 0.8, "unmet": 0.05, "asked": 120.0, "cost": "$2,564"}, "whospeaks": {"booked": 19.9, "idle": 1.9, "late": 3.2, "unmet": 0.07, "asked": 9.2, "cost": "$1,061"}}}};
+const S = {call: 1, wrong: 0, eng: 0};
+
+function seg(id, n, key, fmt) {
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement("button");
+    b.textContent = fmt(i);
+    b.setAttribute("aria-pressed", String(S[key] === i));
+    b.onclick = () => { S[key] = i; draw(); };
+    el.appendChild(b);
+  }
+}
+
+function record(s) {
+  const years = (s.age / 365).toFixed(1);
+  const head = `field: <em>${s.declared}</em>, set ${years} years ago`;
+  if (!s.visits.length) return head + "<br>no visits on record";
+  const vs = s.visits.slice(0, 3).map(v =>
+    `${v.days} days ago: <em>${v.lang}</em>` +
+    (v.interp ? ", interpreter used" : v.family ? ", <em>a relative interpreted</em>" : ""));
+  return head + "<br>" + vs.join("<br>");
+}
+
+function draw() {
+  seg("call", 3, "call", i => "$" + DATA.calls[i].toFixed(2));
+  seg("wrong", 2, "wrong", i => ["about one in six", "about one in three"][i]);
+  seg("eng", 2, "eng", i => ["one in five", "one in twenty"][i]);
+
+  document.getElementById("slots").innerHTML = DATA.morning.map(s => `
+    <div class="slot">
+      <div><div class="who">${s.who}</div><div class="kind">${s.kind}</div></div>
+      <div class="rec">${record(s)}</div>
+      <div class="call">${s.book ? `<span class="tag h">HOLD</span><span class="lang">${s.language}</span>`
+        : s.ask ? `<span class="tag a">ASK</span><span class="lang">${s.language}?</span>`
+        : `<span class="tag n">on demand</span>`}</div>
+      ${s.why.length && (s.book || s.ask) ? `<div class="why">${s.why[s.why.length - 1]}</div>` : ""}
+    </div>`).join("");
+
+  const t = DATA.tables[`${S.call}|${S.wrong}|${S.eng}`];
+  document.getElementById("rows").innerHTML = DATA.ways.map(w => {
+    const r = t[w];
+    return `<tr class="${w === "whospeaks" ? "me" : ""}"><td>${w}</td><td>${r.booked}</td>
+      <td class="hide">${r.idle}</td><td class="hide">${r.late}</td>
+      <td class="${r.unmet > 0.5 ? "bad" : ""}">${r.unmet.toFixed(2)}</td>
+      <td>${r.asked}</td><td>${r.cost}</td></tr>`;
+  }).join("");
+
+  const mine = t["whospeaks"], field = t["book whenever the record says so"];
+  const all = t["ask every patient the day before"];
+  const cheaper = parseFloat(all.cost.replace(/[$,]/g, "")) < parseFloat(mine.cost.replace(/[$,]/g, ""));
+  document.getElementById("after").innerHTML =
+    `Booking on the field holds <b>${field.booked}</b> interpreters a week and ${field.idle} of them ` +
+    `are not needed. These rules hold <b>${mine.booked}</b> and ask <b>${mine.asked}</b> patients, ` +
+    `for <b>${mine.cost}</b> a week against <b>${field.cost}</b>. ` +
+    (cheaper
+      ? `But look at the top of the table: at <b>$${DATA.calls[S.call].toFixed(2)}</b> a call, ringing ` +
+        `all 120 patients beats everything here, at ${all.cost}. That is the honest answer at this ` +
+        `setting, and it is why the first thing to measure at a new site is what a pre-visit language ` +
+        `check really costs — not how clever the rules are.`
+      : `Ringing all 120 patients is better still on the things that matter and costs ${all.cost}; ` +
+        `these rules get most of the way there by ringing ${mine.asked}. Move the call cost down to ` +
+        `$3.50 and calling everyone wins outright.`);
+}
+draw();
+</script>
+</body>
+</html>

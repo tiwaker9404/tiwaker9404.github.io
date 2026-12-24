@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before the GPUs start</title>
+<meta name="claude:search" content="A demo of beforegpu, a tool that checks a batch of protein folding and design jobs for mistakes before they reach the GPUs. The batch is made up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f4,#101318);--card:light-dark(#fff,#1a1f27);--ink:light-dark(#141821,#eef1f6);--soft:light-dark(#5b6472,#9aa6b6);--line:light-dark(#cdd3dc,#2e3642);--go:light-dark(#166a5a,#5fd6b4);--stop:light-dark(#8e2ab8,#e49bff);--bar:light-dark(#b9c1cd,#3a434f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:50px 20px 72px}
+h1,h2{letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(37px,6vw,68px);line-height:1.02;font-weight:700;margin:0 0 20px;max-width:17ch}
+h2{font-size:clamp(25px,3.4vw,35px);line-height:1.14;margin:0 0 12px}
+p{max-width:65ch;margin:0 0 14px}section{margin-top:64px}
+.set{display:flex;flex-wrap:wrap;gap:12px 34px;align-items:center;margin:32px 0 10px}
+.set label{font-weight:600}
+input[type=range]{width:230px;height:34px;accent-color:var(--stop);vertical-align:middle}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}input[type=checkbox]{width:22px;height:22px;accent-color:var(--go);margin:0}
+.tot{font-weight:700;font-size:21px;margin:6px 0 16px}
+.q{background:var(--card);border-radius:10px;overflow:hidden}
+.j{border-top:1px solid var(--line)}.j:first-child{border-top:0}
+.j>button{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,8.5em) minmax(0,1fr) 9em;gap:4px 16px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:12px 18px;cursor:pointer}
+.j .n{font-weight:600}.j .m{color:var(--soft);font-size:16px}
+.j .c{display:flex;align-items:center;gap:10px}.j .c .hh{flex:0 0 auto;white-space:nowrap}.j .c i{display:block;flex:0 0 auto;height:12px;border-radius:2px;background:var(--bar)}
+.j .v{text-align:right;font-weight:600;text-wrap:balance}.v.go{color:var(--go)}.v.no{color:var(--stop)}
+.j .d{padding:0 18px 16px;max-width:76ch}.j .d b{color:var(--stop)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--stop);outline-offset:2px}
+.scroll{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:540px}th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}tbody th{font-weight:500}
+@media(max-width:800px){.j>button{grid-template-columns:minmax(0,1fr) 6em;padding:12px 14px}.j .m{grid-column:1}.j .c{grid-column:1/-1}.j .d{padding:0 14px 14px}}
+</style></head><body><main>
+<h1>A thousand GPU hours, and the file had a stop codon in it.</h1>
+<p>A scientist drops a batch of protein jobs on the queue: fold these, design binders for that. Some will fail an hour in on a character the model doesn’t take. Some ran last Tuesday. One will quietly eat the week’s compute budget.</p>
+<p>beforegpu reads the batch and says what to look at first. Every check is cheap; the hours it saves are not. This batch is made up, and the GPU hours are my estimates, not measurements.</p>
+<div class="set"><label for="b">Most GPU hours one job may start with</label><input type="range" id="b" min="1" max="30" step="1" value="12"><span id="bv"></span>
+<label class="sw"><input type="checkbox" id="h" checked>Knows what ran before</label></div>
+<p class="tot" id="tot" aria-live="polite"></p>
+<div class="q" id="q"></div>
+
+<section><h2>What I tested</h2>
+<p>I made up 2,000 batches of 40 jobs, with the mistakes I’d expect: stray characters from a FASTA file, sequences too long for the model, chains given to a model that takes one, a job that ran yesterday, the same job twice.</p>
+<div class="scroll"><table><thead><tr><th></th><th>A batch of 40 jobs</th></tr></thead><tbody>
+<tr><th>Jobs with a real problem</th><td>18.9</td></tr>
+<tr><th>Caught before the GPUs started</th><td>18.9</td></tr>
+<tr><th>False alarms</th><td>0</td></tr>
+<tr><th>GPU hours in the batch</th><td>64.1</td></tr>
+<tr><th>Hours that would have been wasted</th><td>50.5, about $126</td></tr></tbody></table></div>
+<p>Those are the numbers of a closed loop: I wrote the checks and I wrote the mistakes, so of course it finds them all. The honest test is the next one.</p></section>
+
+<section><h2>Mistakes it wasn’t built for</h2>
+<p>So I made up five more kinds, after the checks were written, 8,000 of each.</p>
+<div class="scroll"><table><thead><tr><th>The mistake</th><th>What happened</th></tr></thead><tbody>
+<tr><th>A DNA sequence pasted into a protein job</th><td>Caught, 90%. The rest were stopped for another reason.</td></tr>
+<tr><th>The sequence pasted in twice</th><td>Caught, 89%, and 0.8% went through.</td></tr>
+<tr><th>The same job as yesterday, with a stray newline</th><td>Caught, 82%, after I made the comparison ignore whitespace.</td></tr>
+<tr><th>A purification tag left on the front</th><td>81% went through. Nothing on the job says the tag wasn’t wanted.</td></tr>
+<tr><th>A sequence truncated a third of the way in</th><td>89% went through, for the same reason.</td></tr></tbody></table></div>
+<p>The last two are the real lesson. A checker that reads one job can only find what’s wrong <em>in</em> the job. Catching a truncation needs what the sequence should have been: the database entry it came from, or the last version the scientist ran. That’s the next thing I’d build, and the first thing I’d ask a customer for.</p></section>
+
+<section><h2>What it isn’t</h2>
+<p>The model limits here are the ones this queue is set to, not facts about the models. How a model is served decides what it takes, and that’s the sort of thing to confirm with whoever runs the cluster. The GPU hours are a rough formula, not timings.</p>
+<p>There’s no language model in it, no real sequences, and no lab has used it. It doesn’t submit anything.</p>
+<p>Built by Ashwin.</p></section>
+</main><script>
+const D={"jobs": [{"name": "binder_01", "model": "rfdiffusion", "samples": 64, "hours": 9.344, "lengths": [240]}, {"name": "binder_02", "model": "proteinmpnn", "samples": 8, "hours": 0.08, "lengths": [240, 118]}, {"name": "complex_01", "model": "alphafold2-multimer", "samples": 1, "hours": 0.724, "lengths": [327, 254]}, {"name": "complex_02", "model": "alphafold2-multimer", "samples": 1, "hours": 21.24, "lengths": [1180, 2240]}, {"name": "fold_lysozyme", "model": "esmfold", "samples": 1, "hours": 0.009, "lengths": [161]}, {"name": "fold_titin_frag", "model": "esmfold", "samples": 1, "hours": 0.43, "lengths": [1460]}, {"name": "fold_construct_3", "model": "esmfold", "samples": 1, "hours": 0.136, "lengths": [812]}, {"name": "fold_from_genbank", "model": "esmfold", "samples": 1, "hours": 0.189, "lengths": [963]}, {"name": "fold_variant_a", "model": "esmfold", "samples": 1, "hours": 0.009, "lengths": [161]}, {"name": "fold_variant_b", "model": "esmfold", "samples": 1, "hours": 0.009, "lengths": [162]}, {"name": "screen_enzyme", "model": "esmfold", "samples": 1, "hours": 0.029, "lengths": [355]}, {"name": "screen_enzyme_2", "model": "esmfold", "samples": 1, "hours": 0.022, "lengths": [298]}, {"name": "dock_series", "model": "boltz2", "samples": 1, "hours": 0, "lengths": [310]}, {"name": "complex_03", "model": "alphafold2-multimer", "samples": 1, "hours": 0.724, "lengths": [327, 254]}, {"name": "design_round4", "model": "proteinmpnn", "samples": 64, "hours": 0.64, "lengths": [640]}, {"name": "fold_partner", "model": "esmfold", "samples": 1, "hours": 0.034, "lengths": [180, 210]}], "price": 2.5, "longest": {"esmfold": 1024, "alphafold2-multimer": 3000, "proteinmpnn": 5000, "rfdiffusion": 1000}, "with_history": {"complex_02": ["Too long", "3,420 residues, and this queue runs alphafold2-multimer up to 3,000.", "Split it, or ask for the long-sequence settings."], "fold_lysozyme": ["Already run", "The same job ran as \"tuesday_lysozyme\".", "Use that result, or change something."], "fold_titin_frag": ["Too long", "1,460 residues, and this queue runs esmfold up to 1,024.", "Split it, or ask for the long-sequence settings."], "fold_construct_3": ["Sequence pasted twice", "The second half is the same as the first.", "Check the file it was read from."], "fold_from_genbank": ["Looks like DNA", "963 letters, all of them A, C, G, T or N. This model takes a protein sequence.", "Translate it first, or check the file."], "fold_variant_b": ["Already run", "The same job ran as \"tuesday_lysozyme\".", "Use that result, or change something."], "screen_enzyme": ["Letter the model won't take", "The sequence has an unexpected character: *.", "Clean the sequence, or pick a model that takes it."], "dock_series": ["Unknown model", "This queue has no model called boltz2.", "Check the name against the model list."], "complex_03": ["Twice in this batch", "Same as \"complex_01\" above.", "Drop one of them."], "fold_partner": ["Too many chains", "2 chains, and esmfold takes one.", "Use a model that takes a complex, or run each chain on its own."]}, "without_history": {"complex_02": ["Too long", "3,420 residues, and this queue runs alphafold2-multimer up to 3,000.", "Split it, or ask for the long-sequence settings."], "fold_titin_frag": ["Too long", "1,460 residues, and this queue runs esmfold up to 1,024.", "Split it, or ask for the long-sequence settings."], "fold_construct_3": ["Sequence pasted twice", "The second half is the same as the first.", "Check the file it was read from."], "fold_from_genbank": ["Looks like DNA", "963 letters, all of them A, C, G, T or N. This model takes a protein sequence.", "Translate it first, or check the file."], "fold_variant_b": ["Twice in this batch", "Same as \"fold_lysozyme\" above.", "Drop one of them."], "screen_enzyme": ["Letter the model won't take", "The sequence has an unexpected character: *.", "Clean the sequence, or pick a model that takes it."], "dock_series": ["Unknown model", "This queue has no model called boltz2.", "Check the name against the model list."], "complex_03": ["Twice in this batch", "Same as \"complex_01\" above.", "Drop one of them."], "fold_partner": ["Too many chains", "2 chains, and esmfold takes one.", "Use a model that takes a complex, or run each chain on its own."]}},$=s=>document.querySelector(s),usd=n=>"$"+n.toLocaleString("en-US",{maximumFractionDigits:0}),hrs=n=>n<0.1?"<0.1 h":n.toLocaleString("en-US",{maximumFractionDigits:1})+" h";
+const most=Math.max(...D.jobs.map(j=>j.hours));let open=-1;
+function finding(j){const f=(($("#h").checked?D.with_history:D.without_history))[j.name];if(f)return f;
+ const b=+$("#b").value;if(j.hours>b)return["Over the budget for one job",`About ${hrs(j.hours)}, roughly ${usd(j.hours*D.price)}. The limit for one job is ${b} hours.`,"Run a few first, or ask for more budget."];return null}
+D.jobs.forEach((j,i)=>{const e=document.createElement("div");e.className="j";
+ e.innerHTML=`<button><span class="n"></span><span class="m"></span><span class="c"><i></i><span class="hh"></span></span><span class="v"></span></button><div class="d" hidden></div>`;
+ e.querySelector(".n").textContent=j.name;
+ e.querySelector(".m").textContent=j.model+(j.samples>1?` ×${j.samples}`:"");
+ e.querySelector(".c i").style.width=Math.max(2,j.hours/most*78)+"%";
+ e.querySelector(".hh").textContent=j.hours?hrs(j.hours):"";
+ e.firstChild.onclick=()=>{open=open===i?-1:i;draw()};$("#q").append(e)});
+function draw(){const b=+$("#b").value;$("#bv").textContent=`${b} hours, ${usd(b*D.price)}`;
+ let ok=0,okh=0,bad=0,badh=0;
+ [...$("#q").children].forEach((e,i)=>{const j=D.jobs[i],f=finding(j),v=e.querySelector(".v"),d=e.querySelector(".d");
+  if(f){bad++;badh+=j.hours}else{ok++;okh+=j.hours}
+  v.textContent=f?f[0]:"ready";v.className="v "+(f?"no":"go");
+  e.firstChild.setAttribute("aria-expanded",open===i);d.hidden=open!==i;
+  d.innerHTML=open===i?(f?`<b>${f[0]}.</b> ${f[1]} ${f[2]}`:`Nothing to flag. ${j.lengths.length>1?j.lengths.length+" chains, ":""}${j.lengths.reduce((a,c)=>a+c).toLocaleString("en-US")} residues, ${j.model} runs up to ${(D.longest[j.model]||0).toLocaleString("en-US")} here. About ${hrs(j.hours)}, ${usd(j.hours*D.price)}.`):""});
+ $("#tot").textContent=`${ok} of ${D.jobs.length} jobs are ready: ${hrs(okh)}, ${usd(okh*D.price)}. ${bad} to look at first, holding back ${hrs(badh)}, ${usd(badh*D.price)}.`}
+$("#b").oninput=draw;$("#h").onchange=draw;draw();
+</script></body></html>

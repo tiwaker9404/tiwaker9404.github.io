@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Did the discount bring in new money?</title>
+<meta name="claude:search" content="A demo of newmoney, a tool that tests whether quiet-time discounts bring a studio new money or move regulars to a cheaper class. Shows a made-up studio's timetable, a break-even slider and test results.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13201f);--panel:light-dark(#e3f1ee,#1d302e);--ink:light-dark(#122b2a,#ecf5f3);--soft:light-dark(#47605e,#afc6c3);--line:light-dark(#b5d0cb,#3c5653);--up:light-dark(#0b7464,#58d3bd);--down:light-dark(#c03a1a,#ff9b7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:48px 20px 72px}
+h1,h2,.big{font-family:"Red Hat Display","Red Hat Text",sans-serif;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,62px);line-height:1.04;margin:0 0 18px;max-width:15em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:0 0 12px}
+p{max-width:66ch;margin:0 0 14px}section{margin-top:64px}
+.bar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin:30px 0 14px}
+.big{font-size:clamp(34px,5vw,52px);line-height:1.05;font-variant-numeric:tabular-nums;display:block}
+.pick{display:flex;background:var(--panel);border-radius:999px;padding:4px}
+.pick button{font:600 17px "Red Hat Text",sans-serif;min-height:44px;padding:4px 18px;border:0;border-radius:999px;background:none;color:inherit;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--up);outline-offset:3px}
+.up{color:var(--up)}.down{color:var(--down)}
+#week{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
+#week th{font-weight:600;font-size:16px;color:var(--soft);padding:4px 0;text-align:center}
+#week th[scope=row]{text-align:left}#week col:first-child{width:4.6em}
+#week td{height:52px;text-align:center;background:var(--panel);border-radius:6px;font-weight:600;transition:opacity .25s}
+#week td.q{box-shadow:inset 0 0 0 2px var(--ink)}
+#week.only td:not(.q){opacity:.16}
+.rule{background:var(--panel);border-radius:14px;padding:26px 24px;margin-top:22px}
+.rule label{display:block;font-weight:600;margin-top:16px}.rule label:first-child{margin-top:0}
+input[type=range]{width:100%;height:44px;accent-color:var(--up);display:block}
+.scroll{overflow-x:auto;margin:20px 0}
+.t{border-collapse:collapse;width:100%;min-width:600px}.t th,.t td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}.t thead th{border-bottom:2px solid var(--ink)}.t tbody th{font-weight:600}
+.range{position:relative;height:46px;margin:6px 0 20px}
+.range i{position:absolute;top:17px;height:12px;border-radius:6px;background:var(--soft)}.range i.down{background:var(--down)}
+.range b{position:absolute;top:10px;width:4px;height:26px;margin-left:-2px;background:var(--ink)}
+.range u{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink)}
+#zero{position:relative;height:26px;color:var(--soft);font-size:16px}#zero span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+a{color:inherit}
+@media(max-width:620px){#week{border-spacing:2px}#week td{font-size:14px;height:46px;border-radius:4px}#week th{font-size:14px}#week col:first-child{width:3.7em}.rule{padding:20px 16px}.pick button{padding:4px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>The quiet classes filled up. The studio earned less.</h1>
+<p>A fitness studio takes 30% off its weekday noon and 2pm classes. They fill, and the discount looks like a success. But some of those people would have paid full price for an evening class.</p>
+<p>newmoney finds out which it was. The discount goes on and off for whole weeks, in random order, and every class’s takings are counted. The studio here is made up.</p>
+
+<div class="bar"><div><span id="cap">Change in a week with the discount</span><span class="big" id="total" aria-live="polite"></span></div>
+<div class="pick" role="group" aria-label="Which classes to count"><button data-v="q" aria-pressed="true">Quiet classes</button><button data-v="all" aria-pressed="false">Whole studio</button></div></div>
+<table id="week"><caption style="caption-side:bottom;text-align:left;color:var(--soft);font-size:16px;padding-top:8px">Dollars gained or lost by each class in an average discount week. Outlined classes are the discounted ones.</caption></table>
+
+<section><h2>It says when it doesn’t know yet</h2>
+<p>Studios have good and bad weeks for no reason at all. So the answer comes as a range, and there’s no verdict while the range still includes zero.</p>
+<div id="ranges"></div>
+<p>Pick the length before starting. Looking every week and stopping at the first clear answer makes a wrong one more likely.</p></section>
+
+<section><h2>A quick rule for any discount</h2>
+<p>A new booking brings in the discounted price. A booking that would have happened anyway loses the discount. Put together, 30% off pays only when more than 30% of the discounted bookings are new.</p>
+<div class="rule"><label for="d">Discount: <span id="dv"></span></label><input type="range" id="d" min="5" max="60" step="5" value="30">
+<label for="n">Discounted bookings that are new: <span id="nv"></span></label><input type="range" id="n" min="0" max="100" step="5" value="20">
+<p style="margin:14px 0 0" aria-live="polite"><span class="big" id="worth"></span><span id="why"></span></p></div>
+<p style="margin-top:16px">The rule only covers ticket sales. It leaves out what a new customer spends later, and seats freed in classes that had been full. Nobody knows the share of new bookings without a test, which is why the tool runs one.</p></section>
+
+<section><h2>How often it’s right</h2>
+<p>I made 600 studios on a computer, where the true effect of the discount is known. In 307 of them it lost money.</p>
+<div class="scroll"><table class="t"><thead><tr><th>In the 307 where it lost money</th><th>Said it loses</th><th>Can’t tell yet</th><th>Said it makes money</th></tr></thead><tbody>
+<tr><th>Looking at quiet classes only, 12 weeks</th><td>8</td><td>0</td><td>299</td></tr>
+<tr><th>newmoney, 12 weeks</th><td>115</td><td>187</td><td>5</td></tr>
+<tr><th>newmoney, 24 weeks</th><td>151</td><td>153</td><td>3</td></tr>
+<tr><th>newmoney, 12 weeks, when 5% of regulars wait for a discount week</th><td>12</td><td>221</td><td>74</td></tr>
+</tbody></table></div>
+<p>It rarely gives a wrong answer, but it often gives none. In the other 293 studios, where the discount made money, it wrongly said “loses” 3 times at 12 weeks. Half of these losses were still undecided after 24 weeks, mostly the small ones.</p>
+<p>The last row is where it breaks. If regulars learn the pattern and hold off for a cheap week, discount weeks look better than they should. So don’t announce the schedule, and check whether regulars skip full-price weeks.</p></section>
+
+<section><h2>What it doesn’t do</h2>
+<p>It doesn’t set prices, connect to a booking system or count memberships and class packs. It needs a spreadsheet with one row per booking. No real studio has used it, and the simulated customers behave the way I told them to.</p>
+<p>Built by Ashwin.</p></section>
+</main><script>
+const D={"slots": [["Mon 6am", -58, false], ["Mon 9am", -110, false], ["Mon 12pm", 112, true], ["Mon 2pm", 134, true], ["Mon 5:30pm", -98, false], ["Mon 7pm", -72, false], ["Tue 6am", -66, false], ["Tue 9am", -30, false], ["Tue 12pm", 106, true], ["Tue 2pm", 142, true], ["Tue 5:30pm", -72, false], ["Tue 7pm", -46, false], ["Wed 6am", -26, false], ["Wed 9am", -26, false], ["Wed 12pm", 110, true], ["Wed 2pm", 164, true], ["Wed 5:30pm", -80, false], ["Wed 7pm", -56, false], ["Thu 6am", -56, false], ["Thu 9am", -32, false], ["Thu 12pm", 103, true], ["Thu 2pm", 99, true], ["Thu 5:30pm", -110, false], ["Thu 7pm", -66, false], ["Fri 6am", -46, false], ["Fri 9am", -44, false], ["Fri 12pm", 90, true], ["Fri 2pm", 157, true], ["Fri 5:30pm", -68, false], ["Fri 7pm", -66, false], ["Sat 6am", -36, false], ["Sat 9am", -18, false], ["Sat 12pm", -44, false], ["Sat 2pm", -14, false], ["Sat 5:30pm", -76, false], ["Sat 7pm", -14, false], ["Sun 6am", -20, false], ["Sun 9am", -20, false], ["Sun 12pm", -44, false], ["Sun 2pm", -34, false], ["Sun 5:30pm", -64, false], ["Sun 7pm", -64, false]], "w12": {"quiet": 1243, "other": -1524, "net": -281, "low": -670, "high": 108, "base": 5864, "verdict": "can't tell yet"}, "w24": {"quiet": 1218, "other": -1676, "net": -458, "low": -772, "high": -145, "base": 5934, "verdict": "loses money"}},$=s=>document.querySelector(s),m=x=>(x<0?'−\u2060':'+')+'$'+Math.abs(x).toLocaleString('en-US'),c=x=>x<0?'down':'up';
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],times=[...new Set(D.slots.map(s=>s[0].split(' ')[1]))],at=Object.fromEntries(D.slots.map(s=>[s[0],s]));
+$('#week').insertAdjacentHTML('beforeend','<colgroup><col>'+days.map(()=>'<col>').join('')+'</colgroup><thead><tr><td style="background:none"></td>'+days.map(d=>`<th scope="col">${d}</th>`).join('')+'</tr></thead><tbody>'+times.map(t=>`<tr><th scope="row">${t}</th>`+days.map(d=>{const[,v,q]=at[d+' '+t];return `<td class="${c(v)}${q?' q':''}">${(v<0?'−':'+')+Math.abs(v)}</td>`}).join('')+'</tr>').join('')+'</tbody>');
+const R=D.w24;function view(v){const x=v=='q'?R.quiet:R.net;$('#total').textContent=m(x);$('#total').className='big '+c(x);$('#week').classList.toggle('only',v=='q');document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))}
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>view(b.dataset.v));view('q');
+const lo=-900,hi=300,p=x=>(x-lo)/(hi-lo)*100+'%';
+$('#ranges').innerHTML=[12,24].map(w=>{const r=D['w'+w],v=r.verdict=="can't tell yet"?'Can’t tell yet':'The discount '+r.verdict;return `<div><b>After ${w} weeks: ${v}.</b> About ${m(r.net)} a week, likely between ${m(r.low)} and ${m(r.high)}.</div><div class="range" aria-hidden="true"><u style="left:${p(0)}"></u><i class="${r.high<0?'down':''}" style="left:${p(r.low)};width:${(r.high-r.low)/(hi-lo)*100}%"></i><b style="left:${p(r.net)}"></b></div>`}).join('')+`<div id="zero" aria-hidden="true"><span style="left:${p(0)}">$0, no change</span></div>`;
+function rule(){const d=+$('#d').value,n=+$('#n').value,w=Math.round(24*(n-d));$('#dv').textContent=d+'%';$('#nv').textContent=n+' in 100';$('#worth').textContent=w?m(w):'$0';$('#worth').className='big '+(w?c(w):'');$('#why').textContent=`for every 100 discounted bookings of a $24 class. It takes more than ${d} new ones to come out ahead.`}
+$('#d').oninput=$('#n').oninput=rule;rule();
+</script></body></html>

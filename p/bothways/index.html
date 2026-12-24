@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bothways — which 300 charts should the audit read</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --page: light-dark(#eceef1, #15171c);
+  --card: light-dark(#fbfcfd, #1d2026);
+  --ink: light-dark(#15171c, #e9ebef);
+  --soft: light-dark(#5f656f, #9ba2ad);
+  --line: light-dark(#d7dae0, #2d323a);
+  --over: light-dark(#9c3353, #ff8aa8);
+  --under: light-dark(#1f5aa8, #76b3ff);
+  --wash: light-dark(#e3ecf8, #122236);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font:400 17px/1.64 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1010px;margin:0 auto;padding:40px 22px 90px}
+h1{font:500 clamp(33px,5.2vw,56px)/1.08 Newsreader,Georgia,serif;letter-spacing:-.01em;margin:0 0 16px}
+h2{font:500 26px/1.26 Newsreader,Georgia,serif;margin:46px 0 10px}
+p{margin:0 0 15px;max-width:68ch}
+.lede{font:400 20px/1.5 Newsreader,Georgia,serif;color:var(--soft);max-width:58ch}
+.hero{padding-bottom:28px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);margin:26px 0}
+.two div{background:var(--card);padding:20px}
+.two b{display:block;font:500 clamp(26px,4vw,40px)/1 Newsreader,Georgia,serif;margin-bottom:7px}
+.two .o b{color:var(--over)}
+.two .u b{color:var(--under)}
+.two span{font-size:15px;color:var(--soft)}
+.panel{background:var(--card);border:1px solid var(--line);padding:22px;margin:22px 0}
+.controls{display:flex;flex-wrap:wrap;gap:24px;margin-bottom:16px}
+fieldset{border:0;padding:0;margin:0}
+legend{font:600 12px/1 "IBM Plex Sans",sans-serif;letter-spacing:.06em;color:var(--soft);
+  margin-bottom:9px;text-transform:uppercase}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:500 14px/1 "IBM Plex Sans",sans-serif;background:transparent;color:var(--ink);
+  border:1px solid var(--line);padding:9px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font:400 14px/1.4 "IBM Plex Sans",sans-serif;color:var(--soft);padding-bottom:9px}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font:500 13px/1.3 "IBM Plex Sans",sans-serif;color:var(--soft);vertical-align:bottom}
+thead th.o{color:var(--over)}
+thead th.u{color:var(--under)}
+tbody th{font:600 16px/1.4 "IBM Plex Sans",sans-serif}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tr.mine td,tr.mine th{background:var(--wash)}
+td.o{color:var(--over)}
+td.u{color:var(--under)}
+.note{font-size:15px;color:var(--soft);max-width:66ch;margin-top:14px}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+strong{font-weight:600}
+@media (max-width:620px){.two{grid-template-columns:1fr}th,td{padding:8px 6px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1>A coding audit can read 300 of the month's 9,000 charts. Which 300?</h1>
+  <p class="lede">Every audit looks for visits billed higher than the note supports, because
+  that is the one with a penalty attached. Here is what that choice costs.</p>
+</div>
+
+<p>This is a simulated month at a mid-sized practice: 9,000 office visits, fourteen clinicians
+with different coding habits, and five visit levels. The simulator knows what each note really
+supports, so every way of picking charts can be scored against the truth.</p>
+
+<div class="two">
+  <div class="o"><b id="mOver"></b><span>billed above what the note supports, in a month.
+  This is what an audit is for.</span></div>
+  <div class="u"><b id="mUnder"></b><span>billed below it. Money the practice earned and never
+  asked for. Nobody complains, so nothing surfaces it.</span></div>
+</div>
+
+<p>Nearly twice as much money sits in the direction nobody audits. That is not a trick of the
+simulator: it falls out of a group of clinicians where more round down to stay safe than round up,
+which is what you would expect of people who have sat through a compliance training and have no
+equivalent pressure the other way.</p>
+
+<div class="panel">
+  <div class="controls">
+    <fieldset><legend>Charts read a month</legend><div class="seg" id="read"></div></fieldset>
+    <fieldset><legend>An over-billing dollar counts this much</legend>
+      <div class="seg" id="penalty"></div></fieldset>
+    <fieldset><legend>How much of a gap the note itself shows</legend>
+      <div class="seg" id="see"></div></fieldset>
+  </div>
+
+  <div class="scroll">
+  <table>
+    <caption id="cap"></caption>
+    <thead><tr>
+      <th>Which charts get read</th>
+      <th class="o">Over-billing<br>found</th>
+      <th class="o">of the<br>month's</th>
+      <th class="u">Under-billing<br>found</th>
+      <th class="u">of the<br>month's</th>
+      <th>Charts that<br>moved</th>
+      <th>Found per<br>$1 spent</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+
+<h2>The compliance rule is good, and it is blind</h2>
+<p>Auditing the level 4s and 5s collects more total dollars than my rule at every weighting on
+that dial. I am not going to dress that up: if all anyone asks of you is to find over-billing, it
+is hard to beat and it costs nothing to implement.</p>
+
+<p>It is also structurally unable to find the larger pile. An under-billed chart is sitting at a
+low level by definition, which is precisely where that filter never looks. Reading the same number
+of charts, bothways finds more under-billing than it in all 24 settings on this page — between 8%
+and 135% more, typically about two-thirds — and gives up some over-billing to do so.</p>
+
+<p>Watch the second row too. <strong>Ranking by claim size often finds exactly zero
+under-billing</strong>, and that zero is not a rounding error: a level 5 cannot be under-billed,
+so while the worklist is still working through the 5s it cannot find any. It is zero in 20 of the
+24 settings here, and only breaks when 600 charts is enough to run past them.</p>
+
+<h2>The dial in the middle is the point</h2>
+<p>How much more does a dollar of over-billing matter than a dollar of under-billing? At 1 they
+are the same money. At 3 an over-bill is worth chasing three times as hard, which is roughly what
+a repayment with interest and the risk behind it deserves.</p>
+
+<p>Nobody can derive that number. It belongs to the practice, not to the software, and most audit
+tools bury it as an implicit infinity. Making it something you set — and watching the worklist
+change when you do — is most of what this is for. It turns "what does your audit look for" from a
+configuration detail into a conversation somebody has to have out loud.</p>
+
+<h2>What is invented here</h2>
+<p>All of it: the five levels and what they pay, the four clinician habits and their shares, the
+mix of visit levels across a practice, the $23 it costs to read a chart properly, and how much of
+a coding gap a machine can see in a note before a human opens it. The levels and the direction of
+the problem are real; every number is mine. Nothing here is coding advice, and none of it should
+be used to bill anything.</p>
+
+<p class="foot">Built by Ashwin.</p>
+
+</div>
+<script>
+const D = {"ways": ["a random sample", "the biggest claims", "level 4s and 5s only", "bothways"], "read": [100, 300, 600], "penalty": [1.0, 2.0, 3.0, 5.0], "see": [0.62, 0.2], "months": 8, "visits": 9000, "grid": {"0|0|0": {"rows": {"a random sample": {"over": "$621", "overShare": "1.2%", "under": "$920", "underShare": "1.0%", "moved": "35%", "per": "$0.67", "weighted": 1540.625, "overN": 620.75, "underN": 919.875}, "the biggest claims": {"over": "$2,145", "overShare": "4.1%", "under": "$0", "underShare": "0.0%", "moved": "38%", "per": "$0.93", "weighted": 2144.625, "overN": 2144.625, "underN": 0.0}, "level 4s and 5s only": {"over": "$4,360", "overShare": "8.4%", "under": "$1,076", "underShare": "1.2%", "moved": "100%", "per": "$2.36", "weighted": 5436.125, "overN": 4360.25, "underN": 1075.875}, "bothways": {"over": "$3,418", "overShare": "6.6%", "under": "$1,796", "underShare": "2.0%", "moved": "100%", "per": "$2.27", "weighted": 5214.125, "overN": 3418.5, "underN": 1795.625}}, "monthOver": "$52,098", "monthUnder": "$91,584", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "0|0|1": {"rows": {"a random sample": {"over": "$387", "overShare": "1.1%", "under": "$1,080", "underShare": "1.0%", "moved": "34%", "per": "$0.64", "weighted": 1466.375, "overN": 386.625, "underN": 1079.75}, "the biggest claims": {"over": "$1,629", "overShare": "4.8%", "under": "$0", "underShare": "0.0%", "moved": "28%", "per": "$0.71", "weighted": 1629.0, "overN": 1629.0, "underN": 0.0}, "level 4s and 5s only": {"over": "$3,170", "overShare": "9.3%", "under": "$1,268", "underShare": "1.2%", "moved": "81%", "per": "$1.93", "weighted": 4438.625, "overN": 3170.375, "underN": 1268.25}, "bothways": {"over": "$1,997", "overShare": "5.9%", "under": "$2,095", "underShare": "2.0%", "moved": "79%", "per": "$1.78", "weighted": 4092.375, "overN": 1997.125, "underN": 2095.25}}, "monthOver": "$33,967", "monthUnder": "$103,598", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "0|1|0": {"rows": {"a random sample": {"over": "$376", "overShare": "1.0%", "under": "$1,056", "underShare": "1.2%", "moved": "34%", "per": "$0.62", "weighted": 1808.0, "overN": 376.25, "underN": 1055.5}, "the biggest claims": {"over": "$1,552", "overShare": "4.3%", "under": "$0", "underShare": "0.0%", "moved": "27%", "per": "$0.67", "weighted": 3104.75, "overN": 1552.375, "underN": 0.0}, "level 4s and 5s only": {"over": "$3,545", "overShare": "9.8%", "under": "$1,910", "underShare": "2.2%", "moved": "100%", "per": "$2.37", "weighted": 8999.75, "overN": 3545.125, "underN": 1909.5}, "bothways": {"over": "$2,786", "overShare": "7.7%", "under": "$2,508", "underShare": "2.9%", "moved": "99%", "per": "$2.30", "weighted": 8081.25, "overN": 2786.375, "underN": 2508.5}}, "monthOver": "$36,097", "monthUnder": "$87,419", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "0|1|1": {"rows": {"a random sample": {"over": "$427", "overShare": "1.1%", "under": "$972", "underShare": "1.2%", "moved": "33%", "per": "$0.61", "weighted": 1825.875, "overN": 427.0, "underN": 971.875}, "the biggest claims": {"over": "$1,368", "overShare": "3.7%", "under": "$0", "underShare": "0.0%", "moved": "24%", "per": "$0.59", "weighted": 2736.0, "overN": 1368.0, "underN": 0.0}, "level 4s and 5s only": {"over": "$2,754", "overShare": "7.4%", "under": "$1,062", "underShare": "1.3%", "moved": "70%", "per": "$1.66", "weighted": 6569.375, "overN": 2753.875, "underN": 1061.625}, "bothways": {"over": "$1,603", "overShare": "4.3%", "under": "$1,627", "underShare": "2.0%", "moved": "62%", "per": "$1.40", "weighted": 4833.375, "overN": 1603.25, "underN": 1626.875}}, "monthOver": "$37,304", "monthUnder": "$82,200", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "0|2|0": {"rows": {"a random sample": {"over": "$470", "overShare": "1.0%", "under": "$1,368", "underShare": "1.2%", "moved": "44%", "per": "$0.80", "weighted": 2777.0, "overN": 469.5, "underN": 1368.5}, "the biggest claims": {"over": "$2,052", "overShare": "4.5%", "under": "$0", "underShare": "0.0%", "moved": "36%", "per": "$0.89", "weighted": 6156.0, "overN": 2052.0, "underN": 0.0}, "level 4s and 5s only": {"over": "$3,648", "overShare": "8.1%", "under": "$1,803", "underShare": "1.5%", "moved": "100%", "per": "$2.37", "weighted": 12746.625, "overN": 3648.0, "underN": 1802.625}, "bothways": {"over": "$2,797", "overShare": "6.2%", "under": "$2,510", "underShare": "2.1%", "moved": "99%", "per": "$2.31", "weighted": 10901.125, "overN": 2796.875, "underN": 2510.5}}, "monthOver": "$45,229", "monthUnder": "$118,026", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "0|2|1": {"rows": {"a random sample": {"over": "$420", "overShare": "1.1%", "under": "$876", "underShare": "1.1%", "moved": "30%", "per": "$0.56", "weighted": 2135.375, "overN": 419.75, "underN": 876.125}, "the biggest claims": {"over": "$1,468", "overShare": "4.0%", "under": "$0", "underShare": "0.0%", "moved": "26%", "per": "$0.64", "weighted": 4403.25, "overN": 1467.75, "underN": 0.0}, "level 4s and 5s only": {"over": "$2,708", "overShare": "7.4%", "under": "$1,240", "underShare": "1.5%", "moved": "73%", "per": "$1.72", "weighted": 9362.25, "overN": 2707.5, "underN": 1239.75}, "bothways": {"over": "$1,726", "overShare": "4.7%", "under": "$1,670", "underShare": "2.0%", "moved": "64%", "per": "$1.48", "weighted": 6848.25, "overN": 1726.0, "underN": 1670.25}}, "monthOver": "$36,557", "monthUnder": "$82,053", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "0|3|0": {"rows": {"a random sample": {"over": "$317", "overShare": "0.8%", "under": "$1,302", "underShare": "1.2%", "moved": "38%", "per": "$0.70", "weighted": 2885.125, "overN": 316.625, "underN": 1302.0}, "the biggest claims": {"over": "$1,867", "overShare": "5.0%", "under": "$0", "underShare": "0.0%", "moved": "33%", "per": "$0.81", "weighted": 9333.75, "overN": 1866.75, "underN": 0.0}, "level 4s and 5s only": {"over": "$3,949", "overShare": "10.5%", "under": "$1,489", "underShare": "1.3%", "moved": "100%", "per": "$2.36", "weighted": 21235.375, "overN": 3949.25, "underN": 1489.125}, "bothways": {"over": "$2,290", "overShare": "6.1%", "under": "$3,070", "underShare": "2.7%", "moved": "99%", "per": "$2.33", "weighted": 14522.25, "overN": 2290.375, "underN": 3070.375}}, "monthOver": "$37,575", "monthUnder": "$112,709", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "0|3|1": {"rows": {"a random sample": {"over": "$541", "overShare": "1.0%", "under": "$1,156", "underShare": "1.2%", "moved": "39%", "per": "$0.74", "weighted": 3860.5, "overN": 540.875, "underN": 1156.125}, "the biggest claims": {"over": "$2,222", "overShare": "4.0%", "under": "$0", "underShare": "0.0%", "moved": "39%", "per": "$0.97", "weighted": 11110.625, "overN": 2222.125, "underN": 0.0}, "level 4s and 5s only": {"over": "$3,694", "overShare": "6.7%", "under": "$983", "underShare": "1.0%", "moved": "87%", "per": "$2.03", "weighted": 19454.5, "overN": 3694.25, "underN": 983.25}, "bothways": {"over": "$3,104", "overShare": "5.6%", "under": "$1,181", "underShare": "1.2%", "moved": "80%", "per": "$1.86", "weighted": 16702.625, "overN": 3104.25, "underN": 1181.375}}, "monthOver": "$55,273", "monthUnder": "$96,742", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "1|0|0": {"rows": {"a random sample": {"over": "$1,844", "overShare": "3.4%", "under": "$2,641", "underShare": "3.3%", "moved": "34%", "per": "$0.65", "weighted": 4485.125, "overN": 1844.5, "underN": 2640.625}, "the biggest claims": {"over": "$6,496", "overShare": "11.9%", "under": "$0", "underShare": "0.0%", "moved": "38%", "per": "$0.94", "weighted": 6496.25, "overN": 6496.25, "underN": 0.0}, "level 4s and 5s only": {"over": "$13,348", "overShare": "24.4%", "under": "$2,772", "underShare": "3.4%", "moved": "100%", "per": "$2.34", "weighted": 16120.125, "overN": 13348.5, "underN": 2771.625}, "bothways": {"over": "$10,620", "overShare": "19.4%", "under": "$4,665", "underShare": "5.8%", "moved": "100%", "per": "$2.22", "weighted": 15285.125, "overN": 10620.125, "underN": 4665.0}}, "monthOver": "$54,707", "monthUnder": "$80,594", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "1|0|1": {"rows": {"a random sample": {"over": "$1,250", "overShare": "3.2%", "under": "$2,937", "underShare": "3.3%", "moved": "33%", "per": "$0.61", "weighted": 4187.125, "overN": 1250.5, "underN": 2936.625}, "the biggest claims": {"over": "$5,299", "overShare": "13.4%", "under": "$0", "underShare": "0.0%", "moved": "31%", "per": "$0.77", "weighted": 5299.25, "overN": 5299.25, "underN": 0.0}, "level 4s and 5s only": {"over": "$8,234", "overShare": "20.8%", "under": "$2,800", "underShare": "3.1%", "moved": "68%", "per": "$1.60", "weighted": 11034.0, "overN": 8233.875, "underN": 2800.125}, "bothways": {"over": "$5,308", "overShare": "13.4%", "under": "$5,255", "underShare": "5.9%", "moved": "70%", "per": "$1.53", "weighted": 10562.75, "overN": 5307.875, "underN": 5254.875}}, "monthOver": "$39,654", "monthUnder": "$89,762", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "1|1|0": {"rows": {"a random sample": {"over": "$1,941", "overShare": "3.3%", "under": "$2,983", "underShare": "3.3%", "moved": "37%", "per": "$0.71", "weighted": 6865.625, "overN": 1941.25, "underN": 2983.125}, "the biggest claims": {"over": "$6,704", "overShare": "11.3%", "under": "$0", "underShare": "0.0%", "moved": "39%", "per": "$0.97", "weighted": 13407.5, "overN": 6703.75, "underN": 0.0}, "level 4s and 5s only": {"over": "$12,812", "overShare": "21.6%", "under": "$3,320", "underShare": "3.7%", "moved": "100%", "per": "$2.34", "weighted": 28944.0, "overN": 12811.875, "underN": 3320.25}, "bothways": {"over": "$10,088", "overShare": "17.0%", "under": "$5,260", "underShare": "5.8%", "moved": "99%", "per": "$2.22", "weighted": 25436.75, "overN": 10088.375, "underN": 5260.0}}, "monthOver": "$59,301", "monthUnder": "$90,792", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "1|1|1": {"rows": {"a random sample": {"over": "$1,326", "overShare": "3.2%", "under": "$3,542", "underShare": "3.6%", "moved": "38%", "per": "$0.71", "weighted": 6193.625, "overN": 1325.625, "underN": 3542.375}, "the biggest claims": {"over": "$5,844", "overShare": "14.2%", "under": "$0", "underShare": "0.0%", "moved": "34%", "per": "$0.85", "weighted": 11688.75, "overN": 5844.375, "underN": 0.0}, "level 4s and 5s only": {"over": "$8,672", "overShare": "21.1%", "under": "$2,800", "underShare": "2.8%", "moved": "70%", "per": "$1.66", "weighted": 20143.375, "overN": 8671.625, "underN": 2800.125}, "bothways": {"over": "$5,438", "overShare": "13.2%", "under": "$5,156", "underShare": "5.2%", "moved": "69%", "per": "$1.54", "weighted": 16031.0, "overN": 5437.5, "underN": 5156.0}}, "monthOver": "$41,188", "monthUnder": "$98,433", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "1|2|0": {"rows": {"a random sample": {"over": "$1,282", "overShare": "3.7%", "under": "$3,068", "underShare": "3.1%", "moved": "34%", "per": "$0.63", "weighted": 6915.25, "overN": 1282.5, "underN": 3067.75}, "the biggest claims": {"over": "$4,800", "overShare": "14.0%", "under": "$0", "underShare": "0.0%", "moved": "28%", "per": "$0.70", "weighted": 14401.5, "overN": 4800.5, "underN": 0.0}, "level 4s and 5s only": {"over": "$10,428", "overShare": "30.4%", "under": "$5,793", "underShare": "5.8%", "moved": "99%", "per": "$2.35", "weighted": 37076.625, "overN": 10428.0, "underN": 5792.625}, "bothways": {"over": "$6,662", "overShare": "19.4%", "under": "$8,653", "underShare": "8.7%", "moved": "99%", "per": "$2.22", "weighted": 28638.125, "overN": 6661.75, "underN": 8652.875}}, "monthOver": "$34,274", "monthUnder": "$99,101", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "1|2|1": {"rows": {"a random sample": {"over": "$1,900", "overShare": "3.3%", "under": "$2,086", "underShare": "3.0%", "moved": "30%", "per": "$0.58", "weighted": 7788.0, "overN": 1900.5, "underN": 2086.5}, "the biggest claims": {"over": "$6,097", "overShare": "10.6%", "under": "$0", "underShare": "0.0%", "moved": "36%", "per": "$0.88", "weighted": 18291.75, "overN": 6097.25, "underN": 0.0}, "level 4s and 5s only": {"over": "$10,426", "overShare": "18.1%", "under": "$1,817", "underShare": "2.6%", "moved": "76%", "per": "$1.77", "weighted": 33095.625, "overN": 10426.25, "underN": 1816.875}, "bothways": {"over": "$7,575", "overShare": "13.1%", "under": "$3,425", "underShare": "4.9%", "moved": "72%", "per": "$1.59", "weighted": 26149.375, "overN": 7574.75, "underN": 3425.125}}, "monthOver": "$57,644", "monthUnder": "$69,466", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "1|3|0": {"rows": {"a random sample": {"over": "$1,408", "overShare": "3.4%", "under": "$3,644", "underShare": "3.4%", "moved": "39%", "per": "$0.73", "weighted": 10685.5, "overN": 1408.375, "underN": 3643.625}, "the biggest claims": {"over": "$6,091", "overShare": "14.5%", "under": "$0", "underShare": "0.0%", "moved": "36%", "per": "$0.88", "weighted": 30455.0, "overN": 6091.0, "underN": 0.0}, "level 4s and 5s only": {"over": "$11,869", "overShare": "28.3%", "under": "$4,296", "underShare": "4.0%", "moved": "100%", "per": "$2.34", "weighted": 63639.5, "overN": 11868.625, "underN": 4296.375}, "bothways": {"over": "$10,529", "overShare": "25.1%", "under": "$4,628", "underShare": "4.3%", "moved": "97%", "per": "$2.20", "weighted": 57274.75, "overN": 10529.25, "underN": 4628.5}}, "monthOver": "$41,907", "monthUnder": "$108,082", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "1|3|1": {"rows": {"a random sample": {"over": "$1,366", "overShare": "3.3%", "under": "$3,384", "underShare": "3.3%", "moved": "37%", "per": "$0.69", "weighted": 10215.375, "overN": 1366.25, "underN": 3384.125}, "the biggest claims": {"over": "$5,904", "overShare": "14.2%", "under": "$0", "underShare": "0.0%", "moved": "34%", "per": "$0.86", "weighted": 29520.0, "overN": 5904.0, "underN": 0.0}, "level 4s and 5s only": {"over": "$8,612", "overShare": "20.8%", "under": "$3,050", "underShare": "3.0%", "moved": "72%", "per": "$1.69", "weighted": 46112.0, "overN": 8612.5, "underN": 3049.5}, "bothways": {"over": "$5,594", "overShare": "13.5%", "under": "$4,374", "underShare": "4.2%", "moved": "64%", "per": "$1.44", "weighted": 32345.75, "overN": 5594.25, "underN": 4374.5}}, "monthOver": "$41,499", "monthUnder": "$103,217", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "2|0|0": {"rows": {"a random sample": {"over": "$3,502", "overShare": "6.4%", "under": "$7,047", "underShare": "6.7%", "moved": "41%", "per": "$0.76", "weighted": 10548.75, "overN": 3502.0, "underN": 7046.75}, "the biggest claims": {"over": "$12,896", "overShare": "23.4%", "under": "$100", "underShare": "0.1%", "moved": "38%", "per": "$0.94", "weighted": 12996.125, "overN": 12896.375, "underN": 99.75}, "level 4s and 5s only": {"over": "$22,509", "overShare": "40.8%", "under": "$7,887", "underShare": "7.5%", "moved": "94%", "per": "$2.20", "weighted": 30396.0, "overN": 22508.625, "underN": 7887.375}, "bothways": {"over": "$15,190", "overShare": "27.6%", "under": "$15,085", "underShare": "14.4%", "moved": "100%", "per": "$2.19", "weighted": 30275.0, "overN": 15189.875, "underN": 15085.125}}, "monthOver": "$55,116", "monthUnder": "$104,676", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "2|0|1": {"rows": {"a random sample": {"over": "$3,577", "overShare": "6.8%", "under": "$6,812", "underShare": "6.6%", "moved": "40%", "per": "$0.75", "weighted": 10389.125, "overN": 3577.25, "underN": 6811.875}, "the biggest claims": {"over": "$13,372", "overShare": "25.5%", "under": "$0", "underShare": "0.0%", "moved": "39%", "per": "$0.97", "weighted": 13371.875, "overN": 13371.875, "underN": 0.0}, "level 4s and 5s only": {"over": "$17,398", "overShare": "33.2%", "under": "$4,859", "underShare": "4.7%", "moved": "69%", "per": "$1.61", "weighted": 22257.5, "overN": 17398.25, "underN": 4859.25}, "bothways": {"over": "$10,886", "overShare": "20.8%", "under": "$11,154", "underShare": "10.9%", "moved": "74%", "per": "$1.60", "weighted": 22039.25, "overN": 10885.75, "underN": 11153.5}}, "monthOver": "$52,341", "monthUnder": "$102,650", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "2|1|0": {"rows": {"a random sample": {"over": "$3,625", "overShare": "6.2%", "under": "$6,319", "underShare": "6.9%", "moved": "38%", "per": "$0.72", "weighted": 13568.125, "overN": 3624.75, "underN": 6318.625}, "the biggest claims": {"over": "$13,610", "overShare": "23.4%", "under": "$0", "underShare": "0.0%", "moved": "40%", "per": "$0.99", "weighted": 27219.5, "overN": 13609.75, "underN": 0.0}, "level 4s and 5s only": {"over": "$25,912", "overShare": "44.6%", "under": "$5,928", "underShare": "6.5%", "moved": "99%", "per": "$2.31", "weighted": 57752.25, "overN": 25912.125, "underN": 5928.0}, "bothways": {"over": "$16,368", "overShare": "28.2%", "under": "$13,250", "underShare": "14.5%", "moved": "98%", "per": "$2.15", "weighted": 45987.375, "overN": 16368.5, "underN": 13250.375}}, "monthOver": "$58,078", "monthUnder": "$91,154", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "2|1|1": {"rows": {"a random sample": {"over": "$3,657", "overShare": "6.7%", "under": "$5,063", "underShare": "6.5%", "moved": "33%", "per": "$0.63", "weighted": 12377.375, "overN": 3657.125, "underN": 5063.125}, "the biggest claims": {"over": "$12,378", "overShare": "22.7%", "under": "$0", "underShare": "0.0%", "moved": "36%", "per": "$0.90", "weighted": 24756.0, "overN": 12378.0, "underN": 0.0}, "level 4s and 5s only": {"over": "$17,411", "overShare": "31.9%", "under": "$3,448", "underShare": "4.4%", "moved": "65%", "per": "$1.51", "weighted": 38271.25, "overN": 17411.375, "underN": 3448.5}, "bothways": {"over": "$12,555", "overShare": "23.0%", "under": "$8,089", "underShare": "10.4%", "moved": "69%", "per": "$1.50", "weighted": 33198.75, "overN": 12555.0, "underN": 8088.75}}, "monthOver": "$54,527", "monthUnder": "$77,825", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "2|2|0": {"rows": {"a random sample": {"over": "$3,025", "overShare": "6.7%", "under": "$6,536", "underShare": "6.7%", "moved": "37%", "per": "$0.69", "weighted": 15611.5, "overN": 3025.125, "underN": 6536.125}, "the biggest claims": {"over": "$11,862", "overShare": "26.2%", "under": "$171", "underShare": "0.2%", "moved": "35%", "per": "$0.87", "weighted": 35756.25, "overN": 11861.75, "underN": 171.0}, "level 4s and 5s only": {"over": "$23,326", "overShare": "51.5%", "under": "$7,688", "underShare": "7.9%", "moved": "96%", "per": "$2.25", "weighted": 77667.0, "overN": 23326.375, "underN": 7687.875}, "bothways": {"over": "$16,946", "overShare": "37.4%", "under": "$12,956", "underShare": "13.3%", "moved": "98%", "per": "$2.17", "weighted": 63794.0, "overN": 16945.875, "underN": 12956.375}}, "monthOver": "$45,274", "monthUnder": "$97,668", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "2|2|1": {"rows": {"a random sample": {"over": "$3,759", "overShare": "7.1%", "under": "$6,896", "underShare": "6.4%", "moved": "41%", "per": "$0.77", "weighted": 18173.375, "overN": 3759.25, "underN": 6895.625}, "the biggest claims": {"over": "$13,785", "overShare": "26.1%", "under": "$0", "underShare": "0.0%", "moved": "40%", "per": "$1.00", "weighted": 41355.375, "overN": 13785.125, "underN": 0.0}, "level 4s and 5s only": {"over": "$17,644", "overShare": "33.4%", "under": "$5,280", "underShare": "4.9%", "moved": "71%", "per": "$1.66", "weighted": 58213.125, "overN": 17644.5, "underN": 5279.625}, "bothways": {"over": "$13,511", "overShare": "25.6%", "under": "$8,158", "underShare": "7.6%", "moved": "71%", "per": "$1.57", "weighted": 48691.375, "overN": 13511.125, "underN": 8158.0}}, "monthOver": "$52,822", "monthUnder": "$108,021", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "2|3|0": {"rows": {"a random sample": {"over": "$2,881", "overShare": "6.3%", "under": "$5,836", "underShare": "6.7%", "moved": "33%", "per": "$0.63", "weighted": 20239.875, "overN": 2880.75, "underN": 5836.125}, "the biggest claims": {"over": "$11,282", "overShare": "24.8%", "under": "$28", "underShare": "0.0%", "moved": "33%", "per": "$0.82", "weighted": 56441.0, "overN": 11282.5, "underN": 28.5}, "level 4s and 5s only": {"over": "$21,664", "overShare": "47.6%", "under": "$7,096", "underShare": "8.1%", "moved": "89%", "per": "$2.08", "weighted": 115419.0, "overN": 21664.5, "underN": 7096.5}, "bothways": {"over": "$14,170", "overShare": "31.1%", "under": "$13,515", "underShare": "15.5%", "moved": "92%", "per": "$2.01", "weighted": 84363.0, "overN": 14169.625, "underN": 13514.875}}, "monthOver": "$45,561", "monthUnder": "$87,353", "best": "level 4s and 5s only", "mostUnder": "bothways"}, "2|3|1": {"rows": {"a random sample": {"over": "$3,217", "overShare": "6.7%", "under": "$7,012", "underShare": "6.8%", "moved": "40%", "per": "$0.74", "weighted": 23097.5, "overN": 3217.0, "underN": 7012.5}, "the biggest claims": {"over": "$11,264", "overShare": "23.4%", "under": "$420", "underShare": "0.4%", "moved": "34%", "per": "$0.85", "weighted": 56740.375, "overN": 11264.0, "underN": 420.375}, "level 4s and 5s only": {"over": "$14,449", "overShare": "30.0%", "under": "$5,394", "underShare": "5.2%", "moved": "61%", "per": "$1.44", "weighted": 77639.25, "overN": 14449.125, "underN": 5393.625}, "bothways": {"over": "$10,287", "overShare": "21.3%", "under": "$9,616", "underShare": "9.3%", "moved": "66%", "per": "$1.44", "weighted": 61050.875, "overN": 10286.875, "underN": 9616.5}}, "monthOver": "$48,206", "monthUnder": "$103,317", "best": "level 4s and 5s only", "mostUnder": "bothways"}}};
+const PICK = {read: 1, penalty: 0, see: 0};
+
+function seg(id, labels) {
+  const host = document.getElementById(id);
+  host.innerHTML = "";
+  labels.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(PICK[id] === i));
+    b.onclick = () => { PICK[id] = i; seg(id, labels); draw(); };
+    host.appendChild(b);
+  });
+}
+
+function draw() {
+  const key = PICK.read + "|" + PICK.penalty + "|" + PICK.see;
+  const g = D.grid[key], run = g.rows;
+
+  document.getElementById("mOver").textContent = g.monthOver;
+  document.getElementById("mUnder").textContent = g.monthUnder;
+  document.getElementById("cap").textContent =
+    D.read[PICK.read] + " charts read of " + D.visits.toLocaleString() + " visits — mean of "
+    + D.months + " months";
+
+  const rows = document.getElementById("rows");
+  rows.innerHTML = "";
+  D.ways.forEach(w => {
+    const r = run[w], tr = document.createElement("tr");
+    if (w === "bothways") tr.className = "mine";
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = w;
+    tr.appendChild(th);
+    [["over", "o"], ["overShare", "o"], ["under", "u"], ["underShare", "u"],
+     ["moved", ""], ["per", ""]].forEach(([k, cls]) => {
+      const td = document.createElement("td");
+      td.textContent = r[k];
+      if (cls) td.className = cls;
+      tr.appendChild(td);
+    });
+    rows.appendChild(tr);
+  });
+
+  document.getElementById("note").textContent =
+    "Most total dollars at this weighting: " + g.best
+    + ". Most under-billing recovered: " + g.mostUnder
+    + ", at " + run[g.mostUnder].underShare + " of what the month is owed.";
+}
+
+seg("read", D.read.map(r => r + " charts"));
+seg("penalty", D.penalty.map(p => "\u00d7" + p));
+seg("see", ["a note that shows the gap", "a note that barely does"]);
+draw();
+</script>
+</body>
+</html>

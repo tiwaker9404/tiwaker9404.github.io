@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five what?</title>
+<meta name="claude:search" content="A demo of fivewhat, a tool that works out whether a purchase order line means pieces, boxes or cases, and asks when it can't tell. The order is made up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--box:light-dark(#d8b98d,#3a2a18);--tape:light-dark(#c7a372,#4d3a24);--ink:light-dark(#23180c,#f8ead4);--label:light-dark(#fffdf8,#20170d);--line:light-dark(#b89766,#6b5335);--go:light-dark(#0b5b46,#74dcb7);--ask:light-dark(#a02c00,#ffab84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--box);color:var(--ink);font:18px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;padding:46px 20px 72px}
+h1{font:400 clamp(66px,14vw,168px)/.86 "Saira Stencil One",Saira,sans-serif;margin:0 0 28px}
+h2{font-size:clamp(26px,3.5vw,36px);line-height:1.12;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
+p{max-width:64ch;margin:0 0 14px}section{margin-top:64px}
+fieldset{border:0;padding:0;margin:30px 0 14px;display:flex;flex-wrap:wrap;gap:6px 22px}legend{font-weight:700;padding:0;margin-bottom:4px}
+label.c{display:inline-flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}input[type=checkbox]{width:22px;height:22px;accent-color:var(--go);margin:0}
+.po{background:var(--label);padding:8px 22px 14px}
+.po h3{margin:12px 0 10px;font-size:20px}
+.l{border-top:1px solid var(--line)}
+.l>button{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:6px 20px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:13px 0;cursor:pointer}
+.l .t{font-weight:600}.l .r{font-weight:700}.go{color:var(--go)}.ask{color:var(--ask)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.d{padding:0 0 18px}.opt{display:grid;grid-template-columns:11em minmax(0,1fr) 5em;gap:12px;align-items:center;margin:5px 0}.opt i{display:block;height:16px;background:var(--tape)}.opt.top i{background:var(--go)}
+.d ul{margin:10px 0 0;padding-left:1.1em}
+#mine{width:100%;font:600 19px/1.3 Saira,sans-serif;color:inherit;background:var(--label);border:2px solid var(--ink);padding:12px 14px;margin:4px 0 14px}
+#out{background:var(--label);padding:16px 22px}#out .r{font-size:21px;font-weight:700;margin-bottom:10px}
+.scroll{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}tbody th{font-weight:500}
+@media(max-width:640px){.po,#out{padding-left:14px;padding-right:14px}.l>button{grid-template-columns:minmax(0,1fr);gap:0}.opt{grid-template-columns:7.5em minmax(0,1fr) 4.9em;gap:8px}}
+</style></head><body><main>
+<h1>5 WHAT?</h1>
+<p>A customer’s purchase order says “5 hex bolt”. That could be 5 bolts, 5 boxes or 5 cases, which is 5, 500 or 5,000 bolts. An experienced rep knows. Software that enters the order has to work it out, or know when to ask.</p>
+<p>fivewhat weighs three clues: the unit written on the line, the price written on it, and what this customer usually buys. It enters the line when one reading is at least 95% likely. It never overrules a unit the customer wrote without asking. This order is made up. Pick a line to see why.</p>
+<fieldset><legend>Clues it can use</legend><label class="c"><input type="checkbox" value="unit" checked>The unit written down</label><label class="c"><input type="checkbox" value="price" checked>The price written down</label><label class="c"><input type="checkbox" value="habit" checked>What they usually buy</label></fieldset>
+<div class="po"><h3 id="po"></h3><div id="lines"></div></div>
+<p id="sum" aria-live="polite" style="margin-top:14px;font-weight:600"></p>
+
+<section><h2>Write your own line</h2>
+<p>The item is a hex bolt: $0.16 each, $13.50 for a box of 100, $118.00 for a case of 1,000. This customer usually buys about 500 at a time. Try “3 BX BOLT”, “500 BOLT” or “2 BOLT @ 118.00”.</p>
+<label for="mine"><b>Order line</b></label><input id="mine" value="5 BOLT @ 13.50" autocomplete="off" spellcheck="false"><div id="out" aria-live="polite"></div></section>
+
+<section><h2>What I tested</h2>
+<p>I made up 20,000 order lines. About a third had no unit, about half had a price, some prices were out of date, and 4% of the units were wrong.</p>
+<div class="scroll"><table><thead><tr><th>How the quantity is chosen</th><th>Wrong quantity</th><th>Asked the customer</th></tr></thead><tbody>
+<tr><th>The unit as written, or pieces if there’s none</th><td>25.3%</td><td>0%</td></tr>
+<tr><th>The unit as written, or ask if there’s none</th><td>2.6%</td><td>34.6%</td></tr>
+<tr><th>fivewhat</th><td>0.2%</td><td>15.2%</td></tr></tbody></table></div></section>
+
+<section><h2>Where it fails</h2>
+<p>All of that assumes the customer’s box is the same size as the seller’s. When one box order in five meant a box half the size, fivewhat shipped the wrong quantity 8.1% of the time, barely better than taking the order at its word (9.0%). None of the three clues can see it reliably: they all agree on “box”.</p>
+<p>The fix is to ask each customer once how many come in their box for that item, and remember it. That’s what I’d build next.</p>
+<p>It also assumes the product has already been found, and it isn’t connected to an ordering system. There’s no language model in it, and no distributor has used it.</p>
+<p>Built by Ashwin.</p></section>
+</main><script>
+const D={"customer": "Tri-County Mechanical", "number": "PO 20417", "lines": [{"text": "5 1/4-20 X 1 HEX BOLT", "size": {"piece": 1, "box": 100, "case": 1000}, "price": {"piece": 0.16, "box": 13.5, "case": 118.0}, "past": [500, 400, 600], "usual": 500}, {"text": "200 PCS 3/8 FLAT WASHER @ 0.11", "size": {"piece": 1, "box": 100, "case": 1000}, "price": {"piece": 0.11, "box": 8.9, "case": 79.0}, "past": [200, 300], "usual": 400}, {"text": "2 BX NITRILE GLOVE LG @ 96.00", "size": {"piece": 1, "box": 100, "case": 1000}, "price": {"piece": 0.14, "box": 10.8, "case": 96.0}, "past": [2000, 3000, 2000, 2000], "usual": 1500}, {"text": "12 1/2 EMT CONNECTOR", "size": {"piece": 1, "box": 50, "case": 250}, "price": {"piece": 0.62, "box": 27.0, "case": 122.0}, "past": [], "usual": 150}, {"text": "10 CABLE TIE 8 IN @ 4.10", "size": {"piece": 1, "box": 100, "case": 1000}, "price": {"piece": 0.06, "box": 4.1, "case": 36.0}, "past": [1000], "usual": 1200}, {"text": "1000 #8 X 1 WOOD SCREW @ 3.90/C", "size": {"piece": 1, "box": 100, "case": 1000}, "price": {"piece": 0.039, "box": 3.9, "case": 34.0}, "past": [1000, 1500], "usual": 800}, {"text": "4 EA SAFETY GLASSES CLEAR", "size": {"piece": 1, "box": 12, "case": 144}, "price": {"piece": 2.4, "box": 25.9, "case": 288.0}, "past": [48, 36, 48], "usual": 36}, {"text": "3 CS CUTTING WHEEL 4-1/2 @ 71.50", "size": {"piece": 1, "box": 25, "case": 100}, "price": {"piece": 0.95, "box": 19.8, "case": 71.5}, "past": [200, 300], "usual": 200}], "units": {"ea": "piece", "each": "piece", "pc": "piece", "pcs": "piece", "piece": "piece", "pieces": "piece", "bx": "box", "box": "box", "boxes": "box", "pk": "box", "pkg": "box", "pack": "box", "cs": "case", "case": "case", "cases": "case", "ctn": "case", "carton": "case", "cartons": "case"}},$=s=>document.querySelector(s),usd=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),num=n=>n.toLocaleString("en-US"),names=["unit","price","habit"];
+const plural=(n,u)=>num(n)+" "+(n==1?u:u=="box"?"boxes":u+"s");
+function read(t){const m=t.match(/^\s*([\d,]*\d[\d,]*)\s*([A-Za-z]+)?/);if(!m)return null;const p=t.match(/@\s*\$?([\d.,]+\d)\s*(?:\/\s*([A-Za-z]+))?/),per=(p&&p[2]||"").toLowerCase();
+ const price=p&&per!="c"&&per!="m"?+p[1].replaceAll(",",""):null;return{count:+m[1].replaceAll(",",""),unit:D.units[(m[2]||"").toLowerCase()]||D.units[per]||null,price:price||null,per}}
+const bell=(r,s)=>Math.exp(-((Math.log(r)/s)**2)/2),median=a=>{const s=[...a].sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2},each=(o,f)=>Object.fromEntries(Object.keys(o).map(k=>[k,f(k)]));
+function clues(l,it){const o={},us=Object.keys(it.size);if(l.unit)o.unit=each(it.size,u=>u==l.unit?.94:.06/(us.length-1));if(l.price)o.price=each(it.size,u=>Math.max(bell(l.price/it.price[u],.06),bell(l.price/(it.price[u]*l.count),.06),.02));
+ const[m,s]=it.past.length?[median(it.past),.8]:[it.usual,1.5];o.habit=each(it.size,u=>Math.max(bell(l.count*it.size[u]/m,s),.01));return o}
+function weigh(l,it,use=names){let s=each(it.size,()=>1);for(const[n,f]of Object.entries(clues(l,it)))if(use.includes(n))s=each(s,u=>s[u]*f[u]);const t=Object.values(s).reduce((a,b)=>a+b);return each(s,u=>s[u]/t)}
+function decide(l,it,use=names){const c=weigh(l,it,use),b=Object.keys(c).reduce((a,x)=>c[x]>c[a]?x:a);return l.unit&&b!=l.unit&&use.includes("unit")?null:c[b]>=.95?b:null}
+function verdict(l,it,use){const u=decide(l,it,use),c=weigh(l,it,use);if(u)return[true,`Enter ${plural(l.count,u)}`+(u=="piece"?"":`, ${num(l.count*it.size[u])} pieces`)];const[a,b]=Object.keys(c).sort((x,y)=>c[y]-c[x]);return[false,use.length?`Ask: ${num(l.count*it.size[a])} pieces or ${num(l.count*it.size[b])}?`:"Ask: nothing to go on"]}
+function why(l,it,use){const c=weigh(l,it,use),b=Object.keys(c).reduce((a,x)=>c[x]>c[a]?x:a),r=[];
+ if(use.includes("unit"))r.push(l.unit?`The line says ${l.unit}.`:"No unit is written.");
+ if(use.includes("price")){if(l.price){const m=Object.keys(it.size).filter(u=>bell(l.price/it.price[u],.06)>.5),t=Object.keys(it.size).filter(u=>l.count>1&&bell(l.price/(it.price[u]*l.count),.06)>.5);r.push(m.length?`${usd(l.price)} is the price of one ${m.join(" or one ")}.`:t.length?`${usd(l.price)} is the total for ${plural(l.count,t[0])}.`:`${usd(l.price)} doesn’t match any price for this item.`)}
+  else r.push(l.per=="c"||l.per=="m"?`The price is per ${l.per=="c"?"hundred":"thousand"}, so it says nothing about the unit.`:"No price is written.")}
+ if(use.includes("habit"))r.push(it.past.length?`This customer’s past orders: ${it.past.map(num).join(", ")} pieces.`:`They haven’t ordered this before. Customers usually buy about ${num(it.usual)} pieces.`);
+ return Object.keys(it.size).map(u=>`<div class="opt${u==b?" top":""}"><span>${plural(l.count*it.size[u],"piece")}, ${usd(l.count*it.price[u])}</span><i style="width:${Math.max(.6,c[u]*100)}%"></i><span>${c[u]>.99?"over 99":c[u]<.01?"under 1":Math.round(c[u]*100)}%</span></div>`).join("")+`<ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul>`}
+const use=()=>[...document.querySelectorAll("fieldset input:checked")].map(i=>i.value);let open=0;
+$("#po").textContent=`${D.customer}, ${D.number}`;
+D.lines.forEach((it,i)=>{const e=document.createElement("div");e.className="l";e.innerHTML=`<button><span class="t"></span><span class="r"></span></button><div class="d"></div>`;e.querySelector(".t").textContent=it.text;e.firstChild.onclick=()=>{open=open===i?-1:i;draw()};$("#lines").append(e)});
+function draw(){const s=use();let n=0;[...$("#lines").children].forEach((e,i)=>{const it=D.lines[i],l=read(it.text),[ok,t]=verdict(l,it,s),r=e.querySelector(".r");n+=ok;r.textContent=t;r.className="r "+(ok?"go":"ask");e.firstChild.setAttribute("aria-expanded",open===i);const d=e.querySelector(".d");d.hidden=open!==i;d.innerHTML=open===i?why(l,it,s):""});
+ $("#sum").textContent=`${n} of ${D.lines.length} lines can be entered. ${D.lines.length-n} need${D.lines.length-n==1?"s":""} a question.`}
+function mine(){const it=D.lines[0],l=read($("#mine").value);if(!l||!l.count){$("#out").textContent="Start the line with a quantity, such as 5.";return}const[ok,t]=verdict(l,it,names);$("#out").innerHTML=`<div class="r ${ok?"go":"ask"}">${t}</div>`+why(l,it,names)}
+document.querySelectorAll("fieldset input").forEach(i=>i.onchange=draw);$("#mine").oninput=mine;draw();mine();
+</script></body></html>

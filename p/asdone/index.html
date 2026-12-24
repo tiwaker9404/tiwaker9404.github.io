@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As written, as done</title>
+<meta name="claude:search" content="A demo of asdone, a tool that compares a billing office's written procedure with what people really did, and lists what to settle before an AI agent follows it. The office and claims are made up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Kalam:wght@400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf1f0,#24100f);--sheet:light-dark(#fff,#331918);--ink:light-dark(#2b1210,#fdeceb);--red:light-dark(#b8261c,#ff9b91);--rule:light-dark(#eeb5b0,#6d3733);--pen:light-dark(#1b3fae,#a9c0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.52 Commissioner,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:auto;padding:52px 20px 72px}
+h1,h2{letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(38px,6.2vw,70px);line-height:1.02;font-weight:800;margin:0 0 22px;max-width:16ch}
+h2{font-size:clamp(26px,3.5vw,37px);line-height:1.12;margin:0 0 12px}
+p{max-width:66ch;margin:0 0 14px}section{margin-top:66px}
+.sheet{background:var(--sheet);border:2px solid var(--red);margin-top:34px}
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);border-top:1px solid var(--red)}.row:first-child{border-top:0}
+.rule{padding:16px 18px;border-right:1px solid var(--red)}.rule b{color:var(--red);display:block}
+.miss{font-style:italic}
+.g{padding:14px 18px}.g+.g{border-top:1px solid var(--rule)}
+.pen{font:400 20px/1.4 Kalam,cursive;color:var(--pen);margin:0}
+.ok{margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button{font:500 16px/1.2 Commissioner,sans-serif;color:var(--red);background:none;border:1.5px solid var(--red);min-height:44px;padding:8px 13px;cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--red);color:var(--sheet)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.sum{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;background:var(--bg);padding:14px 0;margin-top:20px}
+.sum p{font-weight:700;font-size:21px;line-height:1.35;margin:0 0 8px;max-width:none}
+.bar{height:16px;border:2px solid var(--red)}.bar i{display:block;height:100%;background:var(--red);transition:width .25s}
+#ins{list-style:none;margin:16px 0 0;padding:0}#ins li{padding:10px 0;border-top:1px solid var(--rule);max-width:80ch}#ins b{font-weight:700}
+.scroll{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:540px}th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}thead th{border-bottom:2px solid var(--red)}tbody th{font-weight:500}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.rule{border-right:0;border-bottom:1px solid var(--rule);padding:14px}.g{padding:12px 14px}.sum p{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body><main>
+<h1>The procedure says one thing. The billers do another.</h1>
+<p>When an insurer refuses a claim, a billing office has a written procedure for what to do. Give that page to an AI agent and it will follow every outdated line, faithfully.</p>
+<p>asdone puts each line next to what people really did last month and marks where they part. Settle the notes in blue as the team lead would, and watch how much the agent can take on. The denial codes are real. The office, insurers and claims are made up.</p>
+<div class="sum" aria-live="polite"><p id="sum"></p><div class="bar" aria-hidden="true"><i id="bar"></i></div></div>
+<div class="sheet" id="sheet"></div>
+
+<section><h2>What the agent gets</h2>
+<p>These instructions change with your choices. Anything not settled goes to a person.</p><ul id="ins"></ul></section>
+
+<section><h2>What I tested</h2>
+<p>I made up 1,000 billing offices. Each had a true policy, a written procedure that had drifted from it, and three people who slip 5% of the time. Some have a wrong habit. Each tool saw 400 past denials, then faced 500 new ones.</p>
+<div class="scroll"><table><thead><tr><th>How the agent decides</th><th>Handled wrong</th><th>Sent to a person</th></tr></thead><tbody>
+<tr><th>Follow the procedure</th><td>28.1%</td><td>15.1%</td></tr>
+<tr><th>Copy what people usually did for that code</th><td>12.5%</td><td>0%</td></tr>
+<tr><th>asdone, before any answers</th><td>0.1%</td><td>63.7%</td></tr>
+<tr><th>asdone, after about 8 answers</th><td>0.2%</td><td>5.8%</td></tr></tbody></table></div>
+<p>The last row leans on a team lead who knows the true policy and remembers every exception. When the lead forgets the exceptions half the time, wrong handling rises to 0.9%. With only 150 past denials, 22.5% still go to a person, because there are too few examples to tell a habit from a coincidence.</p></section>
+
+<section><h2>What it can’t see</h2>
+<p>If the procedure is wrong and everyone follows it, the two agree and asdone calls it settled. Finding that takes outcomes: which appeals were paid, and which weren’t. That’s what I’d add next.</p>
+<p>It also starts from a procedure already turned into rules. Here I wrote those rules by hand. There’s no language model in it, no real patient data, and no real billing office has used it.</p>
+<p>Built by Ashwin.</p></section>
+</main><script>
+const D=[{"code": "16", "says": "Something is missing or wrong on the claim. Fix it and resubmit.", "plain": null, "groups": [{"where": "", "kind": "agree", "n": 103, "k": 102, "do": "fix and resubmit", "written": "fix and resubmit", "each": {}, "counts": [["fix and resubmit", 102], ["appeal", 1]], "options": ["fix and resubmit"]}]}, {"code": "18", "says": "Duplicate of a claim already sent. Write it off.", "plain": null, "groups": [{"where": "", "kind": "agree", "n": 25, "k": 25, "do": "write off", "written": "write off", "each": {}, "counts": [["write off", 25]], "options": ["write off"]}]}, {"code": "22", "says": "Another insurer may cover this. Bill the patient.", "plain": null, "groups": [{"where": "", "kind": "differs", "n": 28, "k": 27, "do": "bill the other insurer", "written": "bill the patient", "each": {}, "counts": [["bill the other insurer", 27], ["write off", 1]], "options": ["bill the patient", "bill the other insurer"]}]}, {"code": "29", "says": "Filed too late. Write it off.", "plain": null, "groups": [{"where": "Harbor Plan", "kind": "differs", "n": 10, "k": 10, "do": "appeal", "written": "write off", "each": {}, "counts": [["appeal", 10]], "options": ["write off", "appeal"]}, {"where": "not Harbor Plan", "kind": "agree", "n": 36, "k": 34, "do": "write off", "written": "write off", "each": {}, "counts": [["write off", 34], ["appeal", 1], ["bill the patient", 1]], "options": ["write off"]}]}, {"code": "50", "says": "The insurer says it wasn't medically necessary. Send the medical records.", "plain": null, "groups": [{"where": "", "kind": "people differ", "n": 46, "k": 27, "do": "send records", "written": "send records", "each": {"Dev": "appeal", "Mina": "send records", "Rosa": "send records"}, "counts": [["send records", 27], ["appeal", 19]], "options": ["send records", "appeal"]}]}, {"code": "197", "says": "No prior authorization. Appeal.", "plain": null, "groups": [{"where": "under $100", "kind": "differs", "n": 15, "k": 15, "do": "write off", "written": "appeal", "each": {}, "counts": [["write off", 15]], "options": ["appeal", "write off"]}, {"where": "$100 or more", "kind": "agree", "n": 64, "k": 62, "do": "appeal", "written": "appeal", "each": {}, "counts": [["appeal", 62], ["bill the patient", 1], ["fix and resubmit", 1]], "options": ["appeal"]}]}, {"code": "96", "says": null, "plain": "Not covered by the plan.", "groups": [{"where": "", "kind": "no pattern", "n": 12, "k": 6, "do": "appeal", "written": null, "each": {}, "counts": [["appeal", 6], ["write off", 4], ["bill the patient", 2]], "options": ["write off", "appeal", "bill the patient"]}]}, {"code": "97", "says": null, "plain": "Already paid as part of another service.", "groups": [{"where": "", "kind": "not written", "n": 41, "k": 40, "do": "fix and resubmit", "written": null, "each": {}, "counts": [["fix and resubmit", 40], ["bill the patient", 1]], "options": ["fix and resubmit"]}]}],$=s=>document.querySelector(s),cap=s=>s[0].toUpperCase()+s.slice(1),pick=new Map,total=D.flatMap(s=>s.groups).reduce((a,g)=>a+g.n,0);
+function note(g){const w=g.where?cap(g.where)+": ":"";
+ if(g.kind=="agree")return`${w}people do this. ${g.k} of ${g.n} last month.`;
+ if(g.kind=="differs")return`${w}people ${g.do}, ${g.k} of ${g.n} times. Is the page out of date?`;
+ if(g.kind=="not written")return`${w}people ${g.do}, ${g.k} of ${g.n} times. Is that the rule?`;
+ if(g.kind=="people differ"){const by={};for(const[p,a]of Object.entries(g.each))(by[a]??=[]).push(p);return Object.entries(by).map(([a,p])=>`${p.join(" and ")} ${p.length>1?a:a.replace(/^(\w+)/,"$1s")}`).join(", but ")+". Who’s right?"}
+ if(g.kind=="rare")return`${w}only ${g.n} cases. What should happen?`;
+ return`${w}no pattern in ${g.n} cases: ${g.counts.map(([a,n])=>`${a} ${n}`).join(", ")}. What decides it?`}
+const settled=g=>g.kind=="agree"?g.written:pick.get(g)||null;
+D.forEach(s=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="rule"><b>Code ${s.code}</b>${s.says?s.says.replace("'","’"):`${s.plain} <span class="miss">Not in the procedure.</span>`}</div><div></div>`;
+ for(const g of s.groups){const e=document.createElement("div");e.className="g";const t=note(g);e.innerHTML=`<p class="${g.kind=="agree"?"ok":"pen"}">${cap(t)}</p>`;
+  if(g.kind!="agree"){const o=document.createElement("div");o.className="opts";o.setAttribute("role","group");o.setAttribute("aria-label","Code "+s.code+(g.where?", "+g.where:""));
+   for(const a of[...g.options,null]){const b=document.createElement("button");b.textContent=a?cap(a)+(a==g.written?" (as written)":""):"A person decides";b.setAttribute("aria-pressed",a===null);b.onclick=()=>{a?pick.set(g,a):pick.delete(g);o.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));draw()};o.append(b)}
+   e.append(o)}
+  r.lastChild.append(e)}
+ $("#sheet").append(r)});
+function draw(){let n=0;for(const s of D)for(const g of s.groups)if(settled(g))n+=g.n;
+ $("#sum").textContent=`Of last month’s ${total} denials, the agent could take ${n}. A person keeps ${total-n}.`;$("#bar").style.width=n/total*100+"%";
+ $("#ins").innerHTML=D.map(s=>{const act=g=>settled(g)?settled(g):"hand it to a person";
+  const same=new Set(s.groups.map(act)).size==1;
+  const gs=[...s.groups].sort((a,b)=>a.n-b.n);
+  return`<li><b>Code ${s.code}.</b> `+(same?cap(act(s.groups[0]))+".":gs.map((g,i)=>i<gs.length-1?`If it’s ${g.where}, ${act(g)}.`:`Otherwise, ${act(g)}.`).join(" "))+"</li>"}).join("")+"<li><b>Any other code.</b> Hand it to a person.</li>"}
+draw();
+</script></body></html>

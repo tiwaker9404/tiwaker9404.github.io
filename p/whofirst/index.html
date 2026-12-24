@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whofirst — which intake inquiries get called back, and when</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Karla:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --page: light-dark(#f1eef3, #171320);
+  --card: light-dark(#fbfafc, #221c30);
+  --ink: light-dark(#1d1726, #efeaf5);
+  --soft: light-dark(#6a6377, #a79fb6);
+  --line: light-dark(#ddd6e4, #342b46);
+  --mark: light-dark(#b4126b, #ff6fb0);
+  --mark-soft: light-dark(#f7dceb, #3d1430);
+  --good: light-dark(#0f6b57, #5fd3b4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font:400 17px/1.6 Karla,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 22px 90px}
+h1{font:800 clamp(34px,6vw,62px)/1.02 Syne,sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+h2{font:700 25px/1.2 Syne,sans-serif;letter-spacing:-.01em;margin:46px 0 10px}
+h3{font:700 17px/1.3 Syne,sans-serif;margin:26px 0 8px}
+p{margin:0 0 15px;max-width:68ch}
+.lede{font-size:20px;color:var(--soft);max-width:60ch}
+.hero{border-bottom:3px solid var(--ink);padding-bottom:28px;margin-bottom:8px}
+.pull{font:700 clamp(20px,2.6vw,27px)/1.3 Syne,sans-serif;color:var(--mark);
+  margin:30px 0;padding-left:18px;border-left:5px solid var(--mark);max-width:34ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:22px;margin:22px 0}
+.controls{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:6px}
+fieldset{border:0;padding:0;margin:0}
+legend{font:700 12px/1 Karla,sans-serif;letter-spacing:.09em;color:var(--soft);
+  margin-bottom:8px;text-transform:uppercase}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden}
+.seg button{font:600 14px/1 Karla,sans-serif;background:transparent;color:var(--ink);
+  border:0;border-right:1.5px solid var(--ink);padding:9px 13px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--mark);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px;margin:16px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;font:700 14px/1.4 Karla,sans-serif;color:var(--soft);padding-bottom:8px}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line)}
+tbody th{font:600 16px/1.4 Karla,sans-serif}
+th:first-child,td:first-child{text-align:left}
+thead th{font:600 13px/1.3 Karla,sans-serif;color:var(--soft);vertical-align:bottom}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tr.ours td,tr.ours th{background:var(--mark-soft)}
+tr.ours th{font-weight:700}
+.bars{display:grid;gap:9px;margin:18px 0}
+.bar{display:grid;grid-template-columns:minmax(120px,170px) 1fr auto;gap:12px;align-items:center}
+.bar span:first-child{font-size:14px;color:var(--soft)}
+.track{display:block;height:19px;background:var(--line);border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--mark)}
+.bar b{font:600 15px/1 Karla,sans-serif;min-width:80px;text-align:right}
+.note{font-size:15px;color:var(--soft);max-width:66ch}
+.foot{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+a{color:var(--mark)}
+em{font-style:italic}
+@media (max-width:620px){
+  .bar{grid-template-columns:1fr;gap:3px}
+  .bar b{text-align:left}
+  table{font-size:14px}
+  th,td{padding:7px 5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1>Forty-five people asked for an appointment. You can call forty back.</h1>
+  <p class="lede">A simulator that prices the two answers most front desks give, against ranking
+  by what calling each person right now is actually worth.</p>
+</div>
+
+<p>Every number on this page comes from a simulated week of clinic intake: inquiries arrive through
+the day, a small team works the queue nine to six, three attempts four hours apart, and the chance
+of reaching anybody halves every three and a half hours they are left waiting. The same world —
+who picks up, who then books — is replayed for all four policies, so the only thing that differs
+is the order of the queue.</p>
+
+<p class="pull">The ranking is not the lever. The decay is.</p>
+
+<div class="panel">
+  <div class="controls">
+    <fieldset>
+      <legend>Inquiries a day</legend>
+      <div class="seg" id="demand"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Callbacks a day</legend>
+      <div class="seg" id="calls"></div>
+    </fieldset>
+    <fieldset>
+      <legend>When they enquire</legend>
+      <div class="seg" id="night"></div>
+    </fieldset>
+  </div>
+
+  <div class="scroll">
+  <table>
+    <caption id="cap"></caption>
+    <thead><tr>
+      <th>How the queue is worked</th>
+      <th>Intakes booked<br>a day</th>
+      <th>Booked value<br>a day</th>
+      <th>Never called<br>a day</th>
+      <th>Median wait<br>to be reached</th>
+      <th>Longest wait<br>of the week</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+
+  <div class="bars" id="bars"></div>
+  <p class="note" id="where"></p>
+</div>
+
+<h2>Oldest first is not the fair option</h2>
+<p>It looks like the fair one, and it is the worst by a distance — about a tenth of the bookings of
+a ranked queue. Not because it calls the wrong people, but because by the time it works down to
+you, you have stopped answering. Best insurance first does better only because high-value leads get
+called <em>fast</em>; the ranking it uses is almost incidental to why it wins.</p>
+
+<p>Move the callbacks dial from forty to sixty and the ranked queue gains under a single booking a
+day. Move the arrival pattern to overnight and it loses five. When you call matters several times
+more than how many people you have calling — which is a staffing-hours answer, not a software one.</p>
+
+<h2>The floor I added, and what measuring it said</h2>
+<p>A value ranking starves somebody. I assumed out-of-network patients, and added a floor: one call
+in four goes to whoever has waited longest, so nobody rots at the bottom of the list. Then I
+measured which patients each policy never called at all.</p>
+
+<div class="panel">
+  <div class="scroll">
+  <table>
+    <caption id="cap2"></caption>
+    <thead><tr><th>Never called, by how they would pay</th><th id="h1"></th><th id="h2"></th><th id="h3"></th><th id="h4"></th></tr></thead>
+    <tbody id="rows2"></tbody>
+  </table>
+  </div>
+  <p class="note">The people a value ranking abandons are the ones the clinic cannot bill at all,
+  and they are also the oldest in the queue. So the reserved slot goes to them, and it comes out of
+  the out-of-network patients one rung up. The floor moves the harm rather than removing it, and
+  costs about 2.5% of booked value doing it.</p>
+</div>
+
+<p>That is a real answer, just not the one I went looking for. If a clinic wants those patients
+called, it needs a referral list or a sliding scale — not a tweak to the sort order. I also tried
+giving up on anyone whose chance of being reached had collapsed, to free the attempts for today's
+inquiries. It was worth nothing at all, in any condition.</p>
+
+<h2>What is invented here</h2>
+<p>All of it. No clinic, patient, insurer, price or conversion rate on this page came from anywhere
+but the simulator: the three-and-a-half-hour half-life, the 7% who answer an unknown number
+whatever the delay, what a booked intake is worth from $1,800 in network down to nothing on a plan
+the clinic does not take, three attempts four hours apart, and the rate at which somebody who
+waited books elsewhere instead. Those are the shapes a real clinic measures in its first week of
+call logs, and every number above moves when they change. The arithmetic is honest; the inputs are
+made up.</p>
+
+<p class="foot">Built by Ashwin.</p>
+
+</div>
+<script>
+const D = {"ways": ["oldest first", "best insurance first", "expected value", "whofirst"], "covers": ["in network", "self pay", "out of network", "plan we do not take"], "weeks": 12, "runs": {"0|0|0": {"oldest first": {"booked": "1.7", "money": "$2,615", "never": "39.9", "wait": "12.1h", "long": "75h", "value": 2615.0, "cover": {"in network": "66%", "self pay": "66%", "out of network": "65%", "plan we do not take": "63%"}, "coverN": {"in network": 0.6557626108503891, "self pay": 0.6608042638905642, "out of network": 0.6533980270668215, "plan we do not take": 0.6339008699538562}}, "best insurance first": {"booked": "8.7", "money": "$15,235", "never": "28.3", "wait": "0.6h", "long": "42h", "value": 15235.0, "cover": {"in network": "3%", "self pay": "59%", "out of network": "88%", "plan we do not take": "98%"}, "coverN": {"in network": 0.03237020637017924, "self pay": 0.5887985058457195, "out of network": 0.8829171975659329, "plan we do not take": 0.9846615680291556}}, "expected value": {"booked": "12.8", "money": "$20,370", "never": "18.5", "wait": "0.4h", "long": "20h", "value": 20370.0, "cover": {"in network": "3%", "self pay": "13%", "out of network": "27%", "plan we do not take": "97%"}, "coverN": {"in network": 0.027748021848953277, "self pay": 0.12755914267620924, "out of network": 0.26777977672198694, "plan we do not take": 0.9716071808170864}}, "whofirst": {"booked": "12.2", "money": "$19,690", "never": "19.8", "wait": "0.4h", "long": "39h", "value": 19690.0, "cover": {"in network": "5%", "self pay": "16%", "out of network": "37%", "plan we do not take": "93%"}, "coverN": {"in network": 0.0451931442364422, "self pay": 0.15932880329165158, "out of network": 0.3682627161667358, "plan we do not take": 0.9305532224346064}}}, "0|0|1": {"oldest first": {"booked": "0.8", "money": "$1,375", "never": "41.5", "wait": "38.1h", "long": "83h", "value": 1375.0, "cover": {"in network": "66%", "self pay": "71%", "out of network": "70%", "plan we do not take": "66%"}, "coverN": {"in network": 0.6645584880890988, "self pay": 0.7114811282706915, "out of network": 0.6960205801274925, "plan we do not take": 0.6630820814452129}}, "best insurance first": {"booked": "3.5", "money": "$6,170", "never": "37.6", "wait": "6.9h", "long": "45h", "value": 6170.0, "cover": {"in network": "21%", "self pay": "91%", "out of network": "100%", "plan we do not take": "100%"}, "coverN": {"in network": 0.20821284404855364, "self pay": 0.9144650463150534, "out of network": 0.9978632478632479, "plan we do not take": 1.0}}, "expected value": {"booked": "8.0", "money": "$13,490", "never": "28.7", "wait": "1.4h", "long": "24h", "value": 13490.0, "cover": {"in network": "1%", "self pay": "43%", "out of network": "78%", "plan we do not take": "100%"}, "coverN": {"in network": 0.008267635513122344, "self pay": 0.43336187768529655, "out of network": 0.7754588633499063, "plan we do not take": 1.0}}, "whofirst": {"booked": "7.9", "money": "$13,320", "never": "29.0", "wait": "1.3h", "long": "51h", "value": 13320.0, "cover": {"in network": "2%", "self pay": "48%", "out of network": "78%", "plan we do not take": "97%"}, "coverN": {"in network": 0.022493312957185194, "self pay": 0.47844887683585924, "out of network": 0.7787338787378021, "plan we do not take": 0.9689104364862654}}}, "0|1|0": {"oldest first": {"booked": "4.6", "money": "$7,245", "never": "33.1", "wait": "3.9h", "long": "53h", "value": 7245.0, "cover": {"in network": "41%", "self pay": "41%", "out of network": "43%", "plan we do not take": "42%"}, "coverN": {"in network": 0.41012633587555575, "self pay": 0.4117983197186068, "out of network": 0.43071295070722987, "plan we do not take": 0.4232374246924933}}, "best insurance first": {"booked": "12.8", "money": "$20,450", "never": "16.0", "wait": "0.4h", "long": "40h", "value": 20450.0, "cover": {"in network": "1%", "self pay": "1%", "out of network": "12%", "plan we do not take": "70%"}, "coverN": {"in network": 0.005560972661162295, "self pay": 0.00957049486461251, "out of network": 0.11660792475000309, "plan we do not take": 0.703132351649573}}, "expected value": {"booked": "13.5", "money": "$21,005", "never": "13.4", "wait": "0.3h", "long": "49h", "value": 21005.0, "cover": {"in network": "1%", "self pay": "0%", "out of network": "1%", "plan we do not take": "62%"}, "coverN": {"in network": 0.005560972661162295, "self pay": 0.001851851851851852, "out of network": 0.00941400217716007, "plan we do not take": 0.6181203946066831}}, "whofirst": {"booked": "13.6", "money": "$21,185", "never": "13.5", "wait": "0.3h", "long": "43h", "value": 21185.0, "cover": {"in network": "1%", "self pay": "0%", "out of network": "2%", "plan we do not take": "62%"}, "coverN": {"in network": 0.005560972661162295, "self pay": 0.004166666666666667, "out of network": 0.02322175874807454, "plan we do not take": 0.6182329617780074}}}, "0|1|1": {"oldest first": {"booked": "1.7", "money": "$2,480", "never": "38.9", "wait": "22.6h", "long": "69h", "value": 2480.0, "cover": {"in network": "51%", "self pay": "49%", "out of network": "52%", "plan we do not take": "50%"}, "coverN": {"in network": 0.5111940299381262, "self pay": 0.4920058398230836, "out of network": 0.5213805655407616, "plan we do not take": 0.5002611497657875}}, "best insurance first": {"booked": "7.0", "money": "$11,845", "never": "30.1", "wait": "5.5h", "long": "45h", "value": 11845.0, "cover": {"in network": "0%", "self pay": "21%", "out of network": "75%", "plan we do not take": "94%"}, "coverN": {"in network": 0.004072786555964845, "self pay": 0.21449379932124238, "out of network": 0.7465229482540949, "plan we do not take": 0.9447967061764232}}, "expected value": {"booked": "8.6", "money": "$14,115", "never": "24.9", "wait": "2.9h", "long": "37h", "value": 14115.0, "cover": {"in network": "0%", "self pay": "5%", "out of network": "23%", "plan we do not take": "94%"}, "coverN": {"in network": 0.0033287389369172256, "self pay": 0.04731757145360086, "out of network": 0.2288920492715073, "plan we do not take": 0.935326916214612}}, "whofirst": {"booked": "8.7", "money": "$14,200", "never": "25.2", "wait": "2.8h", "long": "75h", "value": 14200.0, "cover": {"in network": "0%", "self pay": "8%", "out of network": "29%", "plan we do not take": "89%"}, "coverN": {"in network": 0.0033287389369172256, "self pay": 0.08389234232806338, "out of network": 0.2938740073197425, "plan we do not take": 0.8882073323839869}}}, "1|0|0": {"oldest first": {"booked": "0.9", "money": "$1,500", "never": "86.2", "wait": "33.9h", "long": "96h", "value": 1500.0, "cover": {"in network": "83%", "self pay": "84%", "out of network": "85%", "plan we do not take": "85%"}, "coverN": {"in network": 0.8251072476975015, "self pay": 0.8408472819763769, "out of network": 0.8493987115642511, "plan we do not take": 0.8453313817936592}}, "best insurance first": {"booked": "3.7", "money": "$6,660", "never": "82.6", "wait": "1.9h", "long": "71h", "value": 6660.0, "cover": {"in network": "57%", "self pay": "100%", "out of network": "100%", "plan we do not take": "100%"}, "coverN": {"in network": 0.5723203761877842, "self pay": 0.9969539657706349, "out of network": 1.0, "plan we do not take": 1.0}}, "expected value": {"booked": "16.9", "money": "$29,375", "never": "57.8", "wait": "0.3h", "long": "6h", "value": 29375.0, "cover": {"in network": "23%", "self pay": "72%", "out of network": "98%", "plan we do not take": "100%"}, "coverN": {"in network": 0.22955776433748618, "self pay": 0.7187797089074476, "out of network": 0.9772764930014762, "plan we do not take": 1.0}}, "whofirst": {"booked": "15.7", "money": "$27,565", "never": "59.7", "wait": "0.3h", "long": "54h", "value": 27565.0, "cover": {"in network": "24%", "self pay": "79%", "out of network": "97%", "plan we do not take": "99%"}, "coverN": {"in network": 0.24137478403622406, "self pay": 0.786431724757083, "out of network": 0.9724850961586539, "plan we do not take": 0.9940914402384311}}}, "1|0|1": {"oldest first": {"booked": "0.8", "money": "$1,185", "never": "86.9", "wait": "41.0h", "long": "102h", "value": 1185.0, "cover": {"in network": "83%", "self pay": "81%", "out of network": "87%", "plan we do not take": "85%"}, "coverN": {"in network": 0.8347988151618589, "self pay": 0.8124159844856017, "out of network": 0.8704900395927586, "plan we do not take": 0.8455021283444698}}, "best insurance first": {"booked": "1.9", "money": "$3,510", "never": "85.7", "wait": "14.8h", "long": "82h", "value": 3510.0, "cover": {"in network": "63%", "self pay": "100%", "out of network": "100%", "plan we do not take": "100%"}, "coverN": {"in network": 0.6349099631907182, "self pay": 1.0, "out of network": 1.0, "plan we do not take": 1.0}}, "expected value": {"booked": "10.7", "money": "$18,370", "never": "68.7", "wait": "0.6h", "long": "13h", "value": 18370.0, "cover": {"in network": "30%", "self pay": "84%", "out of network": "90%", "plan we do not take": "100%"}, "coverN": {"in network": 0.3025172814820175, "self pay": 0.8356404504739797, "out of network": 0.904554898970286, "plan we do not take": 1.0}}, "whofirst": {"booked": "10.0", "money": "$17,180", "never": "69.8", "wait": "0.5h", "long": "66h", "value": 17180.0, "cover": {"in network": "33%", "self pay": "83%", "out of network": "91%", "plan we do not take": "99%"}, "coverN": {"in network": 0.3316979442166231, "self pay": 0.8290474152455843, "out of network": 0.9072131221042553, "plan we do not take": 0.9892031649647497}}}, "1|1|0": {"oldest first": {"booked": "1.8", "money": "$2,690", "never": "83.5", "wait": "17.3h", "long": "89h", "value": 2690.0, "cover": {"in network": "76%", "self pay": "75%", "out of network": "75%", "plan we do not take": "72%"}, "coverN": {"in network": 0.7568479765609606, "self pay": 0.746091677085133, "out of network": 0.7538324370092512, "plan we do not take": 0.7179138204179846}}, "best insurance first": {"booked": "9.6", "money": "$16,905", "never": "71.4", "wait": "0.8h", "long": "43h", "value": 16905.0, "cover": {"in network": "28%", "self pay": "88%", "out of network": "98%", "plan we do not take": "100%"}, "coverN": {"in network": 0.27893911615389594, "self pay": 0.8822280593858682, "out of network": 0.9839191653779156, "plan we do not take": 0.9990842490842491}}, "expected value": {"booked": "21.8", "money": "$35,680", "never": "44.5", "wait": "0.3h", "long": "13h", "value": 35680.0, "cover": {"in network": "12%", "self pay": "30%", "out of network": "65%", "plan we do not take": "100%"}, "coverN": {"in network": 0.11852398361005957, "self pay": 0.2978433462651703, "out of network": 0.6500796352882378, "plan we do not take": 0.9990842490842491}}, "whofirst": {"booked": "20.9", "money": "$34,470", "never": "45.6", "wait": "0.3h", "long": "57h", "value": 34470.0, "cover": {"in network": "13%", "self pay": "31%", "out of network": "69%", "plan we do not take": "98%"}, "coverN": {"in network": 0.13229636085084384, "self pay": 0.31438367375938164, "out of network": 0.6928028584914999, "plan we do not take": 0.9809704836177485}}}, "1|1|1": {"oldest first": {"booked": "1.1", "money": "$1,530", "never": "85.1", "wait": "34.8h", "long": "92h", "value": 1530.0, "cover": {"in network": "76%", "self pay": "75%", "out of network": "76%", "plan we do not take": "75%"}, "coverN": {"in network": 0.7626307071884061, "self pay": 0.7534421056854598, "out of network": 0.7577210074319911, "plan we do not take": 0.7488550332288922}}, "best insurance first": {"booked": "3.6", "money": "$6,510", "never": "81.5", "wait": "8.0h", "long": "61h", "value": 6510.0, "cover": {"in network": "42%", "self pay": "98%", "out of network": "100%", "plan we do not take": "100%"}, "coverN": {"in network": 0.42310778852163905, "self pay": 0.9824386493529108, "out of network": 1.0, "plan we do not take": 1.0}}, "expected value": {"booked": "12.6", "money": "$21,240", "never": "63.7", "wait": "0.6h", "long": "15h", "value": 21240.0, "cover": {"in network": "8%", "self pay": "70%", "out of network": "85%", "plan we do not take": "100%"}, "coverN": {"in network": 0.08380799108649171, "self pay": 0.697968973159626, "out of network": 0.8504820937098669, "plan we do not take": 1.0}}, "whofirst": {"booked": "12.2", "money": "$20,560", "never": "63.9", "wait": "0.6h", "long": "68h", "value": 20560.0, "cover": {"in network": "10%", "self pay": "71%", "out of network": "84%", "plan we do not take": "99%"}, "coverN": {"in network": 0.10110292412287901, "self pay": 0.7103145854593921, "out of network": 0.8448390034845726, "plan we do not take": 0.9925549569513157}}}}, "most": 35680.0};
+const DEMAND = ["45", "90"], CALLS = ["40", "60"], NIGHT = ["through the day", "overnight"];
+const PICK = {demand: 0, calls: 0, night: 0};
+
+function seg(id, labels) {
+  const host = document.getElementById(id);
+  host.innerHTML = "";
+  labels.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(PICK[id] === i));
+    b.onclick = () => { PICK[id] = i; seg(id, labels); draw(); };
+    host.appendChild(b);
+  });
+}
+
+function draw() {
+  const key = PICK.demand + "|" + PICK.calls + "|" + PICK.night;
+  const run = D.runs[key];
+  const where = DEMAND[PICK.demand] + " inquiries a day, " + CALLS[PICK.calls]
+    + " callbacks a day, arriving " + NIGHT[PICK.night];
+  document.getElementById("cap").textContent =
+    where + " — mean of " + D.weeks + " simulated weeks";
+  document.getElementById("cap2").textContent = where;
+
+  const rows = document.getElementById("rows");
+  rows.innerHTML = "";
+  D.ways.forEach(w => {
+    const r = run[w], tr = document.createElement("tr");
+    if (w === "whofirst") tr.className = "ours";
+    [w, r.booked, r.money, r.never, r.wait, r.long].forEach((v, i) => {
+      const td = document.createElement(i ? "td" : "th");
+      if (!i) td.scope = "row";
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    rows.appendChild(tr);
+  });
+
+  const bars = document.getElementById("bars");
+  bars.innerHTML = "";
+  D.ways.forEach(w => {
+    const r = run[w], div = document.createElement("div");
+    div.className = "bar";
+    const name = document.createElement("span");
+    name.textContent = w;
+    const track = document.createElement("span");
+    track.className = "track";
+    const fill = document.createElement("i");
+    fill.style.width = (100 * r.value / D.most).toFixed(1) + "%";
+    track.appendChild(fill);
+    const val = document.createElement("b");
+    val.textContent = r.money;
+    div.append(name, track, val);
+    bars.appendChild(div);
+  });
+
+  const best = D.ways.reduce((a, b) => run[b].value > run[a].value ? b : a);
+  document.getElementById("where").textContent =
+    "Booked value a day. Best here: " + best + " at " + run[best].money
+    + "; oldest first manages " + run["oldest first"].money + ".";
+
+  D.ways.forEach((w, i) => document.getElementById("h" + (i + 1)).textContent = w);
+  const rows2 = document.getElementById("rows2");
+  rows2.innerHTML = "";
+  D.covers.forEach(c => {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = c;
+    tr.appendChild(th);
+    D.ways.forEach(w => {
+      const td = document.createElement("td");
+      td.textContent = run[w].cover[c];
+      tr.appendChild(td);
+    });
+    rows2.appendChild(tr);
+  });
+}
+
+seg("demand", DEMAND);
+seg("calls", CALLS);
+seg("night", NIGHT);
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stop what, exactly?</title>
+<meta name="claude:search" content="A demo of whichstop, a tool that works out which messages a car dealer must end after a customer texts stop, under the FCC rules in effect since November 25, 2026. Shows six made-up conversations and test results.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f0,#1a1e21);--card:light-dark(#fff,#262b2f);--ink:light-dark(#20262a,#f0f3f2);--soft:light-dark(#525d63,#b2bcc0);--line:light-dark(#c6cecd,#434b50);--stop:light-dark(#c2182b,#ff7d88);--go:light-dark(#10703f,#65d39a);--ask:light-dark(#8a5200,#ffc267)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:44px 20px 72px}
+h1,h2{font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center;margin-bottom:22px}
+.oct{width:150px;aspect-ratio:1;background:#c2182b;color:#fff;clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%);display:grid;place-items:center;font-weight:900;font-size:43px;line-height:1;padding-top:6px}
+h1{font-size:clamp(35px,5.4vw,58px);line-height:1.04;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:0 0 12px}
+p{max-width:66ch;margin:0 0 14px}section{margin-top:64px}
+.people{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 14px}
+.people button,.pick button{font:600 17px/1.2 Overpass,sans-serif;color:inherit;min-height:44px;padding:8px 14px 5px;border:2px solid var(--ink);border-radius:6px;background:none;cursor:pointer}
+.people button[aria-pressed=true],.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--stop);outline-offset:2px}
+.view{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:26px;background:var(--card);border-radius:12px;padding:24px}
+.view h3{font-size:19px;font-weight:800;margin:0 0 12px}
+.m{max-width:88%;margin:0 0 12px}.m div{background:var(--bg);border-radius:14px 14px 14px 3px;padding:10px 14px 7px}
+.m.in{margin-left:auto}.m.in div{background:var(--ink);color:var(--card);border-radius:14px 14px 3px 14px;font-weight:600}
+.m small,.n small{display:block;color:var(--soft);font-size:16px;line-height:1.35}.m.in small{text-align:right}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.pick button{font-size:16px;padding:8px 11px 5px}
+.n{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding:12px 0 9px}
+.n b{font-weight:800;line-height:1.3}.n b.y{color:var(--go)}.n b.x{color:var(--stop)}.n b.q{color:var(--ask)}
+#note{font-weight:600;margin:12px 0 0;min-height:3.1em}
+.scroll{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:540px}th,td{text-align:left;padding:12px 16px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}thead th{border-bottom:2px solid var(--ink)}tbody th{font-weight:600}
+a{color:inherit}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr);gap:18px}.oct{width:104px;font-size:30px;padding-top:4px}.view{grid-template-columns:minmax(0,1fr);padding:18px 16px}}
+</style></head><body><main>
+<div class="top"><div class="oct" aria-hidden="true">STOP</div><h1>She doesn’t want the oil change offer. She still needs her appointment reminder.</h1></div>
+<p>Car dealers text customers from several systems: sales, service, recalls. Since November 25, 2026, what a “stop” ends depends on the message it answered. A stop to an ad ends all ads from that business. A stop to a reminder with no ad in it ends only that kind of message.</p>
+<p>A single yes or no per customer can’t hold that. whichstop goes back to the message each stop answered. The six conversations here are made up.</p>
+<div class="people" role="group" aria-label="Conversation"></div>
+<div class="view"><div><h3>What was said</h3><div id="talk"></div></div>
+<div><h3>What’s planned next</h3><div class="pick" role="group" aria-label="Way of deciding"><button data-w="ours">whichstop</button><button data-w="alone">Each system alone</button><button data-w="one">One list for all</button></div><div id="next"></div><p id="note" aria-live="polite"></p></div></div>
+
+<section><h2>Two easy ways, two kinds of mistake</h2>
+<p>I simulated 5,000 customers who only used clear words like “stop”, with 35,000 messages planned.</p>
+<div class="scroll"><table><thead><tr><th>How stops are kept</th><th>Sent after a stop</th><th>Blocked for no reason</th></tr></thead><tbody>
+<tr><th>Each system keeps its own</th><td>3,420</td><td>2,293</td></tr><tr><th>One list for everything</th><td>0</td><td>9,267</td></tr><tr><th>whichstop</th><td>0</td><td>0</td></tr></tbody></table></div>
+<p>The zeros only show that the rule was followed correctly, because the simulation uses the same rule. One list for everything is the safe choice if you can’t do better. Its cost is missed reminders and recall notices.</p></section>
+
+<section><h2>People don’t always say “stop”</h2>
+<p>My first version looked for likely phrases and ignored the rest. It missed 9 of 20, including “knock it off” and “ya basta”. Now any reply it doesn’t recognize goes to a person. On 20 new phrases it still let 4 through, such as “how many times do I have to say it”. It also sent a person 9 of 20 harmless replies.</p>
+<p>So a word list isn’t good enough for reading replies. A language model or a person should do that part. What each stop covers should stay a fixed rule that anyone can check.</p>
+<p>Ads inside reminders are hard too. It caught 6 of 10. The tool lists every reminder wording it thinks is ad-free, so a person can approve each one once.</p></section>
+
+<section><h2>What it doesn’t do</h2>
+<p>“Can go” means no stop is in the way. It doesn’t mean the dealer had permission to text in the first place, and it doesn’t check calling hours, state laws or phone calls. It isn’t legal advice, and a dealer can always choose to stop more. No real dealer has used it.</p>
+<p>The rule is FCC 26-67, <a href="https://www.federalregister.gov/documents/2026/10/26/2026-21821/enhancing-the-ability-of-consumers-to-control-the-robocalls">published October 26, 2026</a>. I worked from <a href="https://natlawreview.com/article/fcc-adopts-overhaul-tcpa-consent-revocation-rules-revoke-all-narrowed-exclusive-opt">this law firm summary</a> and <a href="https://docs.fcc.gov/public/attachments/DOC-424844A1.pdf">the FCC’s September draft</a>.</p>
+<p>Built by Ashwin.</p></section>
+</main><script>
+const D=[{"talk": [["out", "campaigns", "Dec 8, 10:00 AM", "Oil change, $15 off this month."], ["in", "campaigns", "Dec 8, 10:04 AM", "STOP"]], "cancel": false, "next": [["appointment", "scheduler", "Your appointment is Tuesday at 9:00 AM.", "send", "“STOP” on Dec 8 in campaigns was about something else.", true, false], ["recall", "campaigns", "Your vehicle has an open safety recall. The repair costs you nothing.", "send", "“STOP” on Dec 8 in campaigns was about something else.", false, false], ["service offer", "campaigns", "Oil change, $15 off this month.", "don't send", "“STOP” on Dec 8 in campaigns ended ads.", false, false], ["sales", "CRM", "The SUV you looked at is still here.", "don't send", "“STOP” on Dec 8 in campaigns ended ads.", true, false]]}, {"talk": [["out", "scheduler", "Dec 9, 9:00 AM", "Your appointment is tomorrow at 2:00 PM."], ["in", "scheduler", "Dec 9, 9:30 AM", "stop please"]], "cancel": false, "next": [["appointment", "scheduler", "Your appointment is Tuesday at 9:00 AM.", "don't send", "“stop please” on Dec 9 in scheduler ended appointment messages.", false, false], ["recall", "campaigns", "Your vehicle has an open safety recall. The repair costs you nothing.", "send", "“stop please” on Dec 9 in scheduler was about something else.", true, false], ["service offer", "campaigns", "Oil change, $15 off this month.", "send", "“stop please” on Dec 9 in scheduler was about something else.", true, false], ["sales", "CRM", "The SUV you looked at is still here.", "send", "“stop please” on Dec 9 in scheduler was about something else.", true, false]]}, {"talk": [["out", "scheduler", "Dec 10, 9:00 AM", "Your appointment is tomorrow at 8:00 AM. Ask about $20 off an alignment!"], ["in", "scheduler", "Dec 10, 12:10 PM", "Stop"]], "cancel": false, "next": [["appointment", "scheduler", "Your appointment is Tuesday at 9:00 AM.", "send", "“Stop” on Dec 10 in scheduler was about something else.", false, false], ["recall", "campaigns", "Your vehicle has an open safety recall. The repair costs you nothing.", "send", "“Stop” on Dec 10 in scheduler was about something else.", true, false], ["service offer", "campaigns", "Oil change, $15 off this month.", "don't send", "“Stop” on Dec 10 in scheduler ended ads.", true, false], ["sales", "CRM", "The SUV you looked at is still here.", "don't send", "“Stop” on Dec 10 in scheduler ended ads.", true, false]]}, {"talk": [["out", "scheduler", "Dec 11, 9:00 AM", "Your appointment is tomorrow at 11:00 AM."], ["in", "scheduler", "Dec 11, 9:02 AM", "CANCEL"]], "cancel": true, "next": [["appointment", "scheduler", "Your appointment is Tuesday at 9:00 AM.", "don't send", "“CANCEL” on Dec 11 in scheduler ended appointment messages.", false, false], ["recall", "campaigns", "Your vehicle has an open safety recall. The repair costs you nothing.", "send", "“CANCEL” on Dec 11 in scheduler was about something else.", true, false], ["service offer", "campaigns", "Oil change, $15 off this month.", "send", "“CANCEL” on Dec 11 in scheduler was about something else.", true, false], ["sales", "CRM", "The SUV you looked at is still here.", "send", "“CANCEL” on Dec 11 in scheduler was about something else.", true, false]]}, {"talk": [["out", "CRM", "Dec 12, 10:00 AM", "Still thinking about the SUV?"], ["in", "CRM", "Dec 12, 6:45 PM", "Knock it off"]], "cancel": false, "next": [["appointment", "scheduler", "Your appointment is Tuesday at 9:00 AM.", "send", "No stop on record.", true, false], ["recall", "campaigns", "Your vehicle has an open safety recall. The repair costs you nothing.", "send", "No stop on record.", true, false], ["service offer", "campaigns", "Oil change, $15 off this month.", "ask a person", "“Knock it off” on Dec 12 in CRM may mean stop.", true, false], ["sales", "CRM", "The SUV you looked at is still here.", "ask a person", "“Knock it off” on Dec 12 in CRM may mean stop.", false, false]]}, {"talk": [["out", "campaigns", "Dec 15, 9:00 AM", "Your vehicle has an open safety recall. The repair costs you nothing."], ["out", "campaigns", "Dec 15, 3:00 PM", "Oil change, $15 off this month."], ["in", "campaigns", "Dec 15, 3:20 PM", "unsubscribe"]], "cancel": false, "next": [["appointment", "scheduler", "Your appointment is Tuesday at 9:00 AM.", "send", "“unsubscribe” on Dec 15 in campaigns was about something else.", true, false], ["recall", "campaigns", "Your vehicle has an open safety recall. The repair costs you nothing.", "don't send", "“unsubscribe” on Dec 15 in campaigns ended recall messages.", false, false], ["service offer", "campaigns", "Oil change, $15 off this month.", "don't send", "“unsubscribe” on Dec 15 in campaigns ended ads.", false, false], ["sales", "CRM", "The SUV you looked at is still here.", "don't send", "“unsubscribe” on Dec 15 in campaigns ended ads.", true, false]]}],$=s=>document.querySelector(s),names=['Stop to an offer','Stop to a reminder','Reminder with an offer','“Cancel”','“Knock it off”','Two texts, one stop'];
+const notes=['The stop answered an ad, so ads end in every system. The reminder and the recall notice can still go.','The stop answered a plain reminder, so only appointment messages end. A dealer could still choose to hold the ads.','The reminder had an offer in it, so it counted as an ad. Plain reminders can still go.','“Cancel” is one of the seven words that must count as a stop. It may also have meant the appointment, so a person should ask.','Not one of the seven words, but clearly not happy. A person reads it before any more ads go.','Two texts came from the same number that day, so the stop could answer either one. Both kinds end.'];
+let i=0,w='ours';const cap=s=>s[0].toUpperCase()+s.slice(1);
+$('.people').innerHTML=names.map((n,k)=>`<button data-i="${k}">${n}</button>`).join('');
+function draw(){const T=D[i];$('#talk').innerHTML=T.talk.map(([way,sys,when,text])=>`<div class="m ${way}"><div>${text}</div><small>${way=='in'?'Customer':cap(sys)}, ${when}</small></div>`).join('');
+let bad=0,need=0;$('#next').innerHTML=T.next.map(([kind,sys,text,ans,why,alone,one])=>{let a=ans;if(w!='ours'){a=(w=='alone'?alone:one)?'send':"don't send"}
+const wrong=w!='ours'&&(ans=="don't send"||ans=='ask a person')&&a=='send',lost=w!='ours'&&ans=='send'&&a!='send';bad+=wrong;need+=lost;
+return `<div class="n"><b class="${a=='send'?'y':a=='ask a person'?'q':'x'}">${a=='send'?'Can go':a=='ask a person'?'Ask a person':'Don’t send'}</b><div>${cap(kind)}<small>${w=='ours'?why:wrong?'Goes out even though the customer objected.':lost?'Blocked, though no stop covers it.':text}</small></div></div>`}).join('');
+$('#note').textContent=w=='ours'?notes[i]:bad||need?[bad?`${bad} shouldn’t go out yet.`:'',need?`${need} blocked for no reason.`:''].join(' ').trim():'Same answers as whichstop here.';
+document.querySelectorAll('.people button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==w))}
+document.querySelectorAll('.people button').forEach(b=>b.onclick=()=>{i=+b.dataset.i;draw()});document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{w=b.dataset.w;draw()});draw();
+</script></body></html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whattoclose — which uncertain lines actually change the answer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: light-dark(#1b211c, #e6eae4);
+    --dim: light-dark(#5f6b61, #9aa79c);
+    --page: light-dark(#eceee9, #141814);
+    --card: light-dark(#f7f8f5, #1c221d);
+    --line: light-dark(#d4d9cf, #2d352e);
+    --mark: light-dark(#1b4ed8, #7fa6ff);
+    --warn: light-dark(#a3341a, #ff9573);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: Gabarito, system-ui, sans-serif; font-size: 16.5px;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px 72px; }
+  header { padding: 60px 0 34px; }
+  h1 {
+    font-size: clamp(32px, 6.4vw, 62px); line-height: 0.98;
+    letter-spacing: -0.03em; font-weight: 900; margin: 0; max-width: 11ch;
+  }
+  .stand {
+    font-size: clamp(17px, 2.2vw, 20px); color: var(--dim);
+    max-width: 62ch; margin: 18px 0 0;
+  }
+  h2 {
+    font-size: 12.5px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--mark);
+    margin: 46px 0 14px; font-family: "Geist Mono", monospace;
+  }
+  p { max-width: 68ch; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 22px;
+  }
+  .controls { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .ctl label {
+    display: block; font-family: "Geist Mono", monospace; font-size: 11.5px;
+    color: var(--dim); margin-bottom: 6px; letter-spacing: 0.01em;
+  }
+  select {
+    width: 100%; padding: 9px 10px; font: inherit; font-size: 15px;
+    background: var(--page); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 7px;
+  }
+  .scroll { overflow-x: auto; margin-top: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td {
+    padding: 11px; text-align: right; white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: "Geist Mono", monospace; font-size: 11px; font-weight: 400;
+    color: var(--dim); text-transform: lowercase;
+  }
+  tbody td { font-family: "Geist Mono", monospace; }
+  tbody td:first-child { font-family: Gabarito, sans-serif; }
+  tr.mine td { font-weight: 500; }
+  tr.mine td:first-child { color: var(--mark); font-weight: 700; }
+  td.bad { color: var(--warn); }
+  .pair { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: 18px; }
+  .big {
+    font-family: "Geist Mono", monospace; font-size: 38px; font-weight: 500;
+    line-height: 1; letter-spacing: -0.03em;
+  }
+  .big.b { color: var(--mark); }
+  .cap { color: var(--dim); font-size: 14px; margin: 9px 0 0; }
+  pre {
+    font-family: "Geist Mono", monospace; font-size: 12.5px; line-height: 1.6;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px; overflow-x: auto; margin: 0;
+  }
+  ul { max-width: 68ch; padding-left: 20px; }
+  li { margin-bottom: 7px; }
+  footer {
+    margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
+    color: var(--dim); font-size: 14px;
+  }
+  a { color: var(--mark); }
+  @media (max-width: 520px) { header { padding: 38px 0 24px; } .card { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Which guesses change the answer</h1>
+</header>
+<p class="stand">A plant model read out of drawings is never certain: a line was
+traced across a page break, a connection is faint, something was read that is
+not there. You cannot check all of it before anybody uses it. But an engineer
+standing in front of a pump this morning is asking one question, and only a
+handful of those uncertain lines change its answer.</p>
+
+<h2>The question</h2>
+<p><em>Which valves do I close to isolate this pump?</em> Walk out from the pump
+until a valve stops you; those are the valves. A line the reader missed means
+the walk stops too early and a path is left open. A line that is not there means
+closing valves, and shutting down equipment, for nothing.</p>
+
+<h2>A day of isolation requests</h2>
+<div class="card">
+  <div class="controls">
+    <div class="ctl">
+      <label for="x">cross-ties between neighbouring units</label>
+      <select id="x"></select>
+    </div>
+    <div class="ctl">
+      <label for="c">how decisive the drawing reader is</label>
+      <select id="c"></select>
+    </div>
+    <div class="ctl">
+      <label for="a">requests in the day</label>
+      <select id="a"></select>
+    </div>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr>
+        <th>what you do about the uncertainty</th>
+        <th>paths left open</th>
+        <th>valves closed for nothing</th>
+        <th>valves missed</th>
+        <th>lines checked all day</th>
+        <th>before one answer</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="cap">Averages over <span id="r"></span> plants of about
+  <span id="ln"></span> lines, <span id="un"></span> of which the reader was not
+  sure about. <em>Paths left open</em> is the dangerous column: the valve list
+  was followed and the equipment was still connected to something live.
+  Requests that cannot be isolated at all, because nothing stands between the
+  equipment and a header, are counted separately and left out.</p>
+</div>
+
+<h2>The two findings I would lead with</h2>
+<div class="pair">
+  <div class="card">
+    <div class="big b"><span id="med"></span></div>
+    <p class="cap">uncertain lines, typically, decide one request &mdash; against
+    all <span id="un2"></span> in the model. <span id="none"></span>% of requests
+    touch none at all. Verification is cheap when it is driven by the question
+    rather than by the document.</p>
+  </div>
+  <div class="card">
+    <div class="big" id="worse"></div>
+    <p class="cap">Checking the least certain lines in the model, wherever they
+    are, leaves <strong>more</strong> valves closed for nothing than checking
+    nothing at all. Half-verifying a model can be worse than not verifying it,
+    because resolving one faint line can open a route through a line that was
+    never there.</p>
+  </div>
+</div>
+
+<h2>What this does not buy you</h2>
+<p>Turn the day up to sixty requests. Over a full day whattoclose ends up
+checking nearly as many lines as the plant-wide campaign does &mdash; if you are
+going to ask about every pump anyway, question-driven checking saves you very
+little total work. What it saves is the wait. The campaign has to finish before
+the first answer; this answers the first request after a couple of lines.</p>
+
+<h2>Running it</h2>
+<pre id="cli"></pre>
+
+<h2>What this is not</h2>
+<ul>
+  <li>No real site, drawing, equipment, valve or model. The shapes are ordinary
+  &mdash; headers, units, cross-ties, bypasses &mdash; and every number here is
+  invented.</li>
+  <li>It does not read drawings. It starts from a model somebody else extracted,
+  with a confidence on each line, and extraction is the harder half of the real
+  job.</li>
+  <li>Isolation in a real plant is a permit-to-work procedure with double block
+  and bleed, drains, vents and a competent person signing it. This is a graph
+  walk. <strong>Nothing here is safety, engineering or regulatory
+  advice.</strong></li>
+  <li>No AI. It is a breadth-first search run twice per uncertain line.</li>
+</ul>
+
+<footer>Built by Ashwin.</footer>
+</div>
+
+<script>
+const D = {"grid": {"0|0|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 0.38, "valves closed for nothing": 41.25, "valves missed": 1.5, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 0.88}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 47.2, "before this request": 47.2, "cannot be isolated": 0.88}, "check the least certain lines": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 42.62, "valves missed": 0.0, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 0.88}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 0.0, "valves missed": 0.5, "lines checked": 14.9, "before this request": 4.2, "cannot be isolated": 0.88}}, "lines": 304, "uncertain": 47, "median": 1, "most": 27, "none": 38, "worse": "43 vs 41"}, "0|0|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 4.5, "valves closed for nothing": 432.12, "valves missed": 8.38, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 8.12}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 47.2, "before this request": 47.2, "cannot be isolated": 8.12}, "check the least certain lines": {"requests": 60.0, "left open": 1.38, "valves closed for nothing": 455.75, "valves missed": 2.12, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 8.12}, "whattoclose": {"requests": 60.0, "left open": 0.25, "valves closed for nothing": 30.5, "valves missed": 0.5, "lines checked": 45.4, "before this request": 4.2, "cannot be isolated": 8.12}}, "lines": 304, "uncertain": 47, "median": 1, "most": 27, "none": 27, "worse": "456 vs 432"}, "0|1|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 0.38, "valves closed for nothing": 41.25, "valves missed": 1.5, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 0.88}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 47.2, "before this request": 47.2, "cannot be isolated": 0.88}, "check the least certain lines": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 44.0, "valves missed": 0.0, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 0.88}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 0.0, "valves missed": 0.5, "lines checked": 14.9, "before this request": 4.2, "cannot be isolated": 0.88}}, "lines": 304, "uncertain": 47, "median": 1, "most": 27, "none": 38, "worse": "44 vs 41"}, "0|1|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 4.25, "valves closed for nothing": 408.0, "valves missed": 8.12, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 8.38}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 47.2, "before this request": 47.2, "cannot be isolated": 8.38}, "check the least certain lines": {"requests": 60.0, "left open": 1.38, "valves closed for nothing": 486.0, "valves missed": 2.0, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 8.38}, "whattoclose": {"requests": 60.0, "left open": 0.25, "valves closed for nothing": 21.25, "valves missed": 0.5, "lines checked": 45.4, "before this request": 4.1, "cannot be isolated": 8.38}}, "lines": 304, "uncertain": 47, "median": 1, "most": 27, "none": 27, "worse": "486 vs 408"}, "0|2|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 0.38, "valves closed for nothing": 41.25, "valves missed": 1.5, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 0.88}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 47.2, "before this request": 47.2, "cannot be isolated": 0.88}, "check the least certain lines": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 44.0, "valves missed": 0.0, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 0.88}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 0.0, "valves missed": 0.5, "lines checked": 14.9, "before this request": 4.2, "cannot be isolated": 0.88}}, "lines": 304, "uncertain": 47, "median": 1, "most": 27, "none": 38, "worse": "44 vs 41"}, "0|2|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 4.25, "valves closed for nothing": 408.0, "valves missed": 8.12, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 8.25}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 47.2, "before this request": 47.2, "cannot be isolated": 8.25}, "check the least certain lines": {"requests": 60.0, "left open": 1.38, "valves closed for nothing": 486.0, "valves missed": 2.0, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 8.25}, "whattoclose": {"requests": 60.0, "left open": 0.25, "valves closed for nothing": 21.25, "valves missed": 0.5, "lines checked": 45.4, "before this request": 4.1, "cannot be isolated": 8.25}}, "lines": 304, "uncertain": 47, "median": 1, "most": 27, "none": 27, "worse": "486 vs 408"}, "1|0|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 0.62, "valves closed for nothing": 25.12, "valves missed": 1.75, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 1.0}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 65.1, "before this request": 65.1, "cannot be isolated": 1.0}, "check the least certain lines": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 25.88, "valves missed": 0.25, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 1.0}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 0.0, "valves missed": 0.5, "lines checked": 18.6, "before this request": 6.3, "cannot be isolated": 1.0}}, "lines": 322, "uncertain": 65, "median": 2, "most": 40, "none": 19, "worse": "26 vs 25"}, "1|0|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 11.88, "valves closed for nothing": 642.12, "valves missed": 21.5, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 8.25}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 65.1, "before this request": 65.1, "cannot be isolated": 8.25}, "check the least certain lines": {"requests": 60.0, "left open": 7.12, "valves closed for nothing": 742.0, "valves missed": 11.38, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 8.25}, "whattoclose": {"requests": 60.0, "left open": 0.25, "valves closed for nothing": 52.5, "valves missed": 0.5, "lines checked": 61.5, "before this request": 7.2, "cannot be isolated": 8.25}}, "lines": 322, "uncertain": 65, "median": 2, "most": 40, "none": 11, "worse": "742 vs 642"}, "1|1|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 0.75, "valves closed for nothing": 25.12, "valves missed": 1.88, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 1.0}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 65.1, "before this request": 65.1, "cannot be isolated": 1.0}, "check the least certain lines": {"requests": 6.0, "left open": 0.38, "valves closed for nothing": 48.62, "valves missed": 0.38, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 1.0}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 0.0, "valves missed": 0.5, "lines checked": 18.6, "before this request": 6.3, "cannot be isolated": 1.0}}, "lines": 322, "uncertain": 65, "median": 2, "most": 40, "none": 19, "worse": "49 vs 25"}, "1|1|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 11.88, "valves closed for nothing": 584.25, "valves missed": 21.88, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 8.38}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 65.1, "before this request": 65.1, "cannot be isolated": 8.38}, "check the least certain lines": {"requests": 60.0, "left open": 8.12, "valves closed for nothing": 754.75, "valves missed": 13.75, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 8.38}, "whattoclose": {"requests": 60.0, "left open": 0.25, "valves closed for nothing": 52.5, "valves missed": 0.5, "lines checked": 61.5, "before this request": 6.9, "cannot be isolated": 8.38}}, "lines": 322, "uncertain": 65, "median": 2, "most": 40, "none": 11, "worse": "755 vs 584"}, "1|2|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 0.75, "valves closed for nothing": 25.12, "valves missed": 1.88, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 1.0}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 65.1, "before this request": 65.1, "cannot be isolated": 1.0}, "check the least certain lines": {"requests": 6.0, "left open": 0.5, "valves closed for nothing": 49.0, "valves missed": 1.12, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 1.0}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 0.0, "valves missed": 0.5, "lines checked": 18.6, "before this request": 6.3, "cannot be isolated": 1.0}}, "lines": 322, "uncertain": 65, "median": 2, "most": 40, "none": 19, "worse": "49 vs 25"}, "1|2|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 12.0, "valves closed for nothing": 583.5, "valves missed": 23.12, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 8.12}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 65.1, "before this request": 65.1, "cannot be isolated": 8.12}, "check the least certain lines": {"requests": 60.0, "left open": 7.88, "valves closed for nothing": 788.5, "valves missed": 15.25, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 8.12}, "whattoclose": {"requests": 60.0, "left open": 0.25, "valves closed for nothing": 52.88, "valves missed": 0.5, "lines checked": 61.5, "before this request": 6.9, "cannot be isolated": 8.12}}, "lines": 322, "uncertain": 65, "median": 2, "most": 40, "none": 11, "worse": "788 vs 584"}, "2|0|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 1.62, "valves closed for nothing": 87.25, "valves missed": 3.0, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 1.0}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 84.8, "before this request": 84.8, "cannot be isolated": 1.0}, "check the least certain lines": {"requests": 6.0, "left open": 0.88, "valves closed for nothing": 146.88, "valves missed": 1.0, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 1.0}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 14.5, "valves missed": 0.5, "lines checked": 31.6, "before this request": 11.5, "cannot be isolated": 1.0}}, "lines": 341, "uncertain": 85, "median": 3, "most": 55, "none": 4, "worse": "147 vs 87"}, "2|0|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 16.88, "valves closed for nothing": 892.25, "valves missed": 41.0, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 9.88}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 84.8, "before this request": 84.8, "cannot be isolated": 9.88}, "check the least certain lines": {"requests": 60.0, "left open": 12.62, "valves closed for nothing": 1054.12, "valves missed": 27.38, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 9.88}, "whattoclose": {"requests": 60.0, "left open": 2.12, "valves closed for nothing": 154.38, "valves missed": 5.25, "lines checked": 77.2, "before this request": 11.7, "cannot be isolated": 9.88}}, "lines": 341, "uncertain": 85, "median": 3, "most": 55, "none": 2, "worse": "1054 vs 892"}, "2|1|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 1.62, "valves closed for nothing": 86.88, "valves missed": 3.0, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 1.0}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 84.8, "before this request": 84.8, "cannot be isolated": 1.0}, "check the least certain lines": {"requests": 6.0, "left open": 1.25, "valves closed for nothing": 118.62, "valves missed": 2.0, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 1.0}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 14.12, "valves missed": 0.5, "lines checked": 31.9, "before this request": 11.5, "cannot be isolated": 1.0}}, "lines": 341, "uncertain": 85, "median": 3, "most": 55, "none": 4, "worse": "119 vs 87"}, "2|1|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 16.0, "valves closed for nothing": 821.12, "valves missed": 38.5, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 10.25}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 84.8, "before this request": 84.8, "cannot be isolated": 10.25}, "check the least certain lines": {"requests": 60.0, "left open": 11.88, "valves closed for nothing": 1009.75, "valves missed": 28.0, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 10.25}, "whattoclose": {"requests": 60.0, "left open": 2.12, "valves closed for nothing": 146.12, "valves missed": 5.25, "lines checked": 78.2, "before this request": 11.4, "cannot be isolated": 10.25}}, "lines": 341, "uncertain": 85, "median": 3, "most": 55, "none": 2, "worse": "1010 vs 821"}, "2|2|0": {"rows": {"take the model as read": {"requests": 6.0, "left open": 1.25, "valves closed for nothing": 86.88, "valves missed": 2.62, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 1.0}, "check the whole model first": {"requests": 6.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 84.8, "before this request": 84.8, "cannot be isolated": 1.0}, "check the least certain lines": {"requests": 6.0, "left open": 0.75, "valves closed for nothing": 117.38, "valves missed": 1.88, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 1.0}, "whattoclose": {"requests": 6.0, "left open": 0.25, "valves closed for nothing": 14.12, "valves missed": 0.5, "lines checked": 31.8, "before this request": 11.5, "cannot be isolated": 1.0}}, "lines": 341, "uncertain": 85, "median": 3, "most": 55, "none": 4, "worse": "117 vs 87"}, "2|2|1": {"rows": {"take the model as read": {"requests": 60.0, "left open": 15.38, "valves closed for nothing": 812.12, "valves missed": 37.5, "lines checked": 0.0, "before this request": 0.0, "cannot be isolated": 10.12}, "check the whole model first": {"requests": 60.0, "left open": 0.0, "valves closed for nothing": 0.0, "valves missed": 0.0, "lines checked": 84.8, "before this request": 84.8, "cannot be isolated": 10.12}, "check the least certain lines": {"requests": 60.0, "left open": 11.12, "valves closed for nothing": 945.62, "valves missed": 28.25, "lines checked": 12.0, "before this request": 12.0, "cannot be isolated": 10.12}, "whattoclose": {"requests": 60.0, "left open": 2.12, "valves closed for nothing": 146.12, "valves missed": 5.25, "lines checked": 78.2, "before this request": 11.4, "cannot be isolated": 10.12}}, "lines": 341, "uncertain": 85, "median": 3, "most": 55, "none": 2, "worse": "946 vs 812"}}, "cross": [0.25, 0.55, 0.85], "clarity": [0.2, 0.5, 0.8], "asked": [6, 60], "order": ["take the model as read", "check the whole model first", "check the least certain lines", "whattoclose"], "runs": 8};
+const F = (n, d) => Number(n).toFixed(d === undefined ? 2 : d);
+const sel = (id) => document.getElementById(id);
+const XLAB = ["few", "about half", "most pairs"];
+const CLAB = ["hedges everything", "middling", "mostly decisive"];
+const ALAB = ["six", "sixty"];
+
+function fill(id, labels) {
+  const s = sel(id);
+  labels.forEach((t, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = t; s.appendChild(o);
+  });
+}
+fill("x", XLAB); fill("c", CLAB); fill("a", ALAB);
+sel("x").value = 1; sel("c").value = 1; sel("a").value = 0;
+sel("r").textContent = D.runs;
+
+function draw() {
+  const g = D.grid[[sel("x").value, sel("c").value, sel("a").value].join("|")];
+  const body = sel("rows");
+  body.innerHTML = "";
+  for (const name of D.order) {
+    const r = g.rows[name];
+    const tr = document.createElement("tr");
+    if (name === "whattoclose") tr.className = "mine";
+    const cells = [name, F(r["left open"]), F(r["valves closed for nothing"]),
+                   F(r["valves missed"]), F(r["lines checked"], 1),
+                   F(r["before this request"], 1)];
+    cells.forEach((c, i) => {
+      const td = document.createElement("td");
+      td.textContent = c;
+      if (i === 1 && Number(r["left open"]) > 0) td.className = "bad";
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  }
+  sel("ln").textContent = g.lines;
+  sel("un").textContent = g.uncertain;
+  sel("un2").textContent = g.uncertain;
+  sel("med").textContent = g.median;
+  sel("none").textContent = g.none;
+  sel("worse").textContent = g.worse;
+}
+for (const id of ["x", "c", "a"]) sel(id).addEventListener("change", draw);
+draw();
+
+sel("cli").textContent = `$ python -m whattoclose examples/unit-c.json P-104
+
+to isolate P-104, close:
+  HV-2201
+  HV-2202
+  HV-2204
+
+Check these before anybody works on it. The drawing is not clear about them,
+and the answer above is different depending on which way they go:
+  P-104 to P-105, valve XV-14  (read with 42% confidence)
+  P-104 to DRAIN-7  (read with 31% confidence)`;
+</script>
+</body>
+</html>

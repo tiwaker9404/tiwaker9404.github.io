@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wasitus — did the redesign work, or did the work change?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#ECEFE9, #0F1210);
+  --card: light-dark(#FBFCFA, #171B18);
+  --ink: light-dark(#13201A, #E6EBE7);
+  --soft: light-dark(#596560, #8D9A93);
+  --line: light-dark(#D4D9D0, #252B27);
+  --good: light-dark(#1F5B3A, #6FC396);
+  --off: light-dark(#8A6A00, #DCB24B);
+  --truth: light-dark(#13201A, #E6EBE7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,sans-serif;line-height:1.5;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 24px 70px}
+h1{font-size:clamp(26px,4vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.14;margin:0 0 12px;max-width:17ch}
+.lede{color:var(--soft);max-width:62ch;margin:0 0 24px;font-size:16.5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:3px}
+.dials{display:flex;flex-wrap:wrap;gap:16px 26px;padding:16px 18px;margin-bottom:16px}
+.dial label{display:block;font-size:12px;color:var(--soft);margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 11px;background:transparent;color:var(--soft);border:0;
+  border-right:1px solid var(--line);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--good);color:light-dark(#fff,#0F1210);font-weight:500}
+.seg button:focus-visible{outline:2px solid var(--good);outline-offset:-2px}
+.plot{padding:20px 22px 12px}
+.row{margin-bottom:17px}
+.row:last-child{margin-bottom:6px}
+.rowtop{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
+.rowtop b{font-weight:500}
+.rowtop span{font-family:"Space Mono",monospace;font-size:12.5px;color:var(--soft)}
+.bar{position:relative;height:22px;background:light-dark(#E7EAE4,#1E231F)}
+.bar i{position:absolute;top:5px;height:12px;background:var(--off);border-radius:1px}
+.bar i.ok{background:var(--good)}
+.bar u{position:absolute;top:1px;width:2px;height:20px;background:var(--ink);text-decoration:none}
+.bar s{position:absolute;top:0;width:1px;height:22px;background:light-dark(#C3C9C0,#333B35);
+  text-decoration:none}
+.scale{display:flex;justify-content:space-between;font-family:"Space Mono",monospace;font-size:11px;
+  color:var(--soft);margin-top:4px}
+.truthline{font-size:13px;color:var(--soft);padding:0 22px 18px}
+.truthline b{color:var(--ink);font-weight:500}
+.after{margin-top:20px;font-size:14.5px;color:var(--soft);max-width:76ch}
+.after b{color:var(--ink)}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+code{font-family:"Space Mono",monospace;font-size:11.5px}
+@media(max-width:700px){.wrap{padding:28px 15px 56px}.rowtop{flex-direction:column;gap:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Handling time fell 31%. How much of that was the change?</h1>
+<p class="lede">A pilot goes into two of four teams. Eight weeks later the average case is much faster and somebody puts it in a deck. Meanwhile the mix of cases moved, and so did the season. Set what is really going on below, and watch what each way of reading the same data says about it.</p>
+
+<div class="panel dials">
+  <div class="dial"><label>What the change really does</label><div class="seg" id="truth"></div></div>
+  <div class="dial"><label>Share of easy cases</label><div class="seg" id="drift"></div></div>
+  <div class="dial"><label>The season</label><div class="seg" id="season"></div></div>
+  <div class="dial"><label>Weeks of data</label><div class="seg" id="weeks"></div></div>
+</div>
+
+<div class="panel">
+  <div class="plot" id="plot"></div>
+  <div class="scale" style="padding:0 22px 14px"><span>−10%</span><span>0</span><span>+20%</span><span>+40%</span></div>
+  <div class="truthline" id="truthline"></div>
+</div>
+
+<p class="after" id="after"></p>
+
+<footer>Every number here is computed in Python by <code>demo/build.py</code>, from the same code as the command line tool. The operation, its four teams, the five kinds of case and their handling times are invented by <code>bench/make.py</code>; no real company, team or case is involved. Each range is the 5th to 95th percentile of 150 resamples of whole team-weeks, so it covers ordinary week-to-week variation and nothing else. Built by Ashwin.</footer>
+</div>
+<script>
+const DATA = {"truths": [0.0, 0.09, 0.2], "drifts": [0.0, 0.22], "seasons": [0.0, 0.1], "weeks": [10, 18], "ways": ["before and after", "before and after, same case mix", "against the teams that did not change", "wasitus (both)"], "variants": {"0|0|0|0": {"truth": 0.0, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.06405521984170578, "low": -0.018137771161080972, "high": 0.14474495392276973, "sure": false}, {"name": "before and after, same case mix", "effect": 0.05161564759277168, "low": 0.002691859090384627, "high": 0.09757581507444905, "sure": true}, {"name": "against the teams that did not change", "effect": -0.009323731945354283, "low": -0.1201565647844693, "high": 0.10251732330045432, "sure": false}, {"name": "wasitus (both)", "effect": 0.07160528032036502, "low": 0.0018917204747615594, "high": 0.13986060295796926, "sure": true}], "wait": 35}, "0|0|0|1": {"truth": 0.0, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.003443883153964377, "low": -0.05176589321352922, "high": 0.059950418371298164, "sure": false}, {"name": "before and after, same case mix", "effect": 0.002007937314193955, "low": -0.03254240063496792, "high": 0.03857347217088399, "sure": false}, {"name": "against the teams that did not change", "effect": 0.0012273696917762095, "low": -0.07102381980677426, "high": 0.07310183867622895, "sure": false}, {"name": "wasitus (both)", "effect": -0.0020111173491654385, "low": -0.05167394412974122, "high": 0.049923720605054255, "sure": false}], "wait": 1}, "0|0|1|0": {"truth": 0.0, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.15503282851226832, "low": 0.08096662537028937, "high": 0.23316432070254212, "sure": true}, {"name": "before and after, same case mix", "effect": 0.14388033272417117, "low": 0.08528484778100864, "high": 0.18536746095518986, "sure": true}, {"name": "against the teams that did not change", "effect": -0.00790164442220459, "low": -0.11015270919640915, "high": 0.09314794053768415, "sure": false}, {"name": "wasitus (both)", "effect": 0.06496202494254293, "low": -0.02015592434813443, "high": 0.14477309717250708, "sure": false}], "wait": 68}, "0|0|1|1": {"truth": 0.0, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.09801096998482638, "low": 0.03541207349081357, "high": 0.15342878540904892, "sure": true}, {"name": "before and after, same case mix", "effect": 0.09680071690804831, "low": 0.0491076436247645, "high": 0.1377449176143802, "sure": true}, {"name": "against the teams that did not change", "effect": 0.0014679177023790152, "low": -0.06643659520939826, "high": 0.0772795520678076, "sure": false}, {"name": "wasitus (both)", "effect": -0.0013437744310757643, "low": -0.058130027534643566, "high": 0.060623199885820156, "sure": false}], "wait": 20}, "0|1|0|0": {"truth": 0.0, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.16466115105621473, "low": 0.07663637828484152, "high": 0.23701202853354955, "sure": true}, {"name": "before and after, same case mix", "effect": 0.030383238440747744, "low": -0.03668009669874199, "high": 0.07397062419075318, "sure": false}, {"name": "against the teams that did not change", "effect": 0.05538423137627513, "low": -0.06597627494997216, "high": 0.17401666204353056, "sure": false}, {"name": "wasitus (both)", "effect": 0.08327022052475827, "low": -0.008583386916349942, "high": 0.1816436976167623, "sure": false}], "wait": 89}, "0|1|0|1": {"truth": 0.0, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.12282790766544611, "low": 0.05715251105290889, "high": 0.1822916377794663, "sure": true}, {"name": "before and after, same case mix", "effect": 0.01265407079241289, "low": -0.023759495024382127, "high": 0.05068656229812826, "sure": false}, {"name": "against the teams that did not change", "effect": 0.052181790954342125, "low": -0.016550415792468326, "high": 0.13086283991884706, "sure": false}, {"name": "wasitus (both)", "effect": 0.05101790170154398, "low": 0.0033616616592226168, "high": 0.10422853718792391, "sure": true}], "wait": 22}, "0|1|1|0": {"truth": 0.0, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.24260576750134885, "low": 0.16395810305713845, "high": 0.3139814094934053, "sure": true}, {"name": "before and after, same case mix", "effect": 0.1205915515945616, "low": 0.04195175860966327, "high": 0.17148967488813108, "sure": true}, {"name": "against the teams that did not change", "effect": 0.04865102048150752, "low": -0.0663345148290595, "high": 0.1466525540204337, "sure": false}, {"name": "wasitus (both)", "effect": 0.07353268613788853, "low": -0.03981149445491901, "high": 0.17116507140697862, "sure": false}], "wait": 116}, "0|1|1|1": {"truth": 0.0, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.2029095724993061, "low": 0.1358764092407136, "high": 0.2625546520655415, "sure": true}, {"name": "before and after, same case mix", "effect": 0.10163393096167951, "low": 0.059568455012893824, "high": 0.14485778487144313, "sure": true}, {"name": "against the teams that did not change", "effect": 0.047034501084337516, "low": -0.03078830218585027, "high": 0.136298342093998, "sure": false}, {"name": "wasitus (both)", "effect": 0.045050320788376765, "low": -0.02128845925143573, "high": 0.11380929631695988, "sure": false}], "wait": 62}, "1|0|0|0": {"truth": 0.09, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.14826344381370923, "low": 0.07341510058804404, "high": 0.22171514583783694, "sure": true}, {"name": "before and after, same case mix", "effect": 0.13694266999795543, "low": 0.09238707251255107, "high": 0.17880193642228479, "sure": true}, {"name": "against the teams that did not change", "effect": 0.07488449202664917, "low": -0.028712509872582073, "high": 0.1817932187375611, "sure": false}, {"name": "wasitus (both)", "effect": 0.15693230272554878, "low": 0.08992529964421896, "high": 0.2218592182058915, "sure": true}], "wait": 29}, "1|0|0|1": {"truth": 0.09, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.0931693388974303, "low": 0.04292056696227728, "high": 0.14459905382426724, "sure": true}, {"name": "before and after, same case mix", "effect": 0.09186331860387273, "low": 0.06041162494666993, "high": 0.12514471774259045, "sure": true}, {"name": "against the teams that did not change", "effect": 0.09095282543524214, "low": 0.02233598333611945, "high": 0.16110518358001044, "sure": true}, {"name": "wasitus (both)", "effect": 0.08784426394051334, "low": 0.04072166930811012, "high": 0.1373665703265407, "sure": true}], "wait": 0}, "1|0|1|0": {"truth": 0.09, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.23115289526915558, "low": 0.16378375398577755, "high": 0.30230682888438765, "sure": true}, {"name": "before and after, same case mix", "effect": 0.22101296539565415, "low": 0.16770460401871143, "high": 0.25870726580936915, "sure": true}, {"name": "against the teams that did not change", "effect": 0.06821842233468267, "low": -0.026212629558844125, "high": 0.164880566518254, "sure": false}, {"name": "wasitus (both)", "effect": 0.1420946576140259, "low": 0.05886071745043625, "high": 0.21774990893241633, "sure": true}], "wait": 53}, "1|0|1|1": {"truth": 0.09, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.1791800773222042, "low": 0.12211548556430435, "high": 0.22959308045875743, "sure": true}, {"name": "before and after, same case mix", "effect": 0.17807567491468146, "low": 0.13469054793444105, "high": 0.21537313196378563, "sure": true}, {"name": "against the teams that did not change", "effect": 0.08263702503975684, "low": 0.018883620506117554, "high": 0.1545540967719296, "sure": true}, {"name": "wasitus (both)", "effect": 0.07993118357555738, "low": 0.024768204198214128, "high": 0.13944783951879813, "sure": true}], "wait": 13}, "1|1|0|0": {"truth": 0.09, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.2398122285119536, "low": 0.15984118866302433, "high": 0.30564068982915304, "sure": true}, {"name": "before and after, same case mix", "effect": 0.11763925915723346, "low": 0.05658237150637506, "high": 0.1573143168886556, "sure": true}, {"name": "against the teams that did not change", "effect": 0.130535308832014, "low": 0.01576667201036619, "high": 0.24236548691610016, "sure": true}, {"name": "wasitus (both)", "effect": 0.170526241241244, "low": 0.08115196692772408, "high": 0.2676988044262223, "sure": true}], "wait": 83}, "1|1|0|1": {"truth": 0.09, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.20179906160058486, "low": 0.14204300326051258, "high": 0.25590525481817156, "sure": true}, {"name": "before and after, same case mix", "effect": 0.10153436100027419, "low": 0.06840881579616238, "high": 0.13608987576941545, "sure": true}, {"name": "against the teams that did not change", "effect": 0.13115294488948087, "low": 0.0634538317260867, "high": 0.20456470844422808, "sure": true}, {"name": "wasitus (both)", "effect": 0.13989819190940528, "low": 0.09342115034990395, "high": 0.1906257221498533, "sure": true}], "wait": 14}, "1|1|1|0": {"truth": 0.09, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.31079258178620667, "low": 0.23917950585796502, "high": 0.3756080444190638, "sure": true}, {"name": "before and after, same case mix", "effect": 0.19976283751820484, "low": 0.12826832707804153, "high": 0.24605275814130295, "sure": true}, {"name": "against the teams that did not change", "effect": 0.11683783476636533, "low": 0.011360772453058027, "high": 0.21368928814240679, "sure": true}, {"name": "wasitus (both)", "effect": 0.15270397206153177, "low": 0.04359299351260483, "high": 0.24772343591885018, "sure": true}], "wait": 101}, "1|1|1|1": {"truth": 0.09, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.2746975340057371, "low": 0.2136953223901732, "high": 0.329008272154801, "sure": true}, {"name": "before and after, same case mix", "effect": 0.18253877338001676, "low": 0.1442896177886588, "high": 0.22192709942915964, "sure": true}, {"name": "against the teams that did not change", "effect": 0.11882246259076851, "low": 0.04310802032734454, "high": 0.20243939246068499, "sure": true}, {"name": "wasitus (both)", "effect": 0.12595516320671402, "low": 0.06403447990889702, "high": 0.1944033511006421, "sure": true}], "wait": 51}, "2|0|0|0": {"truth": 0.2, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.25127164337016, "low": 0.18562260762159927, "high": 0.3158151786643609, "sure": true}, {"name": "before and after, same case mix", "effect": 0.2413140547006568, "low": 0.20219799649524817, "high": 0.27811952699166387, "sure": true}, {"name": "against the teams that did not change", "effect": 0.17789269158309995, "low": 0.0814515686212772, "high": 0.27650076201520235, "sure": true}, {"name": "wasitus (both)", "effect": 0.26130368742825016, "low": 0.20100114980991635, "high": 0.3239047352473612, "sure": true}], "wait": 21}, "2|0|0|1": {"truth": 0.2, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.20278790541035216, "low": 0.15862569908488205, "high": 0.24800494974493664, "sure": true}, {"name": "before and after, same case mix", "effect": 0.20163847660192172, "low": 0.17395517362643337, "high": 0.23084034718952276, "sure": true}, {"name": "against the teams that did not change", "effect": 0.20057139194816398, "low": 0.13558558045505295, "high": 0.26974519250127665, "sure": true}, {"name": "wasitus (both)", "effect": 0.19761942193856233, "low": 0.15489340854873726, "high": 0.24489201585637743, "sure": true}], "wait": 0}, "2|0|1|0": {"truth": 0.2, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.3240578240889072, "low": 0.2648494326341963, "high": 0.386544358289575, "sure": true}, {"name": "before and after, same case mix", "effect": 0.31513228948516486, "low": 0.2682344126727186, "high": 0.34826522033245433, "sure": true}, {"name": "against the teams that did not change", "effect": 0.1611233511544343, "low": 0.07627510272141136, "high": 0.2517203835111611, "sure": true}, {"name": "wasitus (both)", "effect": 0.23621398170353664, "low": 0.1552759609275591, "high": 0.30529311276309634, "sure": true}], "wait": 47}, "2|0|1|1": {"truth": 0.2, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.2783709106075198, "low": 0.22827821522309705, "high": 0.32273316005110364, "sure": true}, {"name": "before and after, same case mix", "effect": 0.27740022466457515, "low": 0.2392875259328998, "high": 0.3101558306717987, "sure": true}, {"name": "against the teams that did not change", "effect": 0.18182785832507242, "low": 0.12060101135120327, "high": 0.2513650415194428, "sure": true}, {"name": "wasitus (both)", "effect": 0.17925573332545108, "low": 0.1261490945565306, "high": 0.23705076971542446, "sure": true}], "wait": 9}, "2|1|0|0": {"truth": 0.2, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.3317278587890439, "low": 0.261357142356729, "high": 0.3896203577965402, "sure": true}, {"name": "before and after, same case mix", "effect": 0.22430117993137816, "low": 0.17057390245799936, "high": 0.25916628382488033, "sure": true}, {"name": "against the teams that did not change", "effect": 0.22245093910910427, "low": 0.1156501675460356, "high": 0.3255225711375976, "sure": true}, {"name": "wasitus (both)", "effect": 0.2771881620153887, "low": 0.19169868647155916, "high": 0.3745756962297917, "sure": true}], "wait": 70}, "2|1|0|1": {"truth": 0.2, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.29828885550438206, "low": 0.24578214124815795, "high": 0.3458635164579179, "sure": true}, {"name": "before and after, same case mix", "effect": 0.2101549623820151, "low": 0.18105046611172332, "high": 0.2406203629443224, "sure": true}, {"name": "against the teams that did not change", "effect": 0.22764273879327807, "low": 0.1697477261057912, "high": 0.29836162139999617, "sure": true}, {"name": "wasitus (both)", "effect": 0.24851879329114618, "low": 0.20384688384296795, "high": 0.2962446430470335, "sure": true}], "wait": 3}, "2|1|1|0": {"truth": 0.2, "cases": 2200, "reads": [{"name": "before and after", "effect": 0.3941375726932992, "low": 0.3312509176556289, "high": 0.4512291613631203, "sure": true}, {"name": "before and after, same case mix", "effect": 0.2965152715697177, "low": 0.23355707230809217, "high": 0.33731652356639114, "sure": true}, {"name": "against the teams that did not change", "effect": 0.20018282567345785, "low": 0.10630912622968805, "high": 0.2972419882104037, "sure": true}, {"name": "wasitus (both)", "effect": 0.24945640611304462, "low": 0.14832593820282042, "high": 0.34050041919515955, "sure": true}], "wait": 94}, "2|1|1|1": {"truth": 0.2, "cases": 3960, "reads": [{"name": "before and after", "effect": 0.3622941149255113, "low": 0.3086712057268938, "high": 0.41000172525731304, "sure": true}, {"name": "before and after, same case mix", "effect": 0.2812738166703525, "low": 0.2477165776647972, "high": 0.315907170277317, "sure": true}, {"name": "against the teams that did not change", "effect": 0.2064190435105427, "low": 0.13557556596624804, "high": 0.28243941439092873, "sure": true}, {"name": "wasitus (both)", "effect": 0.22469020649704977, "low": 0.1652227646406732, "high": 0.292777365767893, "sure": true}], "wait": 39}}};
+const S = {truth: 1, drift: 1, season: 1, weeks: 0};
+const LOW = -0.10, HIGH = 0.40;
+const at = x => ((x - LOW) / (HIGH - LOW) * 100);
+const pc = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+
+function seg(id, n, key, fmt) {
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement("button");
+    b.textContent = fmt(i);
+    b.setAttribute("aria-pressed", String(S[key] === i));
+    b.onclick = () => { S[key] = i; draw(); };
+    el.appendChild(b);
+  }
+}
+
+function draw() {
+  seg("truth", 3, "truth", i => ["nothing", "saves 9%", "saves 20%"][i]);
+  seg("drift", 2, "drift", i => i ? "grows over the period" : "steady");
+  seg("season", 2, "season", i => i ? "swings 10%" : "flat");
+  seg("weeks", 2, "weeks", i => DATA.weeks[i] + " weeks");
+  const v = DATA.variants[`${S.truth}|${S.drift}|${S.season}|${S.weeks}`];
+
+  document.getElementById("plot").innerHTML = v.reads.map(r => `
+    <div class="row">
+      <div class="rowtop"><b>${r.name}</b>
+        <span>${pc(r.effect)} &nbsp;(${pc(r.low)} to ${pc(r.high)})${r.sure ? "" : " · nothing settled"}</span></div>
+      <div class="bar">
+        <s style="left:${at(0)}%"></s>
+        <i class="${Math.abs(r.effect - v.truth) < 0.04 ? "ok" : ""}"
+           style="left:${at(r.low)}%;width:${at(r.high) - at(r.low)}%"></i>
+        <u style="left:${at(v.truth)}%" title="what the change really does"></u>
+      </div>
+    </div>`).join("");
+
+  const worst = v.reads[0], best = v.reads[3];
+  document.getElementById("truthline").innerHTML =
+    `The vertical mark is what the change really does: <b>${pc(v.truth)}</b>. A bar is green when the ` +
+    `reading lands within four points of it. ${v.cases.toLocaleString()} cases.`;
+
+  document.getElementById("after").innerHTML = S.drift === 0 && S.season === 0
+    ? `With a steady mix and no season there is nothing to correct for, and all four readings agree. ` +
+      `That is the case nobody needs a tool for — and the one every deck assumes it is in.`
+    : `The plain before-and-after says <b>${pc(worst.effect)}</b> when the truth is ` +
+      `<b>${pc(v.truth)}</b>. Holding the case mix still takes the drift out; comparing against the ` +
+      `teams that did not change takes the season out; neither one alone takes out both, and on this ` +
+      `one simulated operation the last two readings land close together. Across 40 such operations ` +
+      `the combined reading is the one with the smallest typical error, 1.6% against 2.9%, and the ` +
+      `corrections are not free: every one of them widens the range. At ${DATA.weeks[S.weeks]} weeks, ` +
+      `pinning down a 5% change would take about <b>${v.wait} more weeks</b> of the same traffic.`;
+}
+draw();
+</script>
+</body>
+</html>

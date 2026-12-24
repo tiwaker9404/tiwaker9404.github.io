@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You held one invoice</title>
+<meta name="claude:search" content="A demo of howfar, a tool that works out how far one correction to an AI should reach, using past decisions and a few questions. Shows a made-up invoice queue and test results.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#dfe6e3,#16211f);--ink:light-dark(#17302b,#e9f1ee);--soft:light-dark(#48605a,#a9bdb7);--line:light-dark(#a9bab5,#40544f);--white:light-dark(#fff,#24332f);--yellow:light-dark(#ffe27a,#6b5200);--pink:light-dark(#ffb3c4,#8a2546)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:18px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:52px 20px 72px}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.025em}
+h1{font-size:clamp(40px,7vw,78px);line-height:.98;font-weight:700;margin:0 0 22px;max-width:13ch}
+h2{font-size:clamp(27px,3.6vw,38px);line-height:1.1;margin:0 0 12px}
+h3{font-size:21px;line-height:1.25;margin:0 0 8px}
+p{max-width:64ch;margin:0 0 14px}section{margin-top:68px}
+.work{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px;margin-top:38px;align-items:start}
+.slip{border-radius:3px;padding:18px 18px 16px;background:var(--white)}
+.slip.held{background:var(--pink)}.slip.ask{background:var(--yellow)}
+.slip ul{list-style:none;margin:6px 0 0;padding:0}.slip li{padding:3px 0}
+.big{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button,#again{font-weight:600;font-size:18px;line-height:1.2;font-family:inherit;color:var(--white);background:var(--ink);border:2px solid var(--ink);border-radius:3px;min-height:46px;padding:8px 16px;cursor:pointer}
+.acts button.alt,#again{background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.left>*+*{margin-top:16px}
+#state{font-weight:600;min-height:3em;margin:0 0 12px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;padding:0;list-style:none}
+.key li::before{content:"";display:inline-block;width:16px;height:16px;margin-right:7px;vertical-align:-2px;background:var(--c);border:1px solid var(--line)}
+#queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#queue button{font-weight:500;font-size:16px;line-height:1.25;font-family:inherit;text-align:left;color:inherit;background:var(--white);border:0;border-radius:2px;padding:9px 10px;min-height:62px;cursor:pointer;transition:background .25s}
+#queue button b{display:block;font-weight:600}
+#queue .hold{background:var(--pink)}#queue .ask{background:var(--yellow)}#queue [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+#why{min-height:3.2em;margin:12px 0 0}
+.scroll{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}thead th{border-bottom:2px solid var(--ink)}tbody th{font-weight:500}
+a{color:inherit}
+@media(max-width:800px){.work{grid-template-columns:minmax(0,1fr)}#queue{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#queue button{transition:none}}
+</style></head><body><main>
+<h1>You held one invoice. What did the AI learn?</h1>
+<p>An AI was about to pay this invoice and you stopped it. Did you mean this vendor, every software bill, or anything large that renews by itself? If it guesses too narrowly, it repeats the mistake. If it guesses too widely, it starts holding invoices you’d have paid.</p>
+<p>howfar lists every simple rule that could explain the correction, drops the ones your past decisions rule out, and asks about the invoice that would settle the most. </p>
+<p><b>Try it:</b> say your worry was big bills that renew by themselves, $10,000 or more. Answer its questions with that in mind. The invoices are made up.</p>
+<div class="work"><div class="left">
+<div class="slip held"><h3>You held</h3><div id="first"></div></div>
+<div class="slip" id="q" aria-live="polite"></div>
+</div><div>
+<p id="state" aria-live="polite"></p>
+<p id="out"></p>
+<ul class="key"><li style="--c:var(--pink)">Hold</li><li style="--c:var(--yellow)">Not sure, would ask</li><li style="--c:var(--white)">Pay</li></ul>
+<div id="queue" role="group" aria-label="Waiting invoices"></div><p id="why" aria-live="polite">Pick an invoice to see why.</p>
+</div></div>
+
+<section><h2>Four or five answers replace a guess</h2>
+<p>I made up 1,000 reasons with two parts, such as “software, and $10,000 or more”. For each one, a simulated person corrected one invoice. This is what happened to the next 200, of which about 14 should have been held.</p>
+<div class="scroll"><table><thead><tr><th>What the AI takes from it</th><th>Paid, should be held</th><th>Held, should be paid</th><th>Asked about</th></tr></thead><tbody>
+<tr><th>Hold this vendor</th><td>10.6</td><td>3.2</td><td>0</td></tr>
+<tr><th>Hold this whole category</th><td>7.3</td><td>31.5</td><td>0</td></tr>
+<tr><th>howfar, past decisions only</th><td>0.9</td><td>0.0</td><td>20.3</td></tr>
+<tr><th>howfar, after 4.5 answers on average</th><td>0.0</td><td>0.0</td><td>3.8</td></tr></tbody></table></div>
+<p>Those near-perfect numbers come from a tidy world: every reason was one the tool can express, and the person never slipped. So I broke both.</p></section>
+
+<section><h2>Where it gets it wrong</h2>
+<div class="scroll"><table><thead><tr><th>What I changed</th><th>Should be held</th><th>Paid anyway</th><th>Asked about</th></tr></thead><tbody>
+<tr><th>1 in 20 decisions and answers is a slip</th><td>14.0</td><td>1.8</td><td>7.1</td></tr>
+<tr><th>Part of the reason isn’t on the invoice, such as a phone call with the vendor</th><td>7.9</td><td>5.3</td><td>8.2</td></tr></tbody></table></div>
+<p>The second one is serious. It paid most of the invoices it should have held, and in only 161 of 1,000 tries did it notice that no simple rule fit. Answering hold or pay can’t reveal a reason the invoice doesn’t show. The fix I’d build next is to ask “why?” along with the answer, and let the person name something that’s missing.</p></section>
+
+<section><h2>How it works</h2>
+<p>It considers rules with one, two or three parts, and counts simpler ones as likelier. It acts alone only when 95% of that weight agrees. If your answers contradict every rule, it stops guessing and asks about anything similar. If the correction clashes with all your past payments, it treats it as a new rule.</p>
+<p>Once it’s settled, it checks itself on up to two invoices it was about to pay that look most like the one you held. There’s no language model in it, and no real company has used it.</p>
+<p>Built by Ashwin.</p></section>
+</main><script>
+const D={"corrected": {"vendor": "Juniper Labs", "category": "software", "renews": true, "customer data": true, "new vendor": false, "team": "sales", "amount": 14000}, "past": [[{"vendor": "Juniper Media", "category": "hardware", "renews": false, "customer data": true, "new vendor": false, "team": "finance", "amount": 7420.0}, false], [{"vendor": "Bluefin Systems", "category": "legal work", "renews": false, "customer data": false, "new vendor": false, "team": "people", "amount": 2510.0}, false], [{"vendor": "Mosaic Supply", "category": "hardware", "renews": true, "customer data": false, "new vendor": false, "team": "sales", "amount": 2330.0}, false], [{"vendor": "Halcyon Media", "category": "hardware", "renews": true, "customer data": false, "new vendor": false, "team": "finance", "amount": 87060.0}, true], [{"vendor": "Juniper Supply", "category": "travel", "renews": false, "customer data": false, "new vendor": true, "team": "engineering", "amount": 3450.0}, false], [{"vendor": "Northwind Labs", "category": "travel", "renews": true, "customer data": false, "new vendor": false, "team": "sales", "amount": 840.0}, false], [{"vendor": "Juniper Supply", "category": "travel", "renews": false, "customer data": false, "new vendor": true, "team": "sales", "amount": 25280.0}, false], [{"vendor": "Cedar Partners", "category": "marketing", "renews": false, "customer data": false, "new vendor": false, "team": "engineering", "amount": 29730.0}, false], [{"vendor": "Bluefin Supply", "category": "hardware", "renews": true, "customer data": false, "new vendor": false, "team": "engineering", "amount": 140.0}, false], [{"vendor": "Halcyon Supply", "category": "software", "renews": false, "customer data": true, "new vendor": false, "team": "people", "amount": 16930.0}, false], [{"vendor": "Halcyon Systems", "category": "marketing", "renews": true, "customer data": false, "new vendor": true, "team": "marketing", "amount": 4410.0}, false], [{"vendor": "Halcyon Partners", "category": "travel", "renews": true, "customer data": false, "new vendor": false, "team": "sales", "amount": 1050.0}, false], [{"vendor": "Mosaic Partners", "category": "contractors", "renews": false, "customer data": false, "new vendor": true, "team": "finance", "amount": 6130.0}, false], [{"vendor": "Cedar Media", "category": "hardware", "renews": false, "customer data": false, "new vendor": false, "team": "marketing", "amount": 770.0}, false], [{"vendor": "Juniper Labs", "category": "software", "renews": true, "customer data": true, "new vendor": false, "team": "finance", "amount": 3230.0}, false], [{"vendor": "Juniper Supply", "category": "travel", "renews": false, "customer data": false, "new vendor": true, "team": "engineering", "amount": 3680.0}, false], [{"vendor": "Mosaic Partners", "category": "contractors", "renews": false, "customer data": false, "new vendor": true, "team": "sales", "amount": 9160.0}, false], [{"vendor": "Mosaic Systems", "category": "hardware", "renews": false, "customer data": false, "new vendor": false, "team": "finance", "amount": 290.0}, false], [{"vendor": "Halcyon Supply", "category": "software", "renews": false, "customer data": true, "new vendor": false, "team": "engineering", "amount": 5500.0}, false], [{"vendor": "Northwind Partners", "category": "contractors", "renews": false, "customer data": false, "new vendor": false, "team": "marketing", "amount": 1180.0}, false], [{"vendor": "Bluefin Media", "category": "software", "renews": true, "customer data": true, "new vendor": false, "team": "marketing", "amount": 2990.0}, false], [{"vendor": "Juniper Media", "category": "hardware", "renews": false, "customer data": true, "new vendor": false, "team": "people", "amount": 39780.0}, false], [{"vendor": "Halcyon Labs", "category": "legal work", "renews": true, "customer data": false, "new vendor": false, "team": "people", "amount": 2030.0}, false], [{"vendor": "Halcyon Systems", "category": "marketing", "renews": true, "customer data": false, "new vendor": true, "team": "finance", "amount": 2270.0}, false]], "waiting": [{"vendor": "Halcyon Partners", "category": "travel", "renews": true, "customer data": false, "new vendor": false, "team": "engineering", "amount": 12100.0}, {"vendor": "Northwind Supply", "category": "travel", "renews": false, "customer data": false, "new vendor": false, "team": "marketing", "amount": 6870.0}, {"vendor": "Northwind Systems", "category": "legal work", "renews": false, "customer data": true, "new vendor": false, "team": "sales", "amount": 3290.0}, {"vendor": "Bluefin Labs", "category": "software", "renews": false, "customer data": false, "new vendor": false, "team": "finance", "amount": 1340.0}, {"vendor": "Cedar Media", "category": "hardware", "renews": false, "customer data": false, "new vendor": false, "team": "engineering", "amount": 17690.0}, {"vendor": "Cedar Systems", "category": "legal work", "renews": false, "customer data": false, "new vendor": false, "team": "finance", "amount": 5340.0}, {"vendor": "Bluefin Labs", "category": "software", "renews": false, "customer data": false, "new vendor": false, "team": "sales", "amount": 2240.0}, {"vendor": "Bluefin Supply", "category": "hardware", "renews": true, "customer data": false, "new vendor": false, "team": "marketing", "amount": 1440.0}, {"vendor": "Northwind Partners", "category": "contractors", "renews": false, "customer data": false, "new vendor": false, "team": "engineering", "amount": 13780.0}, {"vendor": "Bluefin Partners", "category": "travel", "renews": true, "customer data": false, "new vendor": true, "team": "engineering", "amount": 4290.0}, {"vendor": "Juniper Supply", "category": "travel", "renews": false, "customer data": false, "new vendor": true, "team": "finance", "amount": 2580.0}, {"vendor": "Northwind Systems", "category": "legal work", "renews": false, "customer data": true, "new vendor": false, "team": "people", "amount": 18130.0}, {"vendor": "Mosaic Partners", "category": "contractors", "renews": false, "customer data": false, "new vendor": true, "team": "marketing", "amount": 8640.0}, {"vendor": "Halcyon Systems", "category": "marketing", "renews": true, "customer data": false, "new vendor": true, "team": "people", "amount": 13930.0}, {"vendor": "Mosaic Media", "category": "marketing", "renews": false, "customer data": false, "new vendor": false, "team": "engineering", "amount": 440.0}, {"vendor": "Northwind Media", "category": "travel", "renews": true, "customer data": false, "new vendor": false, "team": "engineering", "amount": 7100.0}, {"vendor": "Cedar Partners", "category": "marketing", "renews": false, "customer data": false, "new vendor": false, "team": "people", "amount": 1950.0}, {"vendor": "Halcyon Media", "category": "hardware", "renews": true, "customer data": false, "new vendor": false, "team": "finance", "amount": 450.0}, {"vendor": "Juniper Media", "category": "hardware", "renews": false, "customer data": true, "new vendor": false, "team": "sales", "amount": 20540.0}, {"vendor": "Juniper Media", "category": "hardware", "renews": false, "customer data": true, "new vendor": false, "team": "marketing", "amount": 3040.0}, {"vendor": "Cedar Media", "category": "hardware", "renews": false, "customer data": false, "new vendor": false, "team": "sales", "amount": 2060.0}, {"vendor": "Cedar Media", "category": "hardware", "renews": false, "customer data": false, "new vendor": false, "team": "marketing", "amount": 15970.0}, {"vendor": "Bluefin Labs", "category": "software", "renews": false, "customer data": false, "new vendor": false, "team": "engineering", "amount": 400.0}, {"vendor": "Northwind Systems", "category": "legal work", "renews": false, "customer data": true, "new vendor": false, "team": "marketing", "amount": 5650.0}, {"vendor": "Halcyon Labs", "category": "legal work", "renews": true, "customer data": false, "new vendor": false, "team": "sales", "amount": 1320.0}, {"vendor": "Cedar Partners", "category": "marketing", "renews": false, "customer data": false, "new vendor": false, "team": "people", "amount": 6890.0}, {"vendor": "Bluefin Systems", "category": "legal work", "renews": false, "customer data": false, "new vendor": false, "team": "finance", "amount": 9770.0}, {"vendor": "Halcyon Systems", "category": "marketing", "renews": true, "customer data": false, "new vendor": true, "team": "marketing", "amount": 490.0}, {"vendor": "Northwind Systems", "category": "legal work", "renews": false, "customer data": true, "new vendor": false, "team": "engineering", "amount": 3960.0}, {"vendor": "Juniper Media", "category": "hardware", "renews": false, "customer data": true, "new vendor": false, "team": "people", "amount": 5640.0}, {"vendor": "Mosaic Labs", "category": "legal work", "renews": true, "customer data": false, "new vendor": false, "team": "finance", "amount": 870.0}, {"vendor": "Bluefin Partners", "category": "travel", "renews": true, "customer data": false, "new vendor": true, "team": "marketing", "amount": 10370.0}, {"vendor": "Cedar Partners", "category": "marketing", "renews": false, "customer data": false, "new vendor": false, "team": "finance", "amount": 190.0}, {"vendor": "Mosaic Media", "category": "marketing", "renews": false, "customer data": false, "new vendor": false, "team": "engineering", "amount": 4670.0}, {"vendor": "Bluefin Labs", "category": "software", "renews": false, "customer data": false, "new vendor": false, "team": "engineering", "amount": 5570.0}, {"vendor": "Bluefin Partners", "category": "travel", "renews": true, "customer data": false, "new vendor": true, "team": "people", "amount": 2360.0}]},STEPS=[1000,5000,10000,25000,50000],$=s=>document.querySelector(s),first=D.corrected;
+const money=n=>"$"+n.toLocaleString("en-US");
+const text={amount:v=>money(v)+" or more","new vendor":v=>v?"a new vendor":"a vendor used before",renews:v=>v?"renews by itself":"doesn’t renew by itself","customer data":v=>v?"sees customer data":"doesn’t see customer data",vendor:v=>"from "+v,category:v=>"for "+v,team:v=>"bought by "+v};
+const fits=(r,c)=>r.every(([k,v])=>k=="amount"?c.amount>=v:c[k]===v),weight=r=>[0,25,5,1][r.length];
+const words=r=>[...r].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>text[k](v)).join(" and ");
+function combos(a,n,s=0){if(!n)return[[]];const o=[];for(let i=s;i<a.length;i++)for(const r of combos(a,n-1,i+1))o.push([a[i],...r]);return o}
+function readings(c){const f=Object.entries(c).filter(([k])=>k!="amount").concat(STEPS.filter(s=>c.amount>=s).map(s=>["amount",s]));
+ return[1,2,3].flatMap(n=>combos(f,n)).filter(r=>new Set(r.map(x=>x[0])).size==r.length)}
+class Correction{
+ constructor(c,past){this.case=c;this.all=readings(c);this.left=this.all.filter(r=>!past.some(([p,held])=>!held&&fits(r,p)));this.fresh=!this.left.length;if(this.fresh)this.left=[...this.all];this.start=[...this.left];this.lost=false}
+ share(c){let t=0,h=0;for(const r of this.left){t+=weight(r);if(fits(r,c))h+=weight(r)}return h/t}
+ decide(c){if(this.lost)return this.start.some(r=>fits(r,c))?"ask":"pay";const s=this.share(c);return s>=.95?"hold":s<=1-.95?"pay":"ask"}
+ question(w){if(this.lost)return null;let b=null,d=9;for(const c of w)if(this.decide(c)=="ask"){const x=Math.abs(this.share(c)-.5);if(x<d){d=x;b=c}}return b}
+ alike(c){return Object.entries(this.case).filter(([k,v])=>k!="amount"&&c[k]===v).length+(c.amount>=this.case.amount)}
+ check(w,asked){if(this.lost)return null;let b=null,d=-1;for(const c of w)if(!asked.includes(c)&&this.decide(c)=="pay"&&this.alike(c)>d){d=this.alike(c);b=c}return b}
+ answer(c,hold){const l=this.left.filter(r=>fits(r,c)==hold);if(!l.length){this.lost=true;return false}this.left=l;return true}
+ best(){return this.left.reduce((a,b)=>weight(b)>weight(a)?b:a)}
+}
+const facts=c=>`<p class="big">${money(c.amount)}</p><ul><li><b>${c.vendor}</b></li><li>For ${c.category}, bought by ${c.team}</li><li>${c.renews?"Renews by itself":"Doesn’t renew by itself"}</li><li>${c["customer data"]?"Sees customer data":"Doesn’t see customer data"}</li><li>${c["new vendor"]?"New vendor":"Used before"}</li></ul>`;
+let C,asked,answers,checks,cur,picked;
+function start(){C=new Correction(first,D.past);asked=[first];answers=new Map;checks=0;picked=null;next()}
+function next(){cur=C.question(D.waiting);cur&&asked.includes(cur)&&(cur=null);let checking=false;if(!cur&&checks<2){cur=C.check(D.waiting,asked);checking=!!cur}
+ const q=$("#q");q.className="slip"+(cur?" ask":"");
+ if(cur){q.innerHTML=`<h3>${checking?"A check on itself: it would pay this. Right?":"Would you hold this too?"}</h3>${facts(cur)}<div class="acts"><button data-a="1">Hold it</button><button class="alt" data-a="0">Pay it</button></div>`;
+  q.querySelectorAll("button").forEach(b=>b.onclick=()=>{const h=b.dataset.a=="1";asked.push(cur);answers.set(cur,h);if(checking)checks++;C.answer(cur,h);next();($("#q button")||$("#state")).focus?.()})}
+ else q.innerHTML=`<h3>${C.lost?"No simple rule fits":"No more questions"}</h3><p>${C.lost?"Your answers contradict every rule it could think of, so it will ask you about anything similar instead of guessing.":"It learned to hold an invoice if: "+words(C.best())+"."}</p>${C.left.length>1&&!C.lost?`<p>${C.left.length-1} other rule${C.left.length>2?"s":""} would also fit your answers.</p>`:""}<button id="again">Start over</button>`,$("#again").onclick=start;
+ $("#state").textContent=C.lost?"No rule with up to three parts explains your answers.":`${C.all.length} rules could explain it. ${D.past.length} past decisions${answers.size?` and ${answers.size} answer${answers.size>1?"s":""}`:""} leave ${C.left.length}. The simplest: ${words(C.best())}.`;
+ draw()}
+const verdict=c=>answers.has(c)?(answers.get(c)?"hold":"pay"):C.decide(c);
+function draw(){$("#queue").innerHTML="";D.waiting.forEach((c,i)=>{const b=document.createElement("button"),v=verdict(c);b.className=v;b.innerHTML=`<b>${c.vendor}</b>${money(c.amount)}<span style="position:absolute;clip-path:inset(50%)">, ${v}</span>`;b.setAttribute("aria-pressed",picked===i);b.onclick=()=>{picked=i;why();draw();$("#queue").children[i].focus()};$("#queue").append(b)});why()}
+function why(){if(picked===null){$("#why").textContent="Pick an invoice to see why.";return}
+ const c=D.waiting[picked],v=verdict(c),yes=C.left.filter(r=>fits(r,c)),n=C.left.length;
+ const about=`${c.vendor}, ${money(c.amount)}: ${c.category}, for ${c.team}, ${c.renews?"renews by itself":"doesn’t renew by itself"}, ${c["customer data"]?"sees customer data":"no customer data"}, ${c["new vendor"]?"new vendor":"used before"}. `;
+ $("#why").textContent=about+(answers.has(c)?`You said ${v}.`:C.lost?(v=="ask"?"It resembles the one you held, so it would ask.":"Nothing in it resembles the one you held."):v=="pay"?(yes.length?`Only ${yes.length} of ${n} remaining rules would hold it, and they’re the less likely ones.`:"None of the remaining rules would hold it."):`${yes.length} of ${n} remaining rules would hold it, such as: ${words(yes.reduce((a,b)=>weight(b)>weight(a)?b:a))}.`)}
+$('#first').innerHTML=facts(first);
+start();
+{const out=["category","vendor","renews"].map(k=>[k,first[k]]).map(x=>[x,D.past.find(([p,h])=>!h&&fits([x],p))]);
+ const gone=out.filter(o=>o[1]),n=(C.all.length-C.left.length);
+ $("#out").textContent=`Your past decisions ruled out ${n} before it asked anything. `+gone.map(([x,[p]])=>`It isn’t every invoice ${x[0]=="renews"?"that "+words([x]):words([x])}, because you paid ${p.vendor} ${money(p.amount)}.`).join(" ")}
+</script></body></html>

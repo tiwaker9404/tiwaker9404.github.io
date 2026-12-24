@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>holdsuntil — when to stop sourcing a venue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Reddit+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --page: light-dark(#eef1f6, #11151d);
+  --card: light-dark(#ffffff, #171c26);
+  --ink:  light-dark(#141b2e, #e7eaf1);
+  --soft: light-dark(#51607a, #9aa6bd);
+  --line: light-dark(#d2d9e5, #2a3140);
+  --berry: light-dark(#93114b, #f0789f);
+  --dim: light-dark(#f5f7fa, #1d2330);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--page); color:var(--ink);
+  font-family:'Golos Text',system-ui,sans-serif; font-size:17px; line-height:1.6;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:940px; margin:0 auto; padding:40px 20px 80px}
+header{border-bottom:3px solid var(--berry); padding-bottom:22px; margin-bottom:34px}
+h1{font-size:clamp(30px,6vw,52px); line-height:1.02; margin:0 0 10px; font-weight:700; letter-spacing:-.02em; max-width:13ch}
+h1 span{color:var(--berry)}
+.sub{font-size:clamp(17px,2.4vw,20px); color:var(--soft); margin:0; max-width:58ch}
+h2{font-size:clamp(21px,3.4vw,27px); margin:48px 0 12px; font-weight:600; letter-spacing:-.01em}
+p{max-width:66ch}
+.mono{font-family:'Reddit Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.card{background:var(--card); border:1px solid var(--line); border-radius:4px; padding:22px; margin:22px 0}
+.hero{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--berry); border-radius:4px; padding:24px; margin:28px 0}
+.bars{display:grid; gap:10px; margin:18px 0 6px}
+.bar{display:grid; grid-template-columns:7.5em 1fr; gap:12px; align-items:center}
+.bar .k{font-size:14px; color:var(--soft); text-align:right}
+.bar .t{height:26px; background:var(--berry); border-radius:2px; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; color:#fff; font-size:13px; font-weight:600; min-width:3.2em}
+.bar .t.dark{color:#fff}
+.controls{display:flex; flex-wrap:wrap; gap:16px; margin:20px 0 6px}
+.controls label{display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--soft)}
+select{font-family:inherit; font-size:15px; padding:7px 9px; border:1px solid var(--line); border-radius:3px; background:var(--card); color:var(--ink)}
+.scroll{overflow-x:auto; margin:16px -22px -4px; padding:0 22px}
+table{border-collapse:collapse; width:100%; font-size:14.5px}
+th,td{padding:9px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap}
+th{font-size:12.5px; color:var(--soft); font-weight:600; text-align:right; vertical-align:bottom}
+th:first-child,td:first-child{text-align:left; white-space:normal; min-width:11em}
+tbody tr:last-child td{border-bottom:none; font-weight:600}
+tbody tr:last-child{background:var(--dim)}
+td.n{font-family:'Reddit Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.big{font-size:clamp(34px,7vw,52px); font-weight:700; line-height:1; letter-spacing:-.02em; color:var(--berry)}
+.cap{font-size:15px; color:var(--soft); max-width:62ch; margin-top:8px}
+.two{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin:22px 0}
+ul{max-width:66ch; padding-left:1.1em}
+li{margin:7px 0}
+footer{margin-top:60px; padding-top:22px; border-top:1px solid var(--line); font-size:14px; color:var(--soft)}
+footer a{color:var(--berry)}
+.curve{display:flex; align-items:flex-end; gap:3px; height:108px; margin:14px 0 4px}
+.curve div{flex:1; background:var(--line); border-radius:2px 2px 0 0; min-height:2px}
+.curve div.top{background:var(--berry)}
+.ax{display:flex; justify-content:space-between; font-size:12px; color:var(--soft)}
+@media (max-width:560px){ .bar{grid-template-columns:6em 1fr} body{font-size:16px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>The two-week search is now <span>a two-day search</span></h1>
+  <p class="sub">A planner sourcing a venue used to email a handful of hotels and wait a fortnight. If an agent can email four hundred of them before lunch, the waiting is no longer shopping — it is just losing the rooms you already found.</p>
+</header>
+
+<p>Venue sourcing has a clock in it that nobody puts in the pitch: the places you liked last week sell your dates to somebody else. So the planner's real decision is not <em>who to ask</em> — asking is free now — it is <em>when to stop asking and sign</em>.</p>
+
+<p>This is an invented market: 60 corporate events a season, 400 venues asked for each, every quote and reply time made up. The only thing being measured is the stopping rule.</p>
+
+<div class="hero">
+  <div style="font-size:14px;color:var(--soft);margin-bottom:4px">Best number of days to shop, by how many venues can be asked a day (replies in 2 days, 5% a day sell the dates)</div>
+  <div class="bars" id="collapse"></div>
+  <p class="cap">Same events, same venues, same deadline. All that changes is how fast the enquiries go out. <strong>The right amount of shopping collapses as the sending gets faster</strong> — which means the habit a planner brings with them is correct for the job they used to do and wrong for the one the product gives them.</p>
+</div>
+
+<h2>The season, four ways</h2>
+
+<div class="card">
+  <div class="controls">
+    <label>Venues asked a day
+      <select id="a"></select></label>
+    <label>Days a venue takes to answer
+      <select id="s"></select></label>
+    <label>Chance a day it sells your dates
+      <select id="c"></select></label>
+  </div>
+  <div class="scroll">
+  <table>
+    <thead><tr>
+      <th>what the planner does</th>
+      <th>events with<br>nowhere to go</th>
+      <th>average<br>paid</th>
+      <th>average<br>fit</th>
+      <th>over<br>budget</th>
+      <th>days<br>to sign</th>
+      <th>options lost<br>while waiting</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="cap">Fit is a stand-in for whether the space suits the agenda, from 0 to 1. A planner's real trade between a better room and a smaller bill is theirs to make; this is a placeholder for it so the four habits can be compared at all.</p>
+</div>
+
+<h2>My clever rule lost</h2>
+
+<p><strong>holdsuntil</strong> was meant to find the stopping day on its own: each morning it weighs what another day of replies might add against the chance that the best option in hand sells the dates overnight, and signs when the second outweighs the first. Against a plain calendar window tuned to the setting, it matches or beats on fit in <span id="wins" class="mono"></span> of <span id="ns" class="mono"></span> settings &mdash; so on this evidence I would not ship it.</p>
+
+<div class="two">
+  <div class="card" style="margin:0">
+    <div class="big" id="bw"></div>
+    <p class="cap">days is the best fixed window in this setting, reaching <span id="bf" class="mono"></span> fit.</p>
+  </div>
+  <div class="card" style="margin:0">
+    <div class="big" id="gap"></div>
+    <p class="cap">is what holdsuntil gives up against it here. It stops too early when replies are slow, because with little in hand it cannot see what a later reply might be worth.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div style="font-size:14px;color:var(--soft)">Average fit by how long the planner shops, in this setting</div>
+  <div class="curve" id="curve"></div>
+  <div class="ax"><span>sign at once</span><span>shop 28 days</span></div>
+  <p class="cap">The curve is flat over a wide middle and falls off the far end. That is the useful part: the number does not have to be exactly right, it has to be roughly right and not two weeks when it should be two days.</p>
+</div>
+
+<h2>So the deliverable is a number, not an algorithm</h2>
+
+<p>Two tests of how fragile that number is, both at 50 enquiries a day. A window tuned on one season and used on the next loses almost nothing: 0.870 fit against the 0.873 that perfect hindsight would have got. A window tuned while the agent sends 400 a day, then used while sourcing is back to 5 a day, loses a great deal: 0.673 against the 0.791 the right window would have got. The number survives a new season. It does not survive a faster agent.</p>
+
+<p>Which gives a thing worth saying out loud in a deployment: <strong>the number has to be re-derived when the agent gets faster</strong>, and nobody will notice that it needs re-deriving, because the old number keeps producing a signed contract every time.</p>
+
+<h2>What this does not do</h2>
+<ul>
+  <li>One venue, one event, one decision. Real sourcing holds a shortlist and negotiates the shortlist against each other, which is most of the value and none of this.</li>
+  <li>Fit and cost are collapsed into one number so the rules can be ranked. The planner's actual trade is a judgement, and a model that hides it is doing something dishonest.</li>
+  <li>Nothing here knows about attrition clauses, food and beverage minimums, concessions, or what a venue will move on when pushed — the things that decide whether a quote is really the price.</li>
+  <li>A venue that sells your dates is modelled as a coin flip a day. In reality it is a competing hold you could have been told about.</li>
+</ul>
+
+<footer>
+  <p><strong>Invented throughout.</strong> No Nowadays data, product, customers or venues. No real hotel, city, quote, contract, commission or planner. The event shapes, budgets, reply times, costs and the chance a venue sells your dates are made-up settings, not market figures. Nothing here is advice on a real contract, and it uses no AI — it is arithmetic over a simulator.</p>
+  <p>Built by Ashwin.</p>
+</footer>
+
+</div>
+<script>
+const D = {"ask": [5, 25, 50, 100, 400], "speed": [2.0, 6.0], "churn": [0.05, 0.15], "windows": [0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 14, 18, 22, 28], "order": ["sign the first one that fits", "wait for every answer", "shop for two weeks, then pick", "holdsuntil"], "grid": {"0|0|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 371255, "average fit": 0.416, "events over budget": 17, "days to sign": 0.2, "venues asked": 6, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 342192, "average fit": 0.796, "events over budget": 5, "days to sign": 26.0, "venues asked": 135, "options lost while waiting": 60.8}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 328971, "average fit": 0.774, "events over budget": 8, "days to sign": 13.5, "venues asked": 73, "options lost while waiting": 18.1}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 359646, "average fit": 0.651, "events over budget": 12, "days to sign": 9.9, "venues asked": 54, "options lost while waiting": 18.0}}, "curve": [0.483, 0.539, 0.612, 0.669, 0.68, 0.713, 0.727, 0.74, 0.744, 0.757, 0.774, 0.765, 0.781, 0.785], "best": 28, "bestFit": 0.785, "gap": -0.134, "verdict": "the tuned number wins"}, "0|0|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 371255, "average fit": 0.416, "events over budget": 17, "days to sign": 0.2, "venues asked": 6, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 334414, "average fit": 0.721, "events over budget": 4, "days to sign": 26.0, "venues asked": 135, "options lost while waiting": 97.4}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 327794, "average fit": 0.715, "events over budget": 9, "days to sign": 13.5, "venues asked": 73, "options lost while waiting": 37.5}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 382840, "average fit": 0.602, "events over budget": 16, "days to sign": 3.6, "venues asked": 23, "options lost while waiting": 7.0}}, "curve": [0.483, 0.527, 0.602, 0.649, 0.664, 0.7, 0.702, 0.705, 0.704, 0.712, 0.715, 0.712, 0.73, 0.727], "best": 22, "bestFit": 0.73, "gap": -0.128, "verdict": "the tuned number wins"}, "0|1|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 364546, "average fit": 0.429, "events over budget": 19, "days to sign": 0.8, "venues asked": 9, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 343066, "average fit": 0.789, "events over budget": 12, "days to sign": 26.0, "venues asked": 135, "options lost while waiting": 49.8}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 343829, "average fit": 0.759, "events over budget": 14, "days to sign": 13.5, "venues asked": 73, "options lost while waiting": 12.1}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 385079, "average fit": 0.521, "events over budget": 25, "days to sign": 4.0, "venues asked": 25, "options lost while waiting": 4.9}}, "curve": [0.448, 0.46, 0.512, 0.584, 0.627, 0.645, 0.673, 0.7, 0.711, 0.742, 0.759, 0.768, 0.782, 0.79], "best": 28, "bestFit": 0.79, "gap": -0.269, "verdict": "the tuned number wins"}, "0|1|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 364546, "average fit": 0.429, "events over budget": 19, "days to sign": 0.8, "venues asked": 9, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 335102, "average fit": 0.715, "events over budget": 8, "days to sign": 26.0, "venues asked": 135, "options lost while waiting": 81.3}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 339539, "average fit": 0.711, "events over budget": 9, "days to sign": 13.5, "venues asked": 73, "options lost while waiting": 25.8}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 389786, "average fit": 0.513, "events over budget": 27, "days to sign": 1.9, "venues asked": 15, "options lost while waiting": 2.1}}, "curve": [0.448, 0.446, 0.502, 0.561, 0.612, 0.627, 0.653, 0.671, 0.671, 0.688, 0.711, 0.697, 0.699, 0.709], "best": 14, "bestFit": 0.711, "gap": -0.198, "verdict": "the tuned number wins"}, "1|0|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 373666, "average fit": 0.411, "events over budget": 19, "days to sign": 0.0, "venues asked": 25, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 328185, "average fit": 0.822, "events over budget": 7, "days to sign": 26.0, "venues asked": 380, "options lost while waiting": 206.3}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 329981, "average fit": 0.873, "events over budget": 6, "days to sign": 13.5, "venues asked": 363, "options lost while waiting": 88.5}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 342363, "average fit": 0.815, "events over budget": 6, "days to sign": 6.7, "venues asked": 180, "options lost while waiting": 34.8}}, "curve": [0.636, 0.735, 0.779, 0.807, 0.823, 0.832, 0.838, 0.843, 0.859, 0.869, 0.873, 0.867, 0.856, 0.841], "best": 14, "bestFit": 0.873, "gap": -0.058, "verdict": "the tuned number wins"}, "1|0|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 373666, "average fit": 0.411, "events over budget": 19, "days to sign": 0.0, "venues asked": 25, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 351193, "average fit": 0.612, "events over budget": 14, "days to sign": 26.0, "venues asked": 380, "options lost while waiting": 304.3}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 336097, "average fit": 0.824, "events over budget": 7, "days to sign": 13.5, "venues asked": 363, "options lost while waiting": 185.9}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 349373, "average fit": 0.753, "events over budget": 9, "days to sign": 1.9, "venues asked": 72, "options lost while waiting": 9.4}}, "curve": [0.636, 0.729, 0.769, 0.791, 0.808, 0.81, 0.823, 0.82, 0.837, 0.83, 0.824, 0.819, 0.763, 0.709], "best": 9, "bestFit": 0.837, "gap": -0.084, "verdict": "the tuned number wins"}, "1|1|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 356761, "average fit": 0.399, "events over budget": 21, "days to sign": 0.0, "venues asked": 26, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 332245, "average fit": 0.813, "events over budget": 8, "days to sign": 26.0, "venues asked": 380, "options lost while waiting": 174.6}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 339841, "average fit": 0.852, "events over budget": 5, "days to sign": 13.5, "venues asked": 363, "options lost while waiting": 57.4}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 363004, "average fit": 0.733, "events over budget": 10, "days to sign": 6.2, "venues asked": 167, "options lost while waiting": 23.7}}, "curve": [0.532, 0.645, 0.715, 0.767, 0.791, 0.797, 0.811, 0.835, 0.843, 0.843, 0.852, 0.863, 0.858, 0.837], "best": 18, "bestFit": 0.863, "gap": -0.13, "verdict": "the tuned number wins"}, "1|1|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 356761, "average fit": 0.399, "events over budget": 21, "days to sign": 0.0, "venues asked": 26, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 339667, "average fit": 0.705, "events over budget": 10, "days to sign": 26.0, "venues asked": 380, "options lost while waiting": 264.1}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 330692, "average fit": 0.814, "events over budget": 4, "days to sign": 13.5, "venues asked": 363, "options lost while waiting": 124.2}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 355497, "average fit": 0.667, "events over budget": 12, "days to sign": 2.5, "venues asked": 86, "options lost while waiting": 10.5}}, "curve": [0.532, 0.64, 0.698, 0.732, 0.76, 0.769, 0.775, 0.796, 0.809, 0.815, 0.814, 0.816, 0.797, 0.768], "best": 18, "bestFit": 0.816, "gap": -0.149, "verdict": "the tuned number wins"}, "2|0|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 373666, "average fit": 0.411, "events over budget": 19, "days to sign": 0.0, "venues asked": 50, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 328710, "average fit": 0.785, "events over budget": 4, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 241.2}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 345526, "average fit": 0.856, "events over budget": 7, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 143.9}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 320570, "average fit": 0.836, "events over budget": 7, "days to sign": 4.2, "venues asked": 225, "options lost while waiting": 28.3}}, "curve": [0.716, 0.788, 0.822, 0.841, 0.854, 0.871, 0.874, 0.879, 0.877, 0.869, 0.856, 0.836, 0.831, 0.814], "best": 7, "bestFit": 0.879, "gap": -0.043, "verdict": "the tuned number wins"}, "2|0|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 373666, "average fit": 0.411, "events over budget": 19, "days to sign": 0.0, "venues asked": 50, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 5, "average paid": 357249, "average fit": 0.578, "events over budget": 11, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 348.6}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 327584, "average fit": 0.782, "events over budget": 5, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 289.4}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 336909, "average fit": 0.783, "events over budget": 9, "days to sign": 1.3, "venues asked": 115, "options lost while waiting": 12.9}}, "curve": [0.716, 0.782, 0.822, 0.824, 0.841, 0.851, 0.856, 0.85, 0.845, 0.819, 0.782, 0.736, 0.681, 0.597], "best": 6, "bestFit": 0.856, "gap": -0.073, "verdict": "the tuned number wins"}, "2|1|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 354406, "average fit": 0.409, "events over budget": 20, "days to sign": 0.0, "venues asked": 50, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 333423, "average fit": 0.812, "events over budget": 3, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 207.6}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 315300, "average fit": 0.866, "events over budget": 4, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 98.7}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 357544, "average fit": 0.797, "events over budget": 6, "days to sign": 5.0, "venues asked": 242, "options lost while waiting": 24.1}}, "curve": [0.614, 0.722, 0.783, 0.82, 0.834, 0.84, 0.849, 0.86, 0.864, 0.864, 0.866, 0.856, 0.851, 0.834], "best": 14, "bestFit": 0.866, "gap": -0.069, "verdict": "the tuned number wins"}, "2|1|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 354406, "average fit": 0.409, "events over budget": 20, "days to sign": 0.0, "venues asked": 50, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 332018, "average fit": 0.666, "events over budget": 5, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 307.7}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 324690, "average fit": 0.82, "events over budget": 5, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 207.3}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 354412, "average fit": 0.717, "events over budget": 8, "days to sign": 1.8, "venues asked": 135, "options lost while waiting": 11.7}}, "curve": [0.614, 0.721, 0.766, 0.793, 0.808, 0.813, 0.825, 0.84, 0.833, 0.835, 0.82, 0.801, 0.764, 0.729], "best": 7, "bestFit": 0.84, "gap": -0.123, "verdict": "the tuned number wins"}, "3|0|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 373666, "average fit": 0.411, "events over budget": 19, "days to sign": 0.0, "venues asked": 100, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 337586, "average fit": 0.793, "events over budget": 5, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 258.1}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 345860, "average fit": 0.859, "events over budget": 9, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 171.9}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 344145, "average fit": 0.856, "events over budget": 8, "days to sign": 3.3, "venues asked": 280, "options lost while waiting": 31.4}}, "curve": [0.78, 0.836, 0.864, 0.88, 0.885, 0.887, 0.881, 0.878, 0.872, 0.865, 0.859, 0.847, 0.833, 0.818], "best": 5, "bestFit": 0.887, "gap": -0.031, "verdict": "the tuned number wins"}, "3|0|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 373666, "average fit": 0.411, "events over budget": 19, "days to sign": 0.0, "venues asked": 100, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 4, "average paid": 366500, "average fit": 0.52, "events over budget": 8, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 362.8}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 338916, "average fit": 0.747, "events over budget": 6, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 320.6}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 346075, "average fit": 0.815, "events over budget": 11, "days to sign": 0.8, "venues asked": 165, "options lost while waiting": 12.9}}, "curve": [0.78, 0.828, 0.854, 0.871, 0.876, 0.869, 0.858, 0.844, 0.817, 0.782, 0.747, 0.706, 0.655, 0.561], "best": 4, "bestFit": 0.876, "gap": -0.061, "verdict": "the tuned number wins"}, "3|1|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 354406, "average fit": 0.409, "events over budget": 20, "days to sign": 0.0, "venues asked": 100, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 348911, "average fit": 0.822, "events over budget": 8, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 224.3}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 342373, "average fit": 0.867, "events over budget": 8, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 122.2}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 337894, "average fit": 0.826, "events over budget": 4, "days to sign": 4.4, "venues asked": 305, "options lost while waiting": 29.1}}, "curve": [0.68, 0.788, 0.829, 0.842, 0.856, 0.866, 0.865, 0.864, 0.87, 0.866, 0.867, 0.856, 0.852, 0.839], "best": 9, "bestFit": 0.87, "gap": -0.044, "verdict": "the tuned number wins"}, "3|1|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 354406, "average fit": 0.409, "events over budget": 20, "days to sign": 0.0, "venues asked": 100, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 330637, "average fit": 0.639, "events over budget": 10, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 327.2}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 335093, "average fit": 0.814, "events over budget": 7, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 245.5}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 338224, "average fit": 0.773, "events over budget": 10, "days to sign": 1.1, "venues asked": 195, "options lost while waiting": 8.4}}, "curve": [0.68, 0.782, 0.823, 0.83, 0.839, 0.849, 0.851, 0.85, 0.843, 0.835, 0.814, 0.781, 0.744, 0.706], "best": 6, "bestFit": 0.851, "gap": -0.078, "verdict": "the tuned number wins"}, "4|0|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 373666, "average fit": 0.411, "events over budget": 19, "days to sign": 0.0, "venues asked": 400, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 333336, "average fit": 0.784, "events over budget": 3, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 269.6}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 324773, "average fit": 0.848, "events over budget": 4, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 190.4}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 333108, "average fit": 0.876, "events over budget": 5, "days to sign": 2.5, "venues asked": 400, "options lost while waiting": 34.4}}, "curve": [0.853, 0.872, 0.881, 0.882, 0.882, 0.878, 0.875, 0.871, 0.868, 0.859, 0.848, 0.84, 0.827, 0.801], "best": 3, "bestFit": 0.882, "gap": -0.006, "verdict": "the tuned number wins"}, "4|0|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 373666, "average fit": 0.411, "events over budget": 19, "days to sign": 0.0, "venues asked": 400, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 6, "average paid": 372401, "average fit": 0.525, "events over budget": 6, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 371.0}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 323308, "average fit": 0.731, "events over budget": 6, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 338.8}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 333658, "average fit": 0.871, "events over budget": 6, "days to sign": 0.3, "venues asked": 400, "options lost while waiting": 10.9}}, "curve": [0.853, 0.865, 0.87, 0.86, 0.86, 0.852, 0.836, 0.83, 0.809, 0.768, 0.731, 0.681, 0.618, 0.541], "best": 2, "bestFit": 0.87, "gap": 0.001, "verdict": "the rule matches it"}, "4|1|0": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 354406, "average fit": 0.409, "events over budget": 20, "days to sign": 0.0, "venues asked": 400, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 333126, "average fit": 0.799, "events over budget": 9, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 236.4}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 339127, "average fit": 0.864, "events over budget": 10, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 141.2}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 341542, "average fit": 0.852, "events over budget": 5, "days to sign": 3.9, "venues asked": 400, "options lost while waiting": 34.7}}, "curve": [0.796, 0.834, 0.854, 0.869, 0.87, 0.87, 0.872, 0.873, 0.867, 0.857, 0.864, 0.851, 0.831, 0.816], "best": 7, "bestFit": 0.873, "gap": -0.021, "verdict": "the tuned number wins"}, "4|1|1": {"rows": {"sign the first one that fits": {"events with nowhere to go": 0, "average paid": 354406, "average fit": 0.409, "events over budget": 20, "days to sign": 0.0, "venues asked": 400, "options lost while waiting": 0.0}, "wait for every answer": {"events with nowhere to go": 0, "average paid": 317438, "average fit": 0.638, "events over budget": 13, "days to sign": 26.0, "venues asked": 400, "options lost while waiting": 338.2}, "shop for two weeks, then pick": {"events with nowhere to go": 0, "average paid": 327292, "average fit": 0.797, "events over budget": 6, "days to sign": 13.5, "venues asked": 400, "options lost while waiting": 270.4}, "holdsuntil": {"events with nowhere to go": 0, "average paid": 342368, "average fit": 0.826, "events over budget": 6, "days to sign": 0.9, "venues asked": 400, "options lost while waiting": 13.6}}, "curve": [0.796, 0.825, 0.838, 0.852, 0.846, 0.841, 0.832, 0.831, 0.815, 0.809, 0.797, 0.761, 0.73, 0.708], "best": 3, "bestFit": 0.852, "gap": -0.026, "verdict": "the tuned number wins"}}, "settings": 20, "wins": 1, "collapse": [28, 14, 7, 5, 3], "dp": {"events with nowhere to go": 0, "average paid": 0, "average fit": 3, "events over budget": 0, "days to sign": 1, "venues asked": 0, "options lost while waiting": 1}};
+const sel = id => document.getElementById(id);
+const F = (n, dp) => {
+  if (typeof n !== "number") return n;
+  if (dp === undefined) dp = (String(n).split(".")[1] || "").length;
+  return n.toLocaleString("en-US", {minimumFractionDigits: dp,
+                                    maximumFractionDigits: dp});
+};
+
+const cols = ["events with nowhere to go","average paid","average fit",
+              "events over budget","days to sign","options lost while waiting"];
+
+function fill(id, vals, fmt){
+  const s = sel(id);
+  s.innerHTML = "";
+  vals.forEach((v,i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = fmt(v); s.appendChild(o);
+  });
+}
+fill("a", D.ask, v => v + " a day");
+fill("s", D.speed, v => v + " days");
+fill("c", D.churn, v => Math.round(v*100) + "%");
+sel("a").value = D.ask.length - 1;
+
+function draw(){
+  const key = [sel("a").value, sel("s").value, sel("c").value].join("|");
+  const g = D.grid[key];
+  sel("rows").innerHTML = D.order.map(name => {
+    const r = g.rows[name];
+    return "<tr><td>" + name + "</td>" +
+      cols.map(c => "<td class=n>" + (c === "average paid"
+        ? "$" + r[c].toLocaleString("en-US") : F(r[c], D.dp[c])) + "</td>").join("") +
+      "</tr>";
+  }).join("");
+
+  sel("bw").textContent = g.best;
+  sel("bf").textContent = F(g.bestFit, 3);
+  sel("gap").textContent = F(g.gap, 3) + " fit";
+
+  const hi = Math.max(...g.curve), lo = Math.min(...g.curve);
+  sel("curve").innerHTML = g.curve.map((v,i) => {
+    const h = lo === hi ? 100 : 12 + 88 * (v - lo) / (hi - lo);
+    return "<div class='" + (v === hi ? "top" : "") + "' style='height:" +
+           h.toFixed(1) + "%' title='" + D.windows[i] +
+           " days: " + F(v, 3) + "'></div>";
+  }).join("");
+}
+["a","s","c"].forEach(id => sel(id).addEventListener("change", draw));
+
+sel("wins").textContent = D.wins;
+sel("ns").textContent = D.settings;
+
+const tallest = Math.max(...D.collapse);
+sel("collapse").innerHTML = D.ask.map((a,i) => {
+  const w = D.collapse[i];
+  return "<div class='bar'><div class='k'>" + a.toLocaleString("en-US") +
+    " a day</div><div class='t' style='width:" +
+    Math.max(8, 100 * w / tallest).toFixed(1) + "%'>" + w + " days</div></div>";
+}).join("");
+
+draw();
+</script>
+</body>
+</html>

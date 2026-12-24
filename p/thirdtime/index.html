@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>thirdtime — when does a thing you keep building become product</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;700;800&family=Chivo+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: light-dark(#211d2b, #ece9f2);
+    --dim: light-dark(#635d73, #a09aaf);
+    --page: light-dark(#f2eff7, #131119);
+    --card: light-dark(#fbfaff, #1c1924);
+    --line: light-dark(#dad4e6, #302b3c);
+    --mark: light-dark(#5b3fb5, #b3a0ff);
+    --ok: light-dark(#1d6350, #58cfae);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: Urbanist, system-ui, sans-serif; font-size: 17px;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px 72px; }
+  header { padding: 58px 0 8px; }
+  h1 {
+    font-size: clamp(31px, 5.4vw, 56px); line-height: 1.0;
+    letter-spacing: -0.025em; font-weight: 800; margin: 0; max-width: 16ch;
+  }
+  .stand { font-size: clamp(17px, 2.1vw, 20px); color: var(--dim); max-width: 62ch; margin: 18px 0 0; }
+  h2 {
+    font-size: 12.5px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--mark);
+    margin: 46px 0 14px; font-family: "Chivo Mono", monospace;
+  }
+  p { max-width: 68ch; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .controls { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .ctl label {
+    display: block; font-family: "Chivo Mono", monospace; font-size: 11.5px;
+    color: var(--dim); margin-bottom: 6px;
+  }
+  select {
+    width: 100%; padding: 9px 10px; font: inherit; font-size: 15px;
+    background: var(--page); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  .scroll { overflow-x: auto; margin-top: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 11px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: "Chivo Mono", monospace; font-size: 11.5px; font-weight: 400;
+    color: var(--dim); text-transform: lowercase;
+  }
+  tbody td { font-family: "Chivo Mono", monospace; }
+  tbody td:first-child { font-family: Urbanist, sans-serif; }
+  tr.mine td:first-child { color: var(--mark); font-weight: 700; }
+  td.win { color: var(--ok); font-weight: 500; }
+  .pair { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: 18px; }
+  .big { font-family: "Chivo Mono", monospace; font-size: 38px; font-weight: 500; line-height: 1.05; }
+  .big.b { color: var(--mark); }
+  .cap { color: var(--dim); font-size: 14px; margin: 9px 0 0; }
+  pre {
+    font-family: "Chivo Mono", monospace; font-size: 12.5px; line-height: 1.6;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px; overflow-x: auto; margin: 0;
+  }
+  ul { max-width: 68ch; padding-left: 20px; }
+  li { margin-bottom: 7px; }
+  footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+  a { color: var(--mark); }
+  @media (max-width: 520px) { header { padding: 36px 0 6px; } .card { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>The third time you build it</h1>
+</header>
+<p class="stand">Every deployment contains work that is one-off and work that
+will come round again. Turning a piece into product costs more than building it
+once and less than building it five times, so the decision is a bet on
+customers you have not signed yet.</p>
+
+<h2>A queue of deployments</h2>
+<div class="card">
+  <div class="controls">
+    <div class="ctl">
+      <label for="a">customers ahead of you</label>
+      <select id="a"></select>
+    </div>
+    <div class="ctl">
+      <label for="v">how often a customer needs its own version</label>
+      <select id="v"></select>
+    </div>
+    <div class="ctl">
+      <label for="h">how much more it costs to do a piece properly</label>
+      <select id="h"></select>
+    </div>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr>
+        <th>what you do with work that recurs</th>
+        <th>engineer-days</th>
+        <th>pieces in the product</th>
+        <th>product did not fit</th>
+        <th>first customer</th>
+        <th>last customer</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="cap">Averages over <span id="r"></span> queues of deployments,
+  nine kinds of piece, about four pieces a deployment.</p>
+</div>
+
+<h2>Three things the table says</h2>
+<p><strong>The rule of three never wins.</strong> Not in one of the
+<span id="ns"></span> settings here. Waiting until the third hand-build is a
+rule about your patience, not about your pipeline, and it costs you the two
+rebuilds it sat through.</p>
+<p><strong>With eighty customers ahead, stop deciding.</strong> Build everything
+properly the first time; it is the cheapest row in every setting at that
+length. The timing question only earns its keep in the middle, around ten
+customers, where it is worth up to 15%.</p>
+<p><strong>With five customers ahead and the product often not fitting them</strong>,
+do the opposite and build everything by hand. That is 2 of the 9 settings at
+that length, and both of them are where doing a piece properly is expensive. A
+six-person team with a short pipeline should not be building a platform.</p>
+
+<h2>Being wrong about the pipeline</h2>
+<p>The rule needs a number nobody has: how many customers are coming. Here is
+what it costs to be wrong about it, against the best of the other three ways at
+this setting (<span id="bo"></span> days).</p>
+<div class="scroll card">
+  <table>
+    <thead><tr>
+      <th>if the team thinks the pipeline is</th>
+      <th>a fifth</th><th>a third</th><th>half</th><th>right</th>
+      <th>double</th><th>triple</th><th>five times</th>
+    </tr></thead>
+    <tbody id="belief"></tbody>
+  </table>
+</div>
+<p><strong>It costs less than you would think, in either direction.</strong>
+Across all <span id="ns2"></span> settings, believing a fifth of the real
+pipeline costs <span id="lo"></span>% more days than knowing the truth
+(<span id="low"></span>% at worst); believing five times too many costs
+<span id="hi"></span>% (<span id="hiw"></span>% at worst). Optimism is the
+slightly dearer mistake, not the cheap one I expected &mdash; it buys product
+nobody turns up to use, and then pays to support it.</p>
+<p><strong>But the advantage is bought with a forecast, and it does not survive
+a bad one.</strong> Counting the settings where the rule still beats the best of
+the other three however that way round it is wrong: knowing the real pipeline,
+<span id="s0"></span> of <span id="ns3"></span>; out by a factor of two,
+<span id="s2"></span>; by three, <span id="s3"></span>; by five,
+<span id="s5"></span>. It survives being wrong by a factor of two, not by a
+factor of five. If you cannot guess your next year of customers to within
+double, use the folk rules.</p>
+
+<h2>Running it</h2>
+<pre id="cli"></pre>
+
+<h2>What this is not</h2>
+<ul>
+  <li>No Nixo data, product or customers. No real deployment, integration,
+  estimate or team. The nine kinds of piece are ordinary integration
+  vocabulary; every cost here is invented.</li>
+  <li>It counts engineer-days and nothing else: no revenue, no deadline, no
+  customer who leaves because the deployment took too long, and no engineer who
+  would rather build the general version.</li>
+  <li>Pieces are independent. Real ones share plumbing, so doing one properly
+  makes the next one cheaper, which this does not model and which would favour
+  generalising earlier.</li>
+  <li>No AI. It is a cost model and a loop.</li>
+</ul>
+
+<footer>Built by Ashwin.</footer>
+</div>
+
+<script>
+const D = {"grid": {"0|0|0": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 96.3, "in the product": 8.2, "times it did not fit": 0.7, "days for the last customer": 13.7, "days for the first": 36.5}, "the rule of three": {"days": 93.2, "in the product": 3.7, "times it did not fit": 0.2, "days for the last customer": 16.1, "days for the first": 16.6}, "thirdtime": {"days": 74.4, "in the product": 3.4, "times it did not fit": 0.3, "days for the last customer": 13.0, "days for the first": 22.3}}, "belief": [82.6, 78.4, 77.8, 74.4, 78.9, 80.9, 83.1], "bestOther": 82.6, "winner": "thirdtime"}, "0|0|1": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 113.3, "in the product": 8.2, "times it did not fit": 0.7, "days for the last customer": 15.3, "days for the first": 45.0}, "the rule of three": {"days": 100.5, "in the product": 3.7, "times it did not fit": 0.2, "days for the last customer": 17.3, "days for the first": 16.6}, "thirdtime": {"days": 77.4, "in the product": 2.8, "times it did not fit": 0.2, "days for the last customer": 13.5, "days for the first": 24.7}}, "belief": [82.6, 82.6, 78.8, 77.4, 84.6, 87.7, 92.4], "bestOther": 82.6, "winner": "thirdtime"}, "0|0|2": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 141.6, "in the product": 8.2, "times it did not fit": 0.7, "days for the last customer": 18.0, "days for the first": 59.3}, "the rule of three": {"days": 112.6, "in the product": 3.7, "times it did not fit": 0.2, "days for the last customer": 19.2, "days for the first": 16.6}, "thirdtime": {"days": 80.4, "in the product": 1.0, "times it did not fit": 0.1, "days for the last customer": 15.5, "days for the first": 20.2}}, "belief": [82.6, 82.6, 82.6, 80.4, 83.2, 97.0, 104.9], "bestOther": 82.6, "winner": "thirdtime"}, "0|1|0": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 100.4, "in the product": 8.2, "times it did not fit": 2.2, "days for the last customer": 14.5, "days for the first": 36.5}, "the rule of three": {"days": 94.2, "in the product": 3.7, "times it did not fit": 0.6, "days for the last customer": 16.8, "days for the first": 16.6}, "thirdtime": {"days": 76.9, "in the product": 3.4, "times it did not fit": 1.2, "days for the last customer": 13.6, "days for the first": 22.3}}, "belief": [82.6, 79.5, 79.0, 76.9, 82.7, 84.7, 87.1], "bestOther": 82.6, "winner": "thirdtime"}, "0|1|1": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 117.4, "in the product": 8.2, "times it did not fit": 2.2, "days for the last customer": 16.1, "days for the first": 45.0}, "the rule of three": {"days": 101.4, "in the product": 3.7, "times it did not fit": 0.6, "days for the last customer": 18.0, "days for the first": 16.6}, "thirdtime": {"days": 79.9, "in the product": 2.8, "times it did not fit": 1.2, "days for the last customer": 14.1, "days for the first": 24.7}}, "belief": [82.6, 82.6, 80.0, 79.9, 88.2, 91.5, 96.3], "bestOther": 82.6, "winner": "thirdtime"}, "0|1|2": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 145.8, "in the product": 8.2, "times it did not fit": 2.2, "days for the last customer": 18.8, "days for the first": 59.3}, "the rule of three": {"days": 113.5, "in the product": 3.7, "times it did not fit": 0.6, "days for the last customer": 19.9, "days for the first": 16.6}, "thirdtime": {"days": 81.6, "in the product": 1.0, "times it did not fit": 0.4, "days for the last customer": 15.7, "days for the first": 20.2}}, "belief": [82.6, 82.6, 82.6, 81.6, 85.6, 100.7, 108.7], "bestOther": 82.6, "winner": "thirdtime"}, "0|2|0": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 108.5, "in the product": 8.2, "times it did not fit": 5.2, "days for the last customer": 17.5, "days for the first": 36.5}, "the rule of three": {"days": 96.2, "in the product": 3.7, "times it did not fit": 1.4, "days for the last customer": 18.3, "days for the first": 16.6}, "thirdtime": {"days": 81.2, "in the product": 3.4, "times it did not fit": 3.0, "days for the last customer": 15.6, "days for the first": 22.3}}, "belief": [82.6, 81.1, 81.6, 81.2, 89.9, 92.1, 94.9], "bestOther": 82.6, "winner": "thirdtime"}, "0|2|1": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 125.5, "in the product": 8.2, "times it did not fit": 5.2, "days for the last customer": 19.1, "days for the first": 45.0}, "the rule of three": {"days": 103.5, "in the product": 3.7, "times it did not fit": 1.4, "days for the last customer": 19.5, "days for the first": 16.6}, "thirdtime": {"days": 83.7, "in the product": 2.8, "times it did not fit": 2.6, "days for the last customer": 15.8, "days for the first": 24.7}}, "belief": [82.6, 82.6, 82.5, 83.7, 94.9, 98.9, 103.7], "bestOther": 82.6, "winner": "build it again every time"}, "0|2|2": {"rows": {"build it again every time": {"days": 82.6, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 17.7, "days for the first": 16.6}, "build it properly the first time": {"days": 153.8, "in the product": 8.2, "times it did not fit": 5.2, "days for the last customer": 21.8, "days for the first": 59.3}, "the rule of three": {"days": 115.6, "in the product": 3.7, "times it did not fit": 1.4, "days for the last customer": 21.4, "days for the first": 16.6}, "thirdtime": {"days": 84.1, "in the product": 1.0, "times it did not fit": 1.1, "days for the last customer": 16.9, "days for the first": 20.2}}, "belief": [82.6, 82.6, 82.6, 84.1, 90.0, 107.3, 116.1], "bestOther": 82.6, "winner": "build it again every time"}, "1|0|0": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 141.1, "in the product": 8.7, "times it did not fit": 1.9, "days for the last customer": 8.2, "days for the first": 36.5}, "the rule of three": {"days": 154.4, "in the product": 6.2, "times it did not fit": 1.0, "days for the last customer": 10.6, "days for the first": 16.6}, "thirdtime": {"days": 128.3, "in the product": 6.2, "times it did not fit": 1.8, "days for the last customer": 9.3, "days for the first": 34.0}}, "belief": [151.6, 136.7, 134.5, 128.3, 129.4, 130.1, 137.2], "bestOther": 141.1, "winner": "thirdtime"}, "1|0|1": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 159.9, "in the product": 8.7, "times it did not fit": 1.9, "days for the last customer": 8.2, "days for the first": 45.0}, "the rule of three": {"days": 166.0, "in the product": 6.2, "times it did not fit": 1.0, "days for the last customer": 11.1, "days for the first": 16.6}, "thirdtime": {"days": 135.7, "in the product": 5.0, "times it did not fit": 1.2, "days for the last customer": 10.0, "days for the first": 37.7}}, "belief": [152.5, 148.0, 138.9, 135.7, 140.5, 142.4, 146.2], "bestOther": 159.9, "winner": "thirdtime"}, "1|0|2": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 191.2, "in the product": 8.7, "times it did not fit": 1.9, "days for the last customer": 8.3, "days for the first": 59.3}, "the rule of three": {"days": 185.4, "in the product": 6.2, "times it did not fit": 1.0, "days for the last customer": 11.9, "days for the first": 16.6}, "thirdtime": {"days": 144.7, "in the product": 4.0, "times it did not fit": 0.9, "days for the last customer": 11.9, "days for the first": 28.8}}, "belief": [167.0, 154.1, 150.8, 144.7, 154.8, 160.6, 165.1], "bestOther": 167.0, "winner": "thirdtime"}, "1|1|0": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 152.7, "in the product": 8.7, "times it did not fit": 6.2, "days for the last customer": 9.7, "days for the first": 36.5}, "the rule of three": {"days": 161.0, "in the product": 6.2, "times it did not fit": 3.6, "days for the last customer": 11.8, "days for the first": 16.6}, "thirdtime": {"days": 138.7, "in the product": 6.2, "times it did not fit": 5.8, "days for the last customer": 10.7, "days for the first": 34.0}}, "belief": [154.8, 143.1, 141.1, 138.7, 140.4, 141.2, 148.6], "bestOther": 152.7, "winner": "thirdtime"}, "1|1|1": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 171.5, "in the product": 8.7, "times it did not fit": 6.2, "days for the last customer": 9.8, "days for the first": 45.0}, "the rule of three": {"days": 172.6, "in the product": 6.2, "times it did not fit": 3.6, "days for the last customer": 12.3, "days for the first": 16.6}, "thirdtime": {"days": 144.8, "in the product": 5.0, "times it did not fit": 4.9, "days for the last customer": 11.0, "days for the first": 37.7}}, "belief": [155.8, 152.3, 145.4, 144.8, 151.5, 153.4, 157.4], "bestOther": 167.0, "winner": "thirdtime"}, "1|1|2": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 202.8, "in the product": 8.7, "times it did not fit": 6.2, "days for the last customer": 9.9, "days for the first": 59.3}, "the rule of three": {"days": 192.0, "in the product": 6.2, "times it did not fit": 3.6, "days for the last customer": 13.1, "days for the first": 16.6}, "thirdtime": {"days": 151.3, "in the product": 4.0, "times it did not fit": 3.6, "days for the last customer": 12.8, "days for the first": 28.8}}, "belief": [167.0, 157.4, 155.1, 151.3, 164.6, 171.6, 176.1], "bestOther": 167.0, "winner": "thirdtime"}, "1|2|0": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 177.5, "in the product": 8.7, "times it did not fit": 15.6, "days for the last customer": 13.4, "days for the first": 36.5}, "the rule of three": {"days": 176.4, "in the product": 6.2, "times it did not fit": 9.6, "days for the last customer": 15.0, "days for the first": 16.6}, "thirdtime": {"days": 159.8, "in the product": 6.2, "times it did not fit": 14.1, "days for the last customer": 13.6, "days for the first": 34.0}}, "belief": [161.6, 155.7, 155.0, 159.8, 163.8, 164.6, 173.3], "bestOther": 167.0, "winner": "thirdtime"}, "1|2|1": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 196.2, "in the product": 8.7, "times it did not fit": 15.6, "days for the last customer": 13.5, "days for the first": 45.0}, "the rule of three": {"days": 188.0, "in the product": 6.2, "times it did not fit": 9.6, "days for the last customer": 15.5, "days for the first": 16.6}, "thirdtime": {"days": 165.2, "in the product": 5.0, "times it did not fit": 12.9, "days for the last customer": 13.7, "days for the first": 37.7}}, "belief": [162.6, 160.5, 158.8, 165.2, 173.9, 176.9, 181.4], "bestOther": 167.0, "winner": "thirdtime"}, "1|2|2": {"rows": {"build it again every time": {"days": 167.0, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.8, "days for the first": 16.6}, "build it properly the first time": {"days": 227.5, "in the product": 8.7, "times it did not fit": 15.6, "days for the last customer": 13.6, "days for the first": 59.3}, "the rule of three": {"days": 207.4, "in the product": 6.2, "times it did not fit": 9.6, "days for the last customer": 16.3, "days for the first": 16.6}, "thirdtime": {"days": 165.3, "in the product": 4.0, "times it did not fit": 9.3, "days for the last customer": 14.9, "days for the first": 28.8}}, "belief": [167.0, 164.2, 163.3, 165.3, 185.6, 194.0, 199.6], "bestOther": 167.0, "winner": "thirdtime"}, "2|0|0": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 222.2, "in the product": 9.0, "times it did not fit": 4.6, "days for the last customer": 7.6, "days for the first": 36.5}, "the rule of three": {"days": 253.6, "in the product": 8.3, "times it did not fit": 3.6, "days for the last customer": 8.5, "days for the first": 16.6}, "thirdtime": {"days": 214.6, "in the product": 7.8, "times it did not fit": 4.5, "days for the last customer": 7.8, "days for the first": 34.0}}, "belief": [253.6, 227.7, 216.1, 214.6, 219.7, 221.4, 222.2], "bestOther": 222.2, "winner": "thirdtime"}, "2|0|1": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 241.5, "in the product": 9.0, "times it did not fit": 4.6, "days for the last customer": 7.6, "days for the first": 45.0}, "the rule of three": {"days": 271.1, "in the product": 8.3, "times it did not fit": 3.6, "days for the last customer": 8.8, "days for the first": 16.6}, "thirdtime": {"days": 228.1, "in the product": 7.7, "times it did not fit": 4.5, "days for the last customer": 7.8, "days for the first": 41.4}}, "belief": [273.0, 257.5, 235.1, 228.1, 228.3, 237.6, 241.5], "bestOther": 241.5, "winner": "thirdtime"}, "2|0|2": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 273.8, "in the product": 9.0, "times it did not fit": 4.6, "days for the last customer": 7.6, "days for the first": 59.3}, "the rule of three": {"days": 300.3, "in the product": 8.3, "times it did not fit": 3.6, "days for the last customer": 9.2, "days for the first": 16.6}, "thirdtime": {"days": 247.5, "in the product": 6.4, "times it did not fit": 4.2, "days for the last customer": 8.2, "days for the first": 52.6}}, "belief": [299.1, 265.0, 263.9, 247.5, 251.1, 251.1, 271.7], "bestOther": 273.8, "winner": "thirdtime"}, "2|1|0": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 249.5, "in the product": 9.0, "times it did not fit": 14.7, "days for the last customer": 9.0, "days for the first": 36.5}, "the rule of three": {"days": 274.6, "in the product": 8.3, "times it did not fit": 11.5, "days for the last customer": 9.9, "days for the first": 16.6}, "thirdtime": {"days": 240.7, "in the product": 7.8, "times it did not fit": 14.2, "days for the last customer": 9.2, "days for the first": 34.0}}, "belief": [267.7, 247.9, 241.1, 240.7, 246.8, 248.7, 249.5], "bestOther": 249.5, "winner": "thirdtime"}, "2|1|1": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 268.8, "in the product": 9.0, "times it did not fit": 14.7, "days for the last customer": 9.0, "days for the first": 45.0}, "the rule of three": {"days": 292.1, "in the product": 8.3, "times it did not fit": 11.5, "days for the last customer": 10.2, "days for the first": 16.6}, "thirdtime": {"days": 253.8, "in the product": 7.7, "times it did not fit": 14.1, "days for the last customer": 9.2, "days for the first": 41.4}}, "belief": [283.9, 271.5, 255.7, 253.8, 254.4, 264.7, 268.8], "bestOther": 268.8, "winner": "thirdtime"}, "2|1|2": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 301.1, "in the product": 9.0, "times it did not fit": 14.7, "days for the last customer": 9.0, "days for the first": 59.3}, "the rule of three": {"days": 321.3, "in the product": 8.3, "times it did not fit": 11.5, "days for the last customer": 10.6, "days for the first": 16.6}, "thirdtime": {"days": 271.8, "in the product": 6.4, "times it did not fit": 13.4, "days for the last customer": 9.6, "days for the first": 52.6}}, "belief": [306.0, 278.9, 277.9, 271.8, 277.2, 277.2, 299.0], "bestOther": 301.1, "winner": "thirdtime"}, "2|2|0": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 299.7, "in the product": 9.0, "times it did not fit": 33.5, "days for the last customer": 12.0, "days for the first": 36.5}, "the rule of three": {"days": 313.3, "in the product": 8.3, "times it did not fit": 26.4, "days for the last customer": 12.4, "days for the first": 16.6}, "thirdtime": {"days": 287.3, "in the product": 7.8, "times it did not fit": 32.1, "days for the last customer": 11.6, "days for the first": 34.0}}, "belief": [294.3, 286.4, 284.8, 287.3, 296.8, 298.9, 299.7], "bestOther": 299.7, "winner": "thirdtime"}, "2|2|1": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 319.0, "in the product": 9.0, "times it did not fit": 33.5, "days for the last customer": 12.0, "days for the first": 45.0}, "the rule of three": {"days": 330.8, "in the product": 8.3, "times it did not fit": 26.4, "days for the last customer": 12.7, "days for the first": 16.6}, "thirdtime": {"days": 300.4, "in the product": 7.7, "times it did not fit": 31.9, "days for the last customer": 11.6, "days for the first": 41.4}}, "belief": [304.6, 298.1, 295.0, 300.4, 301.0, 314.6, 319.0], "bestOther": 319.0, "winner": "thirdtime"}, "2|2|2": {"rows": {"build it again every time": {"days": 332.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.2, "days for the first": 16.6}, "build it properly the first time": {"days": 351.3, "in the product": 9.0, "times it did not fit": 33.5, "days for the last customer": 12.0, "days for the first": 59.3}, "the rule of three": {"days": 359.9, "in the product": 8.3, "times it did not fit": 26.4, "days for the last customer": 13.2, "days for the first": 16.6}, "thirdtime": {"days": 314.8, "in the product": 6.4, "times it did not fit": 30.2, "days for the last customer": 11.7, "days for the first": 52.6}}, "belief": [317.7, 304.9, 304.6, 314.8, 323.8, 323.8, 349.2], "bestOther": 332.9, "winner": "thirdtime"}, "3|0|0": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 373.0, "in the product": 9.0, "times it did not fit": 8.8, "days for the last customer": 7.9, "days for the first": 36.5}, "the rule of three": {"days": 410.3, "in the product": 8.9, "times it did not fit": 7.8, "days for the last customer": 7.9, "days for the first": 16.6}, "thirdtime": {"days": 372.2, "in the product": 8.9, "times it did not fit": 8.8, "days for the last customer": 7.9, "days for the first": 36.5}}, "belief": [393.2, 372.6, 372.4, 372.2, 373.0, 373.0, 373.0], "bestOther": 373.0, "winner": "thirdtime"}, "3|0|1": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 392.3, "in the product": 9.0, "times it did not fit": 8.8, "days for the last customer": 7.9, "days for the first": 45.0}, "the rule of three": {"days": 429.6, "in the product": 8.9, "times it did not fit": 7.8, "days for the last customer": 7.9, "days for the first": 16.6}, "thirdtime": {"days": 386.3, "in the product": 8.0, "times it did not fit": 8.6, "days for the last customer": 8.0, "days for the first": 41.4}}, "belief": [425.2, 389.2, 386.0, 386.3, 392.3, 392.3, 392.3], "bestOther": 392.3, "winner": "thirdtime"}, "3|0|2": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 424.6, "in the product": 9.0, "times it did not fit": 8.8, "days for the last customer": 7.9, "days for the first": 59.3}, "the rule of three": {"days": 461.8, "in the product": 8.9, "times it did not fit": 7.8, "days for the last customer": 7.9, "days for the first": 16.6}, "thirdtime": {"days": 409.5, "in the product": 8.0, "times it did not fit": 8.6, "days for the last customer": 8.0, "days for the first": 53.8}}, "belief": [490.7, 438.8, 410.6, 409.5, 423.1, 424.6, 424.6], "bestOther": 424.6, "winner": "thirdtime"}, "3|1|0": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 431.0, "in the product": 9.0, "times it did not fit": 30.6, "days for the last customer": 9.8, "days for the first": 36.5}, "the rule of three": {"days": 461.1, "in the product": 8.9, "times it did not fit": 27.2, "days for the last customer": 9.8, "days for the first": 16.6}, "thirdtime": {"days": 430.0, "in the product": 8.9, "times it did not fit": 30.6, "days for the last customer": 9.8, "days for the first": 36.5}}, "belief": [441.7, 426.7, 426.6, 430.0, 431.0, 431.0, 431.0], "bestOther": 431.0, "winner": "thirdtime"}, "3|1|1": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 450.4, "in the product": 9.0, "times it did not fit": 30.6, "days for the last customer": 9.8, "days for the first": 45.0}, "the rule of three": {"days": 480.4, "in the product": 8.9, "times it did not fit": 27.2, "days for the last customer": 9.8, "days for the first": 16.6}, "thirdtime": {"days": 440.5, "in the product": 8.0, "times it did not fit": 29.4, "days for the last customer": 9.8, "days for the first": 41.4}}, "belief": [468.1, 442.2, 440.2, 440.5, 450.4, 450.4, 450.4], "bestOther": 450.4, "winner": "thirdtime"}, "3|1|2": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 482.6, "in the product": 9.0, "times it did not fit": 30.6, "days for the last customer": 9.8, "days for the first": 59.3}, "the rule of three": {"days": 512.6, "in the product": 8.9, "times it did not fit": 27.2, "days for the last customer": 9.8, "days for the first": 16.6}, "thirdtime": {"days": 463.7, "in the product": 8.0, "times it did not fit": 29.4, "days for the last customer": 9.8, "days for the first": 53.8}}, "belief": [521.0, 481.7, 463.7, 463.7, 481.0, 482.6, 482.6], "bestOther": 482.6, "winner": "thirdtime"}, "3|2|0": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 534.4, "in the product": 9.0, "times it did not fit": 69.0, "days for the last customer": 12.6, "days for the first": 36.5}, "the rule of three": {"days": 552.7, "in the product": 8.9, "times it did not fit": 61.5, "days for the last customer": 12.6, "days for the first": 16.6}, "thirdtime": {"days": 533.4, "in the product": 8.9, "times it did not fit": 69.0, "days for the last customer": 12.6, "days for the first": 36.5}}, "belief": [527.0, 521.5, 521.9, 533.4, 534.4, 534.4, 534.4], "bestOther": 534.4, "winner": "thirdtime"}, "3|2|1": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 553.7, "in the product": 9.0, "times it did not fit": 69.0, "days for the last customer": 12.6, "days for the first": 45.0}, "the rule of three": {"days": 572.0, "in the product": 8.9, "times it did not fit": 61.5, "days for the last customer": 12.6, "days for the first": 16.6}, "thirdtime": {"days": 535.8, "in the product": 8.0, "times it did not fit": 65.7, "days for the last customer": 12.4, "days for the first": 41.4}}, "belief": [545.3, 534.8, 535.2, 535.8, 553.7, 553.7, 553.7], "bestOther": 553.7, "winner": "thirdtime"}, "3|2|2": {"rows": {"build it again every time": {"days": 653.4, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 16.9, "days for the first": 16.6}, "build it properly the first time": {"days": 586.0, "in the product": 9.0, "times it did not fit": 69.0, "days for the last customer": 12.6, "days for the first": 59.3}, "the rule of three": {"days": 604.2, "in the product": 8.9, "times it did not fit": 61.5, "days for the last customer": 12.6, "days for the first": 16.6}, "thirdtime": {"days": 559.0, "in the product": 8.0, "times it did not fit": 65.7, "days for the last customer": 12.4, "days for the first": 53.8}}, "belief": [576.0, 558.9, 556.2, 559.0, 584.3, 586.0, 586.0], "bestOther": 586.0, "winner": "thirdtime"}, "4|0|0": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 677.5, "in the product": 9.0, "times it did not fit": 16.0, "days for the last customer": 6.2, "days for the first": 36.5}, "the rule of three": {"days": 715.1, "in the product": 9.0, "times it did not fit": 14.9, "days for the last customer": 6.2, "days for the first": 16.6}, "thirdtime": {"days": 677.5, "in the product": 9.0, "times it did not fit": 16.0, "days for the last customer": 6.2, "days for the first": 36.5}}, "belief": [696.7, 696.7, 677.5, 677.5, 677.5, 677.5, 677.5], "bestOther": 677.5, "winner": "build it properly the first time"}, "4|0|1": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 696.9, "in the product": 9.0, "times it did not fit": 16.0, "days for the last customer": 6.2, "days for the first": 45.0}, "the rule of three": {"days": 734.5, "in the product": 9.0, "times it did not fit": 14.9, "days for the last customer": 6.2, "days for the first": 16.6}, "thirdtime": {"days": 696.9, "in the product": 9.0, "times it did not fit": 16.0, "days for the last customer": 6.2, "days for the first": 45.0}}, "belief": [711.7, 710.6, 710.6, 696.9, 696.9, 696.9, 696.9], "bestOther": 696.9, "winner": "build it properly the first time"}, "4|0|2": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 729.1, "in the product": 9.0, "times it did not fit": 16.0, "days for the last customer": 6.2, "days for the first": 59.3}, "the rule of three": {"days": 766.7, "in the product": 9.0, "times it did not fit": 14.9, "days for the last customer": 6.2, "days for the first": 16.6}, "thirdtime": {"days": 729.1, "in the product": 9.0, "times it did not fit": 16.0, "days for the last customer": 6.2, "days for the first": 59.3}}, "belief": [794.1, 733.8, 733.8, 729.1, 729.1, 729.1, 729.1], "bestOther": 729.1, "winner": "build it properly the first time"}, "4|1|0": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 804.6, "in the product": 9.0, "times it did not fit": 63.5, "days for the last customer": 8.0, "days for the first": 36.5}, "the rule of three": {"days": 834.9, "in the product": 9.0, "times it did not fit": 60.0, "days for the last customer": 8.0, "days for the first": 16.6}, "thirdtime": {"days": 804.6, "in the product": 9.0, "times it did not fit": 63.5, "days for the last customer": 8.0, "days for the first": 36.5}}, "belief": [813.9, 813.9, 804.6, 804.6, 804.6, 804.6, 804.6], "bestOther": 804.6, "winner": "build it properly the first time"}, "4|1|1": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 823.9, "in the product": 9.0, "times it did not fit": 63.5, "days for the last customer": 8.0, "days for the first": 45.0}, "the rule of three": {"days": 854.3, "in the product": 9.0, "times it did not fit": 60.0, "days for the last customer": 8.0, "days for the first": 16.6}, "thirdtime": {"days": 823.9, "in the product": 9.0, "times it did not fit": 63.5, "days for the last customer": 8.0, "days for the first": 45.0}}, "belief": [828.3, 827.8, 827.8, 823.9, 823.9, 823.9, 823.9], "bestOther": 823.9, "winner": "build it properly the first time"}, "4|1|2": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 856.2, "in the product": 9.0, "times it did not fit": 63.5, "days for the last customer": 8.0, "days for the first": 59.3}, "the rule of three": {"days": 886.6, "in the product": 9.0, "times it did not fit": 60.0, "days for the last customer": 8.0, "days for the first": 16.6}, "thirdtime": {"days": 856.2, "in the product": 9.0, "times it did not fit": 63.5, "days for the last customer": 8.0, "days for the first": 59.3}}, "belief": [896.5, 851.0, 851.0, 856.2, 856.2, 856.2, 856.2], "bestOther": 856.2, "winner": "build it properly the first time"}, "4|2|0": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 1018.6, "in the product": 9.0, "times it did not fit": 143.2, "days for the last customer": 10.8, "days for the first": 36.5}, "the rule of three": {"days": 1037.0, "in the product": 9.0, "times it did not fit": 135.6, "days for the last customer": 10.8, "days for the first": 16.6}, "thirdtime": {"days": 1018.6, "in the product": 9.0, "times it did not fit": 143.2, "days for the last customer": 10.8, "days for the first": 36.5}}, "belief": [1012.5, 1012.5, 1018.6, 1018.6, 1018.6, 1018.6, 1018.6], "bestOther": 1018.6, "winner": "build it properly the first time"}, "4|2|1": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 1037.9, "in the product": 9.0, "times it did not fit": 143.2, "days for the last customer": 10.8, "days for the first": 45.0}, "the rule of three": {"days": 1056.4, "in the product": 9.0, "times it did not fit": 135.6, "days for the last customer": 10.8, "days for the first": 16.6}, "thirdtime": {"days": 1037.9, "in the product": 9.0, "times it did not fit": 143.2, "days for the last customer": 10.8, "days for the first": 45.0}}, "belief": [1025.7, 1026.4, 1026.4, 1037.9, 1037.9, 1037.9, 1037.9], "bestOther": 1037.9, "winner": "build it properly the first time"}, "4|2|2": {"rows": {"build it again every time": {"days": 1312.9, "in the product": 0.0, "times it did not fit": 0.0, "days for the last customer": 13.6, "days for the first": 16.6}, "build it properly the first time": {"days": 1070.2, "in the product": 9.0, "times it did not fit": 143.2, "days for the last customer": 10.8, "days for the first": 59.3}, "the rule of three": {"days": 1088.6, "in the product": 9.0, "times it did not fit": 135.6, "days for the last customer": 10.8, "days for the first": 16.6}, "thirdtime": {"days": 1070.2, "in the product": 9.0, "times it did not fit": 143.2, "days for the last customer": 10.8, "days for the first": 59.3}}, "belief": [1065.8, 1049.6, 1049.6, 1070.2, 1070.2, 1070.2, 1070.2], "bestOther": 1070.2, "winner": "build it properly the first time"}}, "ahead": [5, 10, 20, 40, 80], "var": [0.05, 0.2, 0.45], "hard": [0.7, 1.0, 1.5], "belief": [0.2, 0.33, 0.5, 1.0, 2.0, 3.0, 5.0], "order": ["build it again every time", "build it properly the first time", "the rule of three", "thirdtime"], "runs": 20, "wins": {"thirdtime": 34, "build it again every time": 2, "build it properly the first time": 9}, "settings": 45, "survives": {"truth": 34, "double": 20, "triple": 13, "five": 2}, "low": {"mean": 6.3, "worst": 20.8}, "high": {"mean": 8.6, "worst": 38.0}};
+const sel = (id) => document.getElementById(id);
+const F = (n, d) => Number(n).toFixed(d === undefined ? 1 : d);
+const ALAB = ["five", "ten", "twenty", "forty", "eighty"];
+const VLAB = ["rarely", "sometimes", "often"];
+const HLAB = ["a little more", "about double", "a lot more"];
+
+function fill(id, labels) {
+  const s = sel(id);
+  labels.forEach((t, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = t; s.appendChild(o);
+  });
+}
+fill("a", ALAB); fill("v", VLAB); fill("h", HLAB);
+sel("a").value = 2; sel("v").value = 1; sel("h").value = 1;
+sel("r").textContent = D.runs;
+sel("ns").textContent = D.settings;
+sel("ns2").textContent = D.settings;
+sel("ns3").textContent = D.settings;
+sel("s0").textContent = D.survives.truth;
+sel("s2").textContent = D.survives.double;
+sel("s3").textContent = D.survives.triple;
+sel("s5").textContent = D.survives.five;
+sel("lo").textContent = D.low.mean;
+sel("low").textContent = D.low.worst;
+sel("hi").textContent = D.high.mean;
+sel("hiw").textContent = D.high.worst;
+
+function draw() {
+  const g = D.grid[[sel("a").value, sel("v").value, sel("h").value].join("|")];
+  const body = sel("rows");
+  body.innerHTML = "";
+  for (const name of D.order) {
+    const r = g.rows[name];
+    const tr = document.createElement("tr");
+    if (name === "thirdtime") tr.className = "mine";
+    const cells = [name, F(r["days"]), F(r["in the product"]),
+                   F(r["times it did not fit"]), F(r["days for the first"]),
+                   F(r["days for the last customer"])];
+    cells.forEach((c, i) => {
+      const td = document.createElement("td");
+      td.textContent = c;
+      if (i === 1 && name === g.winner) td.className = "win";
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  }
+  sel("bo").textContent = F(g.bestOther);
+  const bel = sel("belief");
+  bel.innerHTML = "";
+  const tr = document.createElement("tr");
+  tr.className = "mine";
+  const td = document.createElement("td");
+  td.textContent = "thirdtime costs"; tr.appendChild(td);
+  g.belief.forEach((v) => {
+    const c = document.createElement("td");
+    c.textContent = F(v);
+    if (v < g.bestOther) c.className = "win";
+    tr.appendChild(c);
+  });
+  bel.appendChild(tr);
+}
+for (const id of ["a", "v", "h"]) sel(id).addEventListener("change", draw);
+draw();
+
+sel("cli").textContent = `$ python -m thirdtime examples/team.json
+
+12 customers ahead.
+
+move into the product:
+  pull from a Postgres         built 3 by hand, saves  15.8 days, costs   4.8, net  +11.0
+  mapping their field names    built 5 by hand, saves  27.5 days, costs  18.0, net   +9.5
+  a weekly report              built 4 by hand, saves  13.6 days, costs   5.1, net   +8.6
+  their ticketing system       built 2 by hand, saves  12.6 days, costs  11.6, net   +1.0
+
+leave bespoke for now:
+  a dashboard of their own     built 3 by hand, saves   9.2 days, costs  22.3, net  -13.0
+
+Every line of this is a bet on the 12 customers. Halve that number and the
+first list gets shorter.`;
+</script>
+</body>
+</html>

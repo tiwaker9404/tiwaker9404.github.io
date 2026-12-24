@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whichquote — the cheapest quote is rarely the cheapest part</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500&family=Chivo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#eef1f3, #0d1419);
+  --card: light-dark(#ffffff, #141c22);
+  --ink: light-dark(#0f2235, #e7eef3);
+  --quiet: light-dark(#5a7082, #8ea3b2);
+  --rule: light-dark(#ccd6dd, #222e38);
+  --win: light-dark(#0b5d3b, #5ccf9c);
+  --ask: light-dark(#9a5b00, #f0b45c);
+  --out: light-dark(#8c1f23, #f08b8b);
+  font-family:"Chivo",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+main{max-width:1060px;margin:0 auto;padding:40px 22px 70px}
+h1{font-size:clamp(28px,4.3vw,44px);line-height:1.06;letter-spacing:-.02em;margin:0 0 12px;max-width:17ch;font-weight:900}
+.lede{color:var(--quiet);max-width:64ch;margin:0 0 6px}
+.tail{font-family:"Chivo Mono",monospace;font-size:13px;color:var(--quiet);margin:18px 0 0;border-top:1px solid var(--rule);padding-top:14px}
+.dials{display:flex;gap:34px;flex-wrap:wrap;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0;margin:14px 0 26px}
+.dial{flex:1 1 230px}
+.dial label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.dial output{font-family:"Chivo Mono",monospace}
+input[type=range]{width:100%;accent-color:var(--ask)}
+.switch{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;cursor:pointer}
+.switch input{width:19px;height:19px;accent-color:var(--win)}
+.quotes{display:grid;gap:10px}
+.q{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--rule);padding:13px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:baseline}
+.q.win{border-left-color:var(--win)}
+.q.ask{border-left-color:var(--ask)}
+.q.out{border-left-color:var(--out);opacity:.72}
+.vendor{font-weight:700}
+.tagline{font-family:"Chivo Mono",monospace;font-size:12px;color:var(--quiet);margin-top:2px}
+.sum{text-align:right;font-family:"Chivo Mono",monospace;font-size:21px;white-space:nowrap}
+.q.win .sum{color:var(--win)}
+.q.out .sum,.q.ask .sum{font-size:14px}
+.q.out .sum{color:var(--out)}
+.q.ask .sum{color:var(--ask)}
+.why{grid-column:1/-1;color:var(--quiet);font-size:14px}
+.q button{font:inherit;font-size:13px;font-family:"Chivo Mono",monospace;background:transparent;color:var(--ask);border:1px solid var(--ask);padding:3px 9px;border-radius:2px;cursor:pointer;margin-top:4px}
+.q button:hover{background:var(--ask);color:var(--card)}
+.verdict{margin:22px 0 0;background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--ink);padding:18px 20px}
+.verdict b{font-size:17px}
+.verdict p{margin:8px 0 0;color:var(--quiet);max-width:72ch}
+.byline{color:var(--quiet);font-size:14px;border-top:1px solid var(--rule);margin-top:28px;padding-top:14px;max-width:74ch}
+footer{margin-top:14px;color:var(--quiet);font-size:14px}
+@media (max-width:620px){.q{grid-template-columns:1fr}.sum{text-align:left}}
+</style>
+</head>
+<body>
+<main>
+<h1>The cheapest quote is rarely the cheapest part</h1>
+<p class="lede">An aircraft is on the ground and seven vendors have replied about one part. They quote different conditions, different paperwork, exchange or outright, half a day or three weeks. This puts every reply into the operator's money — the part, the core charge the core doesn't cover, the freight, and the days the aircraft isn't flying — and says what to ask the vendors who left something out.</p>
+<p class="tail" id="tail"></p>
+
+<div class="dials">
+  <div class="dial"><label for="aog">A day on the ground costs <output id="aogv"></output></label>
+    <input type="range" id="aog" min="4000" max="40000" step="1000" value="18000"></div>
+  <div class="dial"><label for="need">The part is needed within <output id="needv"></output>on the dock</label>
+    <input type="range" id="need" min="1" max="14" step="1" value="2"></div>
+  <div class="dial"><label class="switch"><input type="checkbox" id="core" checked> There is a core to send back</label>
+    <p style="margin:6px 0 0;color:var(--quiet);font-size:13px">Without one, an exchange quote is no use at any price.</p></div>
+</div>
+
+<div class="quotes" id="quotes"></div>
+<div class="verdict" id="verdict"></div>
+
+<p class="byline">The part numbers, vendors, prices and lead times are made up by <code>bench/make.py</code>. The condition codes (NE, NS, OH, SV, AR, RP) and the release paperwork (FAA 8130-3, EASA Form 1) are the trade's own; which of them an operator accepts, and what a day on the ground costs, are that operator's rules, which is why they are dials here and a few lines at the top of the code there. Nothing in this is airworthiness advice.</p>
+<footer>Built by Ashwin.</footer>
+</main>
+<script>
+const DATA = {"need":{"part":"2587M62P03","aircraft":"N139JQ, HPT blade set","conditions":["NE","NS","OH","SV"],"certs":["8130-3","EASA Form 1"],"day_on_ground":18000,"needed_in_days":2,"core_available":true},"quotes":[{"vendor":"Blue Delta Parts","price":92300.0,"condition":"SV","cert":"8130-3","lead_days":2,"exchange":true,"core_charge":78700.0,"core_credit":49100.0,"shipping":250.0,"warranty_days":90,"note":""},{"vendor":"Tarmac Trading","price":175100.0,"condition":"NS","cert":"8130-3","lead_days":21,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":450.0,"warranty_days":null,"note":""},{"vendor":"Clearwater Components","price":129400.0,"condition":"OH","cert":"8130-3","lead_days":21,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":900.0,"warranty_days":30,"note":""},{"vendor":"Northfield Aerospace","price":47800.0,"condition":"AR","cert":"EASA Form 1","lead_days":1,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":3840.0,"warranty_days":180,"note":""},{"vendor":"Southbank AOG","price":97400.0,"condition":"SV","cert":"unknown","lead_days":1,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":720.0,"warranty_days":90,"note":""},{"vendor":"Kestrel Aviation Supply","price":128400.0,"condition":"NS","cert":"8130-3","lead_days":null,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":450.0,"warranty_days":90,"note":""}],"answers":{"Blue Delta Parts":{"vendor":"Blue Delta Parts","price":92300.0,"condition":"SV","cert":"8130-3","lead_days":2,"exchange":true,"core_charge":78700.0,"core_credit":49100.0,"shipping":250.0,"warranty_days":90,"note":""},"Tarmac Trading":{"vendor":"Tarmac Trading","price":175100.0,"condition":"NS","cert":"8130-3","lead_days":21,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":450.0,"warranty_days":null,"note":""},"Clearwater Components":{"vendor":"Clearwater Components","price":129400.0,"condition":"OH","cert":"8130-3","lead_days":21,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":900.0,"warranty_days":30,"note":""},"Northfield Aerospace":{"vendor":"Northfield Aerospace","price":47800.0,"condition":"AR","cert":"EASA Form 1","lead_days":1,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":3840.0,"warranty_days":180,"note":""},"Southbank AOG":{"vendor":"Southbank AOG","price":97400.0,"condition":"SV","cert":"8130-3","lead_days":1,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":720.0,"warranty_days":90,"note":""},"Kestrel Aviation Supply":{"vendor":"Kestrel Aviation Supply","price":128400.0,"condition":"NS","cert":"8130-3","lead_days":3,"exchange":false,"core_charge":0.0,"core_credit":0.0,"shipping":450.0,"warranty_days":90,"note":""}}};
+const CONDITIONS = {NE: "new", NS: "new surplus", OH: "overhauled", SV: "serviceable", AR: "as removed", RP: "repaired"};
+const CERTS = {"8130-3": "FAA 8130-3", "EASA Form 1": "EASA Form 1", "CofC": "certificate of conformance", "none": "no paperwork"};
+const answered = new Set();
+const $ = s => document.querySelector(s);
+const m = x => "$" + Math.round(x).toLocaleString("en-US");
+
+function need(){
+  return {conditions: DATA.need.conditions, certs: DATA.need.certs,
+          day_on_ground: +$("#aog").value, needed_in_days: +$("#need").value, core_available: $("#core").checked};
+}
+function quotes(){
+  return DATA.quotes.map(q => answered.has(q.vendor) ? DATA.answers[q.vendor] : q);
+}
+
+function read(q, n){
+  const ask = [], why = []; let out = "";
+  if (!(q.condition in CONDITIONS)) ask.push(`what condition "${q.condition}" means`);
+  else if (!n.conditions.includes(q.condition)) out = `${CONDITIONS[q.condition]} (${q.condition}); this operator takes ${n.conditions.join(", ")}`;
+  if (!n.certs.includes(q.cert)){
+    if (q.cert === "" || q.cert === "unknown") ask.push("which release paperwork comes with it");
+    else out = out || `${CERTS[q.cert] || q.cert}; the records department needs ${n.certs.join(" or ")}`;
+  }
+  if (q.lead_days === null) ask.push("when it can be on the dock");
+  if (q.exchange && q.core_charge && !q.core_credit) ask.push("what the core is worth against the charge");
+  if (q.exchange && !n.core_available) out = out || "an exchange, and there is no core to send back";
+  let parts = null, landed = null;
+  if (q.lead_days !== null && !ask.length){
+    parts = q.price + q.shipping;
+    why.push(`${m(q.price)} price` + (q.shipping ? ` + ${m(q.shipping)} freight` : ""));
+    if (q.exchange){
+      const held = q.core_charge - q.core_credit;
+      if (held){ parts += held; why.push(`${m(held)} of the core charge the core doesn't cover`); }
+    }
+    landed = parts + q.lead_days * n.day_on_ground;
+    why.push(`${q.lead_days} day${q.lead_days === 1 ? "" : "s"} on the ground at ${m(n.day_on_ground)} a day`);
+    if (q.lead_days > n.needed_in_days) why.push(`and it misses the ${n.needed_in_days}-day line`);
+  }
+  return {q, parts, landed, out, ask, why};
+}
+
+function draw(){
+  const n = need();
+  $("#aogv").textContent = m(n.day_on_ground);
+  $("#needv").textContent = n.needed_in_days + (n.needed_in_days === 1 ? " day, " : " days, ");
+  $("#tail").textContent = `${DATA.need.part} · ${DATA.need.aircraft} · takes ${n.conditions.join("/")} · needs ${n.certs.join(" or ")}`;
+  const reads = quotes().map(q => read(q, n));
+  const live = reads.filter(r => !r.out && r.landed !== null);
+  const best = live.length ? live.reduce((a, b) => b.landed < a.landed ? b : a) : null;
+  const cheapest = reads.filter(r => !r.out).sort((a, b) => a.q.price - b.q.price)[0];
+  const worth = reads.filter(r => !r.out && r.landed === null &&
+    (!best || r.q.price + r.q.shipping + (r.q.exchange ? r.q.core_charge - r.q.core_credit : 0) < best.landed));
+
+  reads.sort((a, b) => (a.out ? 2 : a.landed === null ? 1 : 0) - (b.out ? 2 : b.landed === null ? 1 : 0) || (a.landed ?? a.q.price) - (b.landed ?? b.q.price));
+  $("#quotes").innerHTML = reads.map(r => {
+    const cls = r.out ? "out" : r.landed === null ? "ask" : (r === best ? "win" : "");
+    const right = r.out ? "out of the running" : r.landed === null ? "can't compare yet" : m(r.landed) + " all in";
+    const line = r.out ? r.out
+      : r.landed === null
+        ? `Ask ${r.ask.join(", and ")}.${worth.includes(r) ? ` At ${m(r.q.price)} the answer could still win this.` : " Even at its best it can't beat the leader, so the answer wouldn't change anything."}`
+        : r.why.join("; ") + ".";
+    return `<div class="q ${cls}">
+      <div><div class="vendor">${r.q.vendor}${r === best ? " — take this one" : ""}</div>
+      <div class="tagline">${m(r.q.price)} · ${r.q.condition} ${CONDITIONS[r.q.condition] || ""} · ${r.q.cert} · ${r.q.lead_days === null ? "lead time not given" : r.q.lead_days + "d"}${r.q.exchange ? " · exchange" : ""}</div></div>
+      <div class="sum">${right}</div>
+      <div class="why">${line}${!r.out && r.landed === null && !answered.has(r.q.vendor) ? `<br><button data-v="${r.q.vendor}">Ask them</button>` : ""}</div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll(".q button").forEach(b => b.onclick = () => { answered.add(b.dataset.v); draw(); });
+
+  let say;
+  if (!best) say = `<b>Nothing can be compared yet.</b><p>Every reply is either out of the running or missing something. The questions above are the whole job right now.</p>`;
+  else {
+    const gap = cheapest && cheapest !== best && cheapest.landed !== null ? `<p>${cheapest.q.vendor} is the cheapest sticker at ${m(cheapest.q.price)}, and ${m(cheapest.landed - best.landed)} more by the time the aircraft flies.</p>` : "";
+    const q = worth.length ? `<p>${worth.map(r => `Ask ${r.q.vendor} ${r.ask[0]} before ordering: at ${m(r.q.price)} they could still beat it.`).join(" ")}</p>` : "<p>No outstanding question could change the answer, so order it.</p>";
+    say = `<b>${best.q.vendor}, ${m(best.landed)} all in.</b><p>${best.why.join("; ")}.</p>${gap}${q}`;
+  }
+  $("#verdict").innerHTML = say;
+}
+["#aog", "#need", "#core"].forEach(s => $(s).addEventListener("input", draw));
+draw();
+</script>
+</body>
+</html>

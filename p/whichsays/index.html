@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whichsays — when four documents give four different numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Sometype+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: light-dark(#17202e, #e8edf5);
+    --dim: light-dark(#5d6b80, #97a4b8);
+    --page: light-dark(#eef1f5, #11161f);
+    --card: light-dark(#ffffff, #19202b);
+    --line: light-dark(#d2d9e3, #2b3545);
+    --mark: light-dark(#c4440b, #ff8f52);
+    --good: light-dark(#13684f, #4fd3a6);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.55;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px 72px; }
+  header { padding: 56px 0 36px; }
+  h1 {
+    font-size: clamp(30px, 5.2vw, 50px); line-height: 1.04;
+    letter-spacing: -0.028em; font-weight: 800; margin: 0 0 14px;
+  }
+  .stand { font-size: clamp(17px, 2.2vw, 20px); color: var(--dim); max-width: 60ch; margin: 0; }
+  h2 {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--mark);
+    margin: 44px 0 14px; font-family: "Sometype Mono", monospace;
+  }
+  p { max-width: 68ch; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 3px; padding: 22px;
+  }
+  .controls { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .ctl label {
+    display: block; font-family: "Sometype Mono", monospace; font-size: 12px;
+    color: var(--dim); margin-bottom: 6px;
+  }
+  select {
+    width: 100%; padding: 9px 10px; font: inherit; font-size: 15px;
+    background: var(--page); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 2px;
+  }
+  .scroll { overflow-x: auto; margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td {
+    padding: 10px 11px; text-align: right; white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    font-family: "Sometype Mono", monospace; font-size: 11px; font-weight: 500;
+    color: var(--dim); letter-spacing: 0.02em; text-transform: lowercase;
+  }
+  tbody td { font-family: "Sometype Mono", monospace; }
+  tbody td:first-child { font-family: "Plus Jakarta Sans", sans-serif; }
+  tr.mine td { font-weight: 700; }
+  tr.mine td:first-child { color: var(--mark); }
+  .pair { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 18px; }
+  .big {
+    font-family: "Sometype Mono", monospace; font-size: 40px;
+    font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+  }
+  .big.b { color: var(--mark); }
+  .cap { color: var(--dim); font-size: 14px; margin: 8px 0 0; }
+  pre {
+    font-family: "Sometype Mono", monospace; font-size: 12.5px; line-height: 1.6;
+    background: var(--card); border: 1px solid var(--line); border-radius: 3px;
+    padding: 18px; overflow-x: auto; margin: 0;
+  }
+  ul { max-width: 68ch; padding-left: 20px; }
+  li { margin-bottom: 7px; }
+  footer {
+    margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
+    color: var(--dim); font-size: 14px;
+  }
+  a { color: var(--mark); }
+  @media (max-width: 520px) { header { padding: 36px 0 26px; } .card { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Four documents, four different numbers</h1>
+  <p class="stand">A relief valve's set pressure is written in a datasheet, on a
+  P&amp;ID, in a HAZOP record and in the operating procedure. When they
+  disagree, two questions follow, and only one of them is about reading
+  documents: which disagreements are real, and which document is right.</p>
+</header>
+
+<h2>The document set</h2>
+<p>An invented plant: <span id="f"></span> figures, each stated in three or four
+documents, <span id="s"></span> statements in all. A figure that was changed in
+the last four years is carried correctly only by documents revised since &mdash;
+and a revision is not a promise that anybody checked the figures in it.</p>
+
+<h2>Five ways to reconcile it</h2>
+<div class="card">
+  <div class="controls">
+    <div class="ctl">
+      <label for="m">documents revised since the change that still carry the old figure</label>
+      <select id="m"></select>
+    </div>
+    <div class="ctl">
+      <label for="c">figures written in another unit, rounded, or as a range</label>
+      <select id="c"></select>
+    </div>
+    <div class="ctl">
+      <label for="l">the site's change log</label>
+      <select id="l"></select>
+    </div>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr>
+        <th>what the audit does</th>
+        <th>wrong figures caught</th>
+        <th>missed</th>
+        <th>false alarms</th>
+        <th>wrong document believed</th>
+        <th>no answer given</th>
+        <th>review hours</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="cap">Averages over <span id="r"></span> document sets. <span id="w"></span>
+  of the statements are wrong in the current setting. Review hours price every
+  raised statement at six minutes of an engineer's time.</p>
+</div>
+
+<h2>What a consistency check cannot see</h2>
+<div class="pair">
+  <div class="card">
+    <div class="big b" id="agree"></div>
+    <p class="cap">of the wrong statements sit in figures where <strong>every
+    document agrees</strong>. The set is perfectly consistent and perfectly
+    wrong. No amount of cross-checking finds these; only the change log
+    does.</p>
+  </div>
+  <div class="card">
+    <div class="big" id="maj"></div>
+    <p class="cap">of figures have a <strong>wrong number as the most-stated
+    one</strong>. A stale figure copied into the procedure, the HAZOP and the
+    training slide outvotes the datasheet that was actually updated. Copies are
+    not evidence.</p>
+  </div>
+</div>
+
+<h2>The finding I would lead with</h2>
+<p>Switch the change log to <em>nothing on record</em> above. whichsays falls
+back to the site's hierarchy and its catch rate halves, because half of what it
+knows is not in the documents at all &mdash; it is in the modification records
+that say when each figure last moved.</p>
+<p>So the first question at a new site is not how well anything reads a P&amp;ID.
+It is whether the change log is any good. Where it is missing, the honest answer
+for a changed figure is the one the rule gives: <em>nothing here can be
+trusted</em> &mdash; which is a finding worth raising on its own.</p>
+
+<h2>Running it</h2>
+<pre id="cli"></pre>
+<p class="cap">The input carries no answers. The tool has the statements, the
+revision dates and the change log, which is all a real audit has.</p>
+
+<h2>What this is not</h2>
+<ul>
+  <li>No real plant, equipment, document, figure or change record. The
+  properties, units and document kinds are ordinary industrial vocabulary;
+  everything else is invented, the governing hierarchy included.</li>
+  <li>It reads a structured list of statements. It does not read PDFs, P&amp;IDs
+  or CAD, and extracting those figures is the harder half of the real job.</li>
+  <li>Nothing here is safety, engineering or regulatory advice, and I have
+  deliberately put no price on a safety incident &mdash; the table counts
+  findings and hours, not consequences I am in no position to estimate.</li>
+  <li>No AI. It is a comparison of figures and dates.</li>
+</ul>
+
+<footer>Built by Ashwin.</footer>
+</div>
+
+<script>
+const D = {"grid": {"0|0|0": {"rows": {"flag every difference": {"caught": 35.1, "missed": 35.1, "false alarms": 50.1, "authority wrong": 18.3, "unsure": 0.0, "flags": 85.2, "review hours": 8.52}, "let the documents vote": {"caught": 29.9, "missed": 40.3, "false alarms": 10.4, "authority wrong": 16.7, "unsure": 0.0, "flags": 40.3, "review hours": 4.03}, "newest revision wins": {"caught": 44.2, "missed": 26.0, "false alarms": 9.4, "authority wrong": 11.9, "unsure": 0.0, "flags": 53.6, "review hours": 5.36}, "governing document wins": {"caught": 30.8, "missed": 39.4, "false alarms": 21.8, "authority wrong": 20.1, "unsure": 0.0, "flags": 52.6, "review hours": 5.26}, "whichsays": {"caught": 64.5, "missed": 5.7, "false alarms": 9.1, "authority wrong": 5.1, "unsure": 6.7, "flags": 73.6, "review hours": 7.36}}, "wrong": 70.2, "agreeShare": 25.9, "majShare": 18.6}, "0|0|1": {"rows": {"flag every difference": {"caught": 35.1, "missed": 35.1, "false alarms": 50.1, "authority wrong": 18.3, "unsure": 0.0, "flags": 85.2, "review hours": 8.52}, "let the documents vote": {"caught": 29.9, "missed": 40.3, "false alarms": 10.4, "authority wrong": 16.7, "unsure": 0.0, "flags": 40.3, "review hours": 4.03}, "newest revision wins": {"caught": 44.2, "missed": 26.0, "false alarms": 9.4, "authority wrong": 11.9, "unsure": 0.0, "flags": 53.6, "review hours": 5.36}, "governing document wins": {"caught": 30.8, "missed": 39.4, "false alarms": 21.8, "authority wrong": 20.1, "unsure": 0.0, "flags": 52.6, "review hours": 5.26}, "whichsays": {"caught": 30.8, "missed": 39.4, "false alarms": 21.8, "authority wrong": 20.1, "unsure": 0.0, "flags": 52.6, "review hours": 5.26}}, "wrong": 70.2, "agreeShare": 25.9, "majShare": 18.6}, "0|1|0": {"rows": {"flag every difference": {"caught": 43.1, "missed": 34.9, "false alarms": 87.1, "authority wrong": 22.4, "unsure": 0.0, "flags": 130.2, "review hours": 13.02}, "let the documents vote": {"caught": 31.4, "missed": 46.6, "false alarms": 13.3, "authority wrong": 19.5, "unsure": 0.0, "flags": 44.7, "review hours": 4.47}, "newest revision wins": {"caught": 49.5, "missed": 28.5, "false alarms": 14.3, "authority wrong": 15.0, "unsure": 0.0, "flags": 63.8, "review hours": 6.38}, "governing document wins": {"caught": 31.8, "missed": 46.2, "false alarms": 28.0, "authority wrong": 24.4, "unsure": 0.0, "flags": 59.8, "review hours": 5.98}, "whichsays": {"caught": 67.3, "missed": 10.7, "false alarms": 14.5, "authority wrong": 8.8, "unsure": 6.1, "flags": 81.8, "review hours": 8.18}}, "wrong": 78.0, "agreeShare": 20.9, "majShare": 21.7}, "0|1|1": {"rows": {"flag every difference": {"caught": 43.1, "missed": 34.9, "false alarms": 87.1, "authority wrong": 22.4, "unsure": 0.0, "flags": 130.2, "review hours": 13.02}, "let the documents vote": {"caught": 31.4, "missed": 46.6, "false alarms": 13.3, "authority wrong": 19.5, "unsure": 0.0, "flags": 44.7, "review hours": 4.47}, "newest revision wins": {"caught": 49.5, "missed": 28.5, "false alarms": 14.3, "authority wrong": 15.0, "unsure": 0.0, "flags": 63.8, "review hours": 6.38}, "governing document wins": {"caught": 31.8, "missed": 46.2, "false alarms": 28.0, "authority wrong": 24.4, "unsure": 0.0, "flags": 59.8, "review hours": 5.98}, "whichsays": {"caught": 31.8, "missed": 46.2, "false alarms": 28.0, "authority wrong": 24.4, "unsure": 0.0, "flags": 59.8, "review hours": 5.98}}, "wrong": 78.0, "agreeShare": 20.9, "majShare": 21.7}, "0|2|0": {"rows": {"flag every difference": {"caught": 49.5, "missed": 35.8, "false alarms": 102.2, "authority wrong": 25.3, "unsure": 0.0, "flags": 151.7, "review hours": 15.17}, "let the documents vote": {"caught": 33.8, "missed": 51.5, "false alarms": 12.7, "authority wrong": 20.9, "unsure": 0.0, "flags": 46.5, "review hours": 4.65}, "newest revision wins": {"caught": 51.5, "missed": 33.8, "false alarms": 14.5, "authority wrong": 17.2, "unsure": 0.0, "flags": 66.0, "review hours": 6.6}, "governing document wins": {"caught": 35.7, "missed": 49.6, "false alarms": 28.2, "authority wrong": 26.6, "unsure": 0.0, "flags": 63.9, "review hours": 6.39}, "whichsays": {"caught": 71.2, "missed": 14.1, "false alarms": 16.7, "authority wrong": 11.0, "unsure": 7.4, "flags": 87.9, "review hours": 8.79}}, "wrong": 85.3, "agreeShare": 21.6, "majShare": 23.2}, "0|2|1": {"rows": {"flag every difference": {"caught": 49.5, "missed": 35.8, "false alarms": 102.2, "authority wrong": 25.3, "unsure": 0.0, "flags": 151.7, "review hours": 15.17}, "let the documents vote": {"caught": 33.8, "missed": 51.5, "false alarms": 12.7, "authority wrong": 20.9, "unsure": 0.0, "flags": 46.5, "review hours": 4.65}, "newest revision wins": {"caught": 51.5, "missed": 33.8, "false alarms": 14.5, "authority wrong": 17.2, "unsure": 0.0, "flags": 66.0, "review hours": 6.6}, "governing document wins": {"caught": 35.7, "missed": 49.6, "false alarms": 28.2, "authority wrong": 26.6, "unsure": 0.0, "flags": 63.9, "review hours": 6.39}, "whichsays": {"caught": 35.7, "missed": 49.6, "false alarms": 28.2, "authority wrong": 26.6, "unsure": 0.0, "flags": 63.9, "review hours": 6.39}}, "wrong": 85.3, "agreeShare": 21.6, "majShare": 23.2}, "1|0|0": {"rows": {"flag every difference": {"caught": 35.5, "missed": 45.1, "false alarms": 49.2, "authority wrong": 22.4, "unsure": 0.0, "flags": 84.7, "review hours": 8.47}, "let the documents vote": {"caught": 27.3, "missed": 53.3, "false alarms": 13.3, "authority wrong": 21.5, "unsure": 0.0, "flags": 40.6, "review hours": 4.06}, "newest revision wins": {"caught": 41.8, "missed": 38.8, "false alarms": 12.8, "authority wrong": 16.9, "unsure": 0.0, "flags": 54.6, "review hours": 5.46}, "governing document wins": {"caught": 29.9, "missed": 50.7, "false alarms": 23.0, "authority wrong": 23.9, "unsure": 0.0, "flags": 52.9, "review hours": 5.29}, "whichsays": {"caught": 62.3, "missed": 18.3, "false alarms": 13.2, "authority wrong": 10.3, "unsure": 6.7, "flags": 75.5, "review hours": 7.55}}, "wrong": 80.6, "agreeShare": 30.9, "majShare": 23.9}, "1|0|1": {"rows": {"flag every difference": {"caught": 35.5, "missed": 45.1, "false alarms": 49.2, "authority wrong": 22.4, "unsure": 0.0, "flags": 84.7, "review hours": 8.47}, "let the documents vote": {"caught": 27.3, "missed": 53.3, "false alarms": 13.3, "authority wrong": 21.5, "unsure": 0.0, "flags": 40.6, "review hours": 4.06}, "newest revision wins": {"caught": 41.8, "missed": 38.8, "false alarms": 12.8, "authority wrong": 16.9, "unsure": 0.0, "flags": 54.6, "review hours": 5.46}, "governing document wins": {"caught": 29.9, "missed": 50.7, "false alarms": 23.0, "authority wrong": 23.9, "unsure": 0.0, "flags": 52.9, "review hours": 5.29}, "whichsays": {"caught": 29.9, "missed": 50.7, "false alarms": 23.0, "authority wrong": 23.9, "unsure": 0.0, "flags": 52.9, "review hours": 5.29}}, "wrong": 80.6, "agreeShare": 30.9, "majShare": 23.9}, "1|1|0": {"rows": {"flag every difference": {"caught": 47.5, "missed": 42.2, "false alarms": 82.5, "authority wrong": 26.2, "unsure": 0.0, "flags": 130.0, "review hours": 13.0}, "let the documents vote": {"caught": 30.4, "missed": 59.3, "false alarms": 14.1, "authority wrong": 23.8, "unsure": 0.0, "flags": 44.5, "review hours": 4.45}, "newest revision wins": {"caught": 46.5, "missed": 43.2, "false alarms": 18.2, "authority wrong": 21.1, "unsure": 0.0, "flags": 64.7, "review hours": 6.47}, "governing document wins": {"caught": 32.9, "missed": 56.8, "false alarms": 26.7, "authority wrong": 27.5, "unsure": 0.0, "flags": 59.6, "review hours": 5.96}, "whichsays": {"caught": 64.3, "missed": 25.4, "false alarms": 17.5, "authority wrong": 14.6, "unsure": 6.1, "flags": 81.8, "review hours": 8.18}}, "wrong": 89.7, "agreeShare": 27.6, "majShare": 26.4}, "1|1|1": {"rows": {"flag every difference": {"caught": 47.5, "missed": 42.2, "false alarms": 82.5, "authority wrong": 26.2, "unsure": 0.0, "flags": 130.0, "review hours": 13.0}, "let the documents vote": {"caught": 30.4, "missed": 59.3, "false alarms": 14.1, "authority wrong": 23.8, "unsure": 0.0, "flags": 44.5, "review hours": 4.45}, "newest revision wins": {"caught": 46.5, "missed": 43.2, "false alarms": 18.2, "authority wrong": 21.1, "unsure": 0.0, "flags": 64.7, "review hours": 6.47}, "governing document wins": {"caught": 32.9, "missed": 56.8, "false alarms": 26.7, "authority wrong": 27.5, "unsure": 0.0, "flags": 59.6, "review hours": 5.96}, "whichsays": {"caught": 32.9, "missed": 56.8, "false alarms": 26.7, "authority wrong": 27.5, "unsure": 0.0, "flags": 59.6, "review hours": 5.96}}, "wrong": 89.7, "agreeShare": 27.6, "majShare": 26.4}, "1|2|0": {"rows": {"flag every difference": {"caught": 54.0, "missed": 41.7, "false alarms": 97.6, "authority wrong": 28.5, "unsure": 0.0, "flags": 151.6, "review hours": 15.16}, "let the documents vote": {"caught": 32.9, "missed": 62.8, "false alarms": 13.9, "authority wrong": 25.2, "unsure": 0.0, "flags": 46.8, "review hours": 4.68}, "newest revision wins": {"caught": 48.2, "missed": 47.5, "false alarms": 18.5, "authority wrong": 23.0, "unsure": 0.0, "flags": 66.7, "review hours": 6.67}, "governing document wins": {"caught": 36.8, "missed": 58.9, "false alarms": 26.7, "authority wrong": 29.5, "unsure": 0.0, "flags": 63.5, "review hours": 6.35}, "whichsays": {"caught": 68.8, "missed": 26.9, "false alarms": 19.1, "authority wrong": 16.1, "unsure": 7.4, "flags": 87.9, "review hours": 8.79}}, "wrong": 95.7, "agreeShare": 26.9, "majShare": 28.0}, "1|2|1": {"rows": {"flag every difference": {"caught": 54.0, "missed": 41.7, "false alarms": 97.6, "authority wrong": 28.5, "unsure": 0.0, "flags": 151.6, "review hours": 15.16}, "let the documents vote": {"caught": 32.9, "missed": 62.8, "false alarms": 13.9, "authority wrong": 25.2, "unsure": 0.0, "flags": 46.8, "review hours": 4.68}, "newest revision wins": {"caught": 48.2, "missed": 47.5, "false alarms": 18.5, "authority wrong": 23.0, "unsure": 0.0, "flags": 66.7, "review hours": 6.67}, "governing document wins": {"caught": 36.8, "missed": 58.9, "false alarms": 26.7, "authority wrong": 29.5, "unsure": 0.0, "flags": 63.5, "review hours": 6.35}, "whichsays": {"caught": 36.8, "missed": 58.9, "false alarms": 26.7, "authority wrong": 29.5, "unsure": 0.0, "flags": 63.5, "review hours": 6.35}}, "wrong": 95.7, "agreeShare": 26.9, "majShare": 28.0}, "2|0|0": {"rows": {"flag every difference": {"caught": 36.1, "missed": 61.5, "false alarms": 44.4, "authority wrong": 28.0, "unsure": 0.0, "flags": 80.5, "review hours": 8.05}, "let the documents vote": {"caught": 22.2, "missed": 75.4, "false alarms": 12.1, "authority wrong": 28.1, "unsure": 0.0, "flags": 34.3, "review hours": 3.43}, "newest revision wins": {"caught": 32.7, "missed": 64.9, "false alarms": 14.2, "authority wrong": 25.9, "unsure": 0.0, "flags": 46.9, "review hours": 4.69}, "governing document wins": {"caught": 26.2, "missed": 71.4, "false alarms": 17.6, "authority wrong": 29.0, "unsure": 0.0, "flags": 43.8, "review hours": 4.38}, "whichsays": {"caught": 52.7, "missed": 44.9, "false alarms": 13.1, "authority wrong": 18.8, "unsure": 6.7, "flags": 65.8, "review hours": 6.58}}, "wrong": 97.6, "agreeShare": 46.3, "majShare": 31.2}, "2|0|1": {"rows": {"flag every difference": {"caught": 36.1, "missed": 61.5, "false alarms": 44.4, "authority wrong": 28.0, "unsure": 0.0, "flags": 80.5, "review hours": 8.05}, "let the documents vote": {"caught": 22.2, "missed": 75.4, "false alarms": 12.1, "authority wrong": 28.1, "unsure": 0.0, "flags": 34.3, "review hours": 3.43}, "newest revision wins": {"caught": 32.7, "missed": 64.9, "false alarms": 14.2, "authority wrong": 25.9, "unsure": 0.0, "flags": 46.9, "review hours": 4.69}, "governing document wins": {"caught": 26.2, "missed": 71.4, "false alarms": 17.6, "authority wrong": 29.0, "unsure": 0.0, "flags": 43.8, "review hours": 4.38}, "whichsays": {"caught": 26.2, "missed": 71.4, "false alarms": 17.6, "authority wrong": 29.0, "unsure": 0.0, "flags": 43.8, "review hours": 4.38}}, "wrong": 97.6, "agreeShare": 46.3, "majShare": 31.2}, "2|1|0": {"rows": {"flag every difference": {"caught": 50.0, "missed": 53.3, "false alarms": 76.6, "authority wrong": 31.0, "unsure": 0.0, "flags": 126.6, "review hours": 12.66}, "let the documents vote": {"caught": 25.9, "missed": 77.4, "false alarms": 13.1, "authority wrong": 29.1, "unsure": 0.0, "flags": 39.0, "review hours": 3.9}, "newest revision wins": {"caught": 36.8, "missed": 66.5, "false alarms": 19.3, "authority wrong": 28.7, "unsure": 0.0, "flags": 56.1, "review hours": 5.61}, "governing document wins": {"caught": 28.9, "missed": 74.4, "false alarms": 22.9, "authority wrong": 31.8, "unsure": 0.0, "flags": 51.8, "review hours": 5.18}, "whichsays": {"caught": 56.1, "missed": 47.2, "false alarms": 18.0, "authority wrong": 21.5, "unsure": 6.1, "flags": 74.1, "review hours": 7.41}}, "wrong": 103.3, "agreeShare": 40.3, "majShare": 32.3}, "2|1|1": {"rows": {"flag every difference": {"caught": 50.0, "missed": 53.3, "false alarms": 76.6, "authority wrong": 31.0, "unsure": 0.0, "flags": 126.6, "review hours": 12.66}, "let the documents vote": {"caught": 25.9, "missed": 77.4, "false alarms": 13.1, "authority wrong": 29.1, "unsure": 0.0, "flags": 39.0, "review hours": 3.9}, "newest revision wins": {"caught": 36.8, "missed": 66.5, "false alarms": 19.3, "authority wrong": 28.7, "unsure": 0.0, "flags": 56.1, "review hours": 5.61}, "governing document wins": {"caught": 28.9, "missed": 74.4, "false alarms": 22.9, "authority wrong": 31.8, "unsure": 0.0, "flags": 51.8, "review hours": 5.18}, "whichsays": {"caught": 28.9, "missed": 74.4, "false alarms": 22.9, "authority wrong": 31.8, "unsure": 0.0, "flags": 51.8, "review hours": 5.18}}, "wrong": 103.3, "agreeShare": 40.3, "majShare": 32.3}, "2|2|0": {"rows": {"flag every difference": {"caught": 58.0, "missed": 50.4, "false alarms": 91.7, "authority wrong": 32.9, "unsure": 0.0, "flags": 149.7, "review hours": 14.97}, "let the documents vote": {"caught": 28.4, "missed": 80.0, "false alarms": 13.8, "authority wrong": 30.6, "unsure": 0.0, "flags": 42.2, "review hours": 4.22}, "newest revision wins": {"caught": 41.0, "missed": 67.4, "false alarms": 18.9, "authority wrong": 29.5, "unsure": 0.0, "flags": 59.9, "review hours": 5.99}, "governing document wins": {"caught": 34.6, "missed": 73.8, "false alarms": 23.3, "authority wrong": 33.3, "unsure": 0.0, "flags": 57.9, "review hours": 5.79}, "whichsays": {"caught": 61.9, "missed": 46.5, "false alarms": 19.3, "authority wrong": 22.5, "unsure": 7.4, "flags": 81.2, "review hours": 8.12}}, "wrong": 108.4, "agreeShare": 35.4, "majShare": 34.0}, "2|2|1": {"rows": {"flag every difference": {"caught": 58.0, "missed": 50.4, "false alarms": 91.7, "authority wrong": 32.9, "unsure": 0.0, "flags": 149.7, "review hours": 14.97}, "let the documents vote": {"caught": 28.4, "missed": 80.0, "false alarms": 13.8, "authority wrong": 30.6, "unsure": 0.0, "flags": 42.2, "review hours": 4.22}, "newest revision wins": {"caught": 41.0, "missed": 67.4, "false alarms": 18.9, "authority wrong": 29.5, "unsure": 0.0, "flags": 59.9, "review hours": 5.99}, "governing document wins": {"caught": 34.6, "missed": 73.8, "false alarms": 23.3, "authority wrong": 33.3, "unsure": 0.0, "flags": 57.9, "review hours": 5.79}, "whichsays": {"caught": 34.6, "missed": 73.8, "false alarms": 23.3, "authority wrong": 33.3, "unsure": 0.0, "flags": 57.9, "review hours": 5.79}}, "wrong": 108.4, "agreeShare": 35.4, "majShare": 34.0}}, "missed": [0.0, 0.25, 0.6], "cosmetic": [0.2, 0.45, 0.7], "log": [true, false], "order": ["flag every difference", "let the documents vote", "newest revision wins", "governing document wins", "whichsays"], "facts": 90, "runs": 10, "statements": 296};
+const F = (n, d) => Number(n).toFixed(d === undefined ? 1 : d);
+const sel = (id) => document.getElementById(id);
+const MLAB = ["none of them", "a quarter of them", "three in five"];
+const CLAB = ["one in five", "about half", "seven in ten"];
+const LLAB = ["complete", "nothing on record"];
+
+function fill(id, labels) {
+  const s = sel(id);
+  labels.forEach((t, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = t; s.appendChild(o);
+  });
+}
+fill("m", MLAB); fill("c", CLAB); fill("l", LLAB);
+sel("m").value = 1; sel("c").value = 1; sel("l").value = 0;
+
+sel("f").textContent = D.facts;
+sel("s").textContent = D.statements;
+sel("r").textContent = D.runs;
+
+function draw() {
+  const g = D.grid[[sel("m").value, sel("c").value, sel("l").value].join("|")];
+  const body = sel("rows");
+  body.innerHTML = "";
+  for (const name of D.order) {
+    const r = g.rows[name];
+    const tr = document.createElement("tr");
+    if (name === "whichsays") tr.className = "mine";
+    const cells = [name, F(r["caught"]), F(r["missed"]), F(r["false alarms"]),
+                   F(r["authority wrong"]), F(r["unsure"]), F(r["review hours"])];
+    for (const c of cells) {
+      const td = document.createElement("td");
+      td.textContent = c; tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+  sel("w").textContent = F(g.wrong);
+  sel("agree").textContent = F(g.agreeShare) + "%";
+  sel("maj").textContent = F(g.majShare) + "%";
+}
+for (const id of ["m", "c", "l"]) sel(id).addEventListener("change", draw);
+draw();
+
+sel("cli").textContent = `$ python -m whichsays examples/unit-7.json
+
+PSV-204  relief set pressure
+  believe the pid (revised 2025-06-09): 13.5 barg
+    the datasheet says 11 barg (revised 2023-08-02)
+    the hazop says 11 barg (revised 2024-02-20)
+    the procedure says 160 psig (revised 2023-11-30)
+
+TK-330  design temperature
+  no document can be trusted: the figure changed on 2024-10-01 and none has been revised since
+    the datasheet says 180 c (revised 2023-05-11)
+    the pid says 356 f (revised 2024-01-19)
+    the procedure says 180 c (revised 2023-07-03)
+
+PV-512  trip setpoint
+  believe the pid (revised 2025-09-30): 8.4 barg
+    the procedure says 7.2 barg (revised 2024-03-05)
+    the training says 84 barg (revised 2025-11-02)
+
+5 figures, 8 statements raised, 1 with no trustworthy document`;
+</script>
+</body>
+</html>

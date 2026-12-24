@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whichyard — which yard sends the machine, and is the job worth taking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;700;800&family=Wix+Madefor+Text:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --page: light-dark(#e9ecee, #14181b);
+  --card: light-dark(#fcfdfd, #1e2428);
+  --ink: light-dark(#14181b, #e8edf0);
+  --soft: light-dark(#5d686f, #9aa6ad);
+  --line: light-dark(#d2d8db, #2f373d);
+  --mark: light-dark(#8a6400, #ffc733);
+  --mark-flat: light-dark(#f0c020, #ffc733);
+  --wash: light-dark(#fdf3d4, #332a0e);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font:400 17px/1.62 "Wix Madefor Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding:36px 22px 90px}
+h1{font:800 clamp(31px,5vw,52px)/1.06 "Wix Madefor Display",sans-serif;letter-spacing:-.025em;margin:0 0 16px}
+h2{font:700 24px/1.25 "Wix Madefor Display",sans-serif;letter-spacing:-.015em;margin:48px 0 10px}
+p{margin:0 0 15px;max-width:68ch}
+.lede{font-size:19px;color:var(--soft);max-width:62ch}
+.hero{padding:0 0 26px}
+.rule{height:10px;background:repeating-linear-gradient(135deg,var(--mark-flat) 0 14px,transparent 14px 28px);
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:0 0 28px}
+.panel{background:var(--card);border:1px solid var(--line);padding:22px;margin:22px 0}
+.controls{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-bottom:14px}
+fieldset{border:0;padding:0;margin:0}
+legend{font:700 12px/1 "Wix Madefor Text",sans-serif;letter-spacing:.07em;color:var(--soft);
+  margin-bottom:8px;text-transform:uppercase}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 14px/1 "Wix Madefor Text",sans-serif;background:transparent;color:var(--ink);
+  border:1.5px solid var(--line);padding:9px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.verdict{font:700 clamp(18px,2.4vw,24px)/1.35 "Wix Madefor Display",sans-serif;
+  background:var(--wash);border-left:6px solid var(--mark-flat);padding:15px 18px;margin:4px 0 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font:500 14px/1.4 "Wix Madefor Text",sans-serif;color:var(--soft);padding-bottom:9px}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font:500 13px/1.3 "Wix Madefor Text",sans-serif;color:var(--soft);vertical-align:bottom}
+tbody th{font:700 16px/1.4 "Wix Madefor Text",sans-serif}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tr.best td,tr.best th{background:var(--wash)}
+.bars{display:grid;gap:10px;margin:20px 0 6px}
+.bar{display:grid;grid-template-columns:minmax(130px,180px) 1fr auto;gap:12px;align-items:center}
+.bar span:first-child{font-size:14px;color:var(--soft)}
+.track{display:block;height:20px;background:var(--line)}
+.track i{display:block;height:100%;background:var(--mark-flat)}
+.bar b{font:700 15px/1 "Wix Madefor Text",sans-serif;min-width:92px;text-align:right}
+.note{font-size:15px;color:var(--soft);max-width:66ch;margin-top:12px}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+a{color:var(--mark)}
+em{font-style:italic}
+@media (max-width:620px){
+  .bar{grid-template-columns:1fr;gap:3px}
+  .bar b{text-align:left}
+  th,td{padding:8px 6px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1>A customer wants a 20-tonne excavator on Tuesday. The nearest free one is 150 miles away.</h1>
+  <p class="lede">A float to Salinas and back costs about $1,600 before the machine turns a wheel.
+  Nine days of rental earns $6,200. Most of the time you send it. The interesting question is
+  which times you should not.</p>
+</div>
+<div class="rule"></div>
+
+<p>This is a simulator of a five-branch equipment rental network — 76 machines, five classes,
+about nine requests a day — that prices the counter's habit against three alternatives. Every
+request is answered in the order it arrives, machines are held while they are out, and the same
+request book is replayed for all four rules.</p>
+
+<div class="panel">
+  <div class="controls">
+    <fieldset>
+      <legend>The network</legend>
+      <div class="seg" id="setting"></div>
+    </fieldset>
+    <fieldset>
+      <legend>What a turned-away customer costs in future work</legend>
+      <div class="seg" id="good"></div>
+    </fieldset>
+  </div>
+
+  <p class="verdict" id="verdict"></p>
+
+  <div class="bars" id="bars"></div>
+
+  <div class="scroll">
+  <table>
+    <caption id="cap"></caption>
+    <thead><tr>
+      <th>How the request is answered</th>
+      <th>Margin<br>after haul</th>
+      <th>Jobs<br>taken</th>
+      <th>Turned<br>away</th>
+      <th>Taken at<br>a loss</th>
+      <th>Machines<br>hauled</th>
+      <th>Spent on<br>floats</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+
+<h2>The habit takes about a hundred money-losing jobs every two months</h2>
+<p>Not marginal ones. Jobs where the float costs more than the rental earns, booked by somebody
+with a phone against their ear who has no way to see it. Nothing in the month-end numbers
+separates them out afterwards either, because the float sits in a different cost line from the
+rental revenue.</p>
+
+<p>And "even the fleet out", which is the rule that sounds most like good practice, is the worst
+in the table. It moves nearly four hundred machines to earn less money than any other policy.
+Fleet balance is a real problem. Solving it one rental at a time is not the way.</p>
+
+<h2>The number that decides this is not in the model</h2>
+<p>The rule that makes the most money does it by turning work away — about three times as much as
+the habit does. In a dealer business a turned-away customer sometimes rings a competitor and stays
+there. So rather than guess what that costs, move the dial above and watch the winner change.</p>
+
+<p>Somewhere around <strong>$750 of lost future work per turned-away customer</strong>, saying yes
+to everything from the nearest yard starts winning — money-losing jobs and all, because the
+relationship is worth more than the job. That crossover is specific to one dealer's own churn, and
+it is worth more than the dispatch rule itself. It is the first thing I would want to measure at a
+customer.</p>
+
+<h2>What is invented here</h2>
+<p>The region, the five branches and the miles between them, the 76 machines and their day rates,
+the $4.25 a mile and $290 minimum float, the $165 of handling at each end, how long jobs run, and
+how often each branch is asked for each class. All of it. A dealer has every one of those numbers
+already, which is rather the point: this is arithmetic waiting for real inputs, not a model of
+anything that exists.</p>
+
+<p class="foot">Built by Ashwin.</p>
+
+</div>
+<script>
+const D = {"ways": ["nearest free one", "wherever has the most", "never haul", "whichyard"], "goodwill": [0, 250, 500, 750, 1000, 1500, 2000], "settings": ["an ordinary two months", "iron sitting in the wrong yards", "a busy season", "a quiet network, 5 requests a day"], "runs": 10, "days": 60, "grid": {"0": {"nearest free one": {"margin": "$1,061,328", "took": "488", "away": "58", "lost": "109", "moved": "198", "haul": "$475,493", "net": {"0": "$1,061,328", "250": "$1,046,703", "500": "$1,032,078", "750": "$1,017,453", "1000": "$1,002,828", "1500": "$973,578", "2000": "$944,328"}, "netN": {"0": 1061328.49, "250": 1046703.49, "500": 1032078.49, "750": 1017453.49, "1000": 1002828.49, "1500": 973578.49, "2000": 944328.49}}, "wherever has the most": {"margin": "$850,026", "took": "488", "away": "58", "lost": "177", "moved": "373", "haul": "$686,795", "net": {"0": "$850,026", "250": "$835,401", "500": "$820,776", "750": "$806,151", "1000": "$791,526", "1500": "$762,276", "2000": "$733,026"}, "netN": {"0": 850025.675, "250": 835400.675, "500": 820775.675, "750": 806150.675, "1000": 791525.675, "1500": 762275.675, "2000": 733025.675}}, "never haul": {"margin": "$915,355", "took": "375", "away": "171", "lost": "46", "moved": "0", "haul": "$240,192", "net": {"0": "$915,355", "250": "$872,680", "500": "$830,005", "750": "$787,330", "1000": "$744,655", "1500": "$659,305", "2000": "$573,955"}, "netN": {"0": 915355.0800000001, "250": 872680.0800000001, "500": 830005.0800000001, "750": 787330.0800000001, "1000": 744655.0800000001, "1500": 659305.0800000001, "2000": 573955.0800000001}}, "whichyard": {"margin": "$1,163,895", "took": "368", "away": "178", "lost": "0", "moved": "100", "haul": "$319,370", "net": {"0": "$1,163,895", "250": "$1,119,395", "500": "$1,074,895", "750": "$1,030,395", "1000": "$985,895", "1500": "$896,895", "2000": "$807,895"}, "netN": {"0": 1163894.7, "250": 1119394.7, "500": 1074894.7, "750": 1030394.7, "1000": 985894.7, "1500": 896894.7, "2000": 807894.7}}}, "1": {"nearest free one": {"margin": "$1,063,055", "took": "474", "away": "70", "lost": "112", "moved": "214", "haul": "$481,050", "net": {"0": "$1,063,055", "250": "$1,045,530", "500": "$1,028,005", "750": "$1,010,480", "1000": "$992,955", "1500": "$957,905", "2000": "$922,855"}, "netN": {"0": 1063055.155, "250": 1045530.155, "500": 1028005.155, "750": 1010480.155, "1000": 992955.155, "1500": 957905.155, "2000": 922855.155}}, "wherever has the most": {"margin": "$847,562", "took": "474", "away": "70", "lost": "174", "moved": "379", "haul": "$696,543", "net": {"0": "$847,562", "250": "$830,037", "500": "$812,512", "750": "$794,987", "1000": "$777,462", "1500": "$742,412", "2000": "$707,362"}, "netN": {"0": 847561.78, "250": 830036.78, "500": 812511.78, "750": 794986.78, "1000": 777461.78, "1500": 742411.78, "2000": 707361.78}}, "never haul": {"margin": "$919,971", "took": "353", "away": "192", "lost": "44", "moved": "0", "haul": "$226,156", "net": {"0": "$919,971", "250": "$872,046", "500": "$824,121", "750": "$776,196", "1000": "$728,271", "1500": "$632,421", "2000": "$536,571"}, "netN": {"0": 919971.18, "250": 872046.18, "500": 824121.18, "750": 776196.18, "1000": 728271.18, "1500": 632421.18, "2000": 536571.18}}, "whichyard": {"margin": "$1,184,873", "took": "355", "away": "190", "lost": "0", "moved": "107", "haul": "$315,505", "net": {"0": "$1,184,873", "250": "$1,137,423", "500": "$1,089,973", "750": "$1,042,523", "1000": "$995,073", "1500": "$900,173", "2000": "$805,273"}, "netN": {"0": 1184872.6099999999, "250": 1137422.6099999999, "500": 1089972.6099999999, "750": 1042522.6099999999, "1000": 995072.6099999999, "1500": 900172.6099999999, "2000": 805272.6099999999}}}, "2": {"nearest free one": {"margin": "$1,066,848", "took": "504", "away": "116", "lost": "116", "moved": "225", "haul": "$517,228", "net": {"0": "$1,066,848", "250": "$1,037,723", "500": "$1,008,598", "750": "$979,473", "1000": "$950,348", "1500": "$892,098", "2000": "$833,848"}, "netN": {"0": 1066847.5699999998, "250": 1037722.5699999998, "500": 1008597.5699999998, "750": 979472.5699999998, "1000": 950347.5699999998, "1500": 892097.5699999998, "2000": 833847.5699999998}}, "wherever has the most": {"margin": "$862,739", "took": "504", "away": "116", "lost": "178", "moved": "388", "haul": "$721,336", "net": {"0": "$862,739", "250": "$833,614", "500": "$804,489", "750": "$775,364", "1000": "$746,239", "1500": "$687,989", "2000": "$629,739"}, "netN": {"0": 862739.26, "250": 833614.26, "500": 804489.26, "750": 775364.26, "1000": 746239.26, "1500": 687989.26, "2000": 629739.26}}, "never haul": {"margin": "$973,341", "took": "396", "away": "225", "lost": "45", "moved": "0", "haul": "$253,463", "net": {"0": "$973,341", "250": "$917,041", "500": "$860,741", "750": "$804,441", "1000": "$748,141", "1500": "$635,541", "2000": "$522,941"}, "netN": {"0": 973341.345, "250": 917041.345, "500": 860741.345, "750": 804441.345, "1000": 748141.345, "1500": 635541.345, "2000": 522941.345}}, "whichyard": {"margin": "$1,205,349", "took": "379", "away": "242", "lost": "0", "moved": "110", "haul": "$335,095", "net": {"0": "$1,205,349", "250": "$1,144,874", "500": "$1,084,399", "750": "$1,023,924", "1000": "$963,449", "1500": "$842,499", "2000": "$721,549"}, "netN": {"0": 1205348.56, "250": 1144873.56, "500": 1084398.56, "750": 1023923.56, "1000": 963448.56, "1500": 842498.56, "2000": 721548.56}}}, "3": {"nearest free one": {"margin": "$708,102", "took": "297", "away": "3", "lost": "46", "moved": "64", "haul": "$234,772", "net": {"0": "$708,102", "250": "$707,402", "500": "$706,702", "750": "$706,002", "1000": "$705,302", "1500": "$703,902", "2000": "$702,502"}, "netN": {"0": 708101.665, "250": 707401.665, "500": 706701.665, "750": 706001.665, "1000": 705301.665, "1500": 703901.665, "2000": 702501.665}}, "wherever has the most": {"margin": "$527,052", "took": "297", "away": "3", "lost": "100", "moved": "230", "haul": "$415,822", "net": {"0": "$527,052", "250": "$526,352", "500": "$525,652", "750": "$524,952", "1000": "$524,252", "1500": "$522,852", "2000": "$521,452"}, "netN": {"0": 527051.605, "250": 526351.605, "500": 525651.605, "750": 524951.605, "1000": 524251.605, "1500": 522851.605, "2000": 521451.605}}, "never haul": {"margin": "$607,559", "took": "248", "away": "52", "lost": "30", "moved": "0", "haul": "$159,218", "net": {"0": "$607,559", "250": "$594,684", "500": "$581,809", "750": "$568,934", "1000": "$556,059", "1500": "$530,309", "2000": "$504,559"}, "netN": {"0": 607559.17, "250": 594684.17, "500": 581809.17, "750": 568934.17, "1000": 556059.17, "1500": 530309.17, "2000": 504559.17000000004}}, "whichyard": {"margin": "$727,658", "took": "241", "away": "59", "lost": "0", "moved": "38", "haul": "$183,977", "net": {"0": "$727,658", "250": "$712,908", "500": "$698,158", "750": "$683,408", "1000": "$668,658", "1500": "$639,158", "2000": "$609,658"}, "netN": {"0": 727658.36, "250": 712908.36, "500": 698158.36, "750": 683408.36, "1000": 668658.36, "1500": 639158.36, "2000": 609658.36}}}}, "most": 1205348.56, "winner": {"0": {"0": "whichyard", "250": "whichyard", "500": "whichyard", "750": "whichyard", "1000": "nearest free one", "1500": "nearest free one", "2000": "nearest free one"}, "1": {"0": "whichyard", "250": "whichyard", "500": "whichyard", "750": "whichyard", "1000": "whichyard", "1500": "nearest free one", "2000": "nearest free one"}, "2": {"0": "whichyard", "250": "whichyard", "500": "whichyard", "750": "whichyard", "1000": "whichyard", "1500": "nearest free one", "2000": "nearest free one"}, "3": {"0": "whichyard", "250": "whichyard", "500": "nearest free one", "750": "nearest free one", "1000": "nearest free one", "1500": "nearest free one", "2000": "nearest free one"}}};
+const PICK = {setting: 0, good: 0};
+
+function seg(id, labels, onpick) {
+  const host = document.getElementById(id);
+  host.innerHTML = "";
+  labels.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(PICK[id] === i));
+    b.onclick = () => { PICK[id] = i; seg(id, labels, onpick); draw(); };
+    host.appendChild(b);
+  });
+}
+
+function draw() {
+  const sKey = String(PICK.setting);
+  const g = String(D.goodwill[PICK.good]);
+  const run = D.grid[sKey];
+  const winner = D.winner[sKey][g];
+  const price = D.goodwill[PICK.good];
+
+  document.getElementById("verdict").textContent = price === 0
+    ? "Count only the money on the job: " + winner + " wins."
+    : "If a turned-away customer costs $" + price.toLocaleString()
+      + " of future work: " + winner + " wins.";
+
+  document.getElementById("cap").textContent =
+    D.settings[PICK.setting] + " — mean of " + D.runs + " runs of " + D.days + " days";
+
+  const bars = document.getElementById("bars");
+  bars.innerHTML = "";
+  const top = Math.max(...D.ways.map(w => run[w].netN[g]));
+  D.ways.forEach(w => {
+    const div = document.createElement("div");
+    div.className = "bar";
+    const name = document.createElement("span");
+    name.textContent = w;
+    const track = document.createElement("span");
+    track.className = "track";
+    const fill = document.createElement("i");
+    fill.style.width = Math.max(0, 100 * run[w].netN[g] / top).toFixed(1) + "%";
+    track.appendChild(fill);
+    const val = document.createElement("b");
+    val.textContent = run[w].net[g];
+    div.append(name, track, val);
+    bars.appendChild(div);
+  });
+
+  const rows = document.getElementById("rows");
+  rows.innerHTML = "";
+  D.ways.forEach(w => {
+    const r = run[w], tr = document.createElement("tr");
+    if (w === winner) tr.className = "best";
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = w;
+    tr.appendChild(th);
+    [r.margin, r.took, r.away, r.lost, r.moved, r.haul].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    rows.appendChild(tr);
+  });
+
+  document.getElementById("note").textContent =
+    "Margin after haul is the money on the jobs alone; the bars above add the price of a "
+    + "turned-away customer. whichyard shows no jobs taken at a loss because it declines them "
+    + "by construction — the number worth looking at is the habit's " + run["nearest free one"].lost + ".";
+}
+
+seg("setting", D.settings);
+seg("good", D.goodwill.map(g => "$" + g.toLocaleString()));
+draw();
+</script>
+</body>
+</html>

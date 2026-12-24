@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>handitover — when a person should take the call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --page: light-dark(#f3f1ee, #16181a);
+  --card: light-dark(#ffffff, #202326);
+  --ink: light-dark(#191b1d, #eceef0);
+  --soft: light-dark(#63686d, #a0a7ad);
+  --line: light-dark(#dcd9d4, #30353a);
+  --mark: light-dark(#116b5e, #4ad6ba);
+  --wash: light-dark(#dff2ee, #0e2f2a);
+  --warn: light-dark(#a33b1f, #ff9671);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font:400 17px/1.62 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 22px 90px}
+h1{font:700 clamp(32px,5vw,54px)/1.08 "Zilla Slab",Georgia,serif;letter-spacing:-.01em;margin:0 0 16px}
+h2{font:600 25px/1.25 "Zilla Slab",Georgia,serif;margin:46px 0 10px}
+p{margin:0 0 15px;max-width:68ch}
+.lede{font-size:19px;color:var(--soft);max-width:60ch}
+.hero{border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:26px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px;margin:22px 0}
+.controls{display:flex;flex-wrap:wrap;gap:26px;margin-bottom:16px}
+fieldset{border:0;padding:0;margin:0}
+legend{font:600 12px/1 "Inter Tight",sans-serif;letter-spacing:.06em;color:var(--soft);
+  margin-bottom:9px;text-transform:uppercase}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:500 14px/1 "Inter Tight",sans-serif;background:transparent;color:var(--ink);
+  border:1px solid var(--line);border-radius:3px;padding:9px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--mark);color:var(--card);border-color:var(--mark)}
+.headline{font:600 clamp(18px,2.3vw,23px)/1.4 "Zilla Slab",Georgia,serif;
+  background:var(--wash);padding:16px 18px;border-radius:4px;margin:2px 0 20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font:400 14px/1.4 "Inter Tight",sans-serif;color:var(--soft);padding-bottom:9px}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font:500 13px/1.3 "Inter Tight",sans-serif;color:var(--soft);vertical-align:bottom}
+tbody th{font:600 16px/1.4 "Inter Tight",sans-serif}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tr.top td,tr.top th{background:var(--wash)}
+td.alone{font-weight:600}
+td.gone{color:var(--warn)}
+.note{font-size:15px;color:var(--soft);max-width:66ch;margin-top:14px}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+strong{font-weight:600}
+@media (max-width:620px){th,td{padding:8px 6px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1>The agent is three minutes in and the customer has asked the same thing twice.</h1>
+  <p class="lede">Hand the call to a person, or keep going? Everybody sets a confidence threshold
+  and moves on. Here is what that choice is actually worth.</p>
+</div>
+
+<p>A simulated inbound sales line: four hours, around 125 calls, five reasons people ring, and a
+voice agent that sometimes loses the thread. A person closes 62% of the calls they take. The agent
+closes less — how much less is the dial below, and it turns out to matter far less than the other
+one.</p>
+
+<div class="panel">
+  <div class="controls">
+    <fieldset>
+      <legend>People on the line</legend>
+      <div class="seg" id="people"></div>
+    </fieldset>
+    <fieldset>
+      <legend>How often the agent closes (a person closes 62%)</legend>
+      <div class="seg" id="close"></div>
+    </fieldset>
+  </div>
+
+  <p class="headline" id="headline"></p>
+
+  <div class="scroll">
+  <table>
+    <caption id="cap"></caption>
+    <thead><tr>
+      <th>When a person takes over</th>
+      <th>Sold, less what<br>the people cost</th>
+      <th>Handed<br>over</th>
+      <th>Hung up<br>on hold</th>
+      <th>Person-minutes<br>used</th>
+      <th>Money the agent<br>closed alone</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+
+<h2>Read the last column before the first one</h2>
+<p>With people to spare, the rule that makes the most money hands over nearly every call and the
+agent closes about 1% of the value. On these numbers that is not a voice agent deployment. It is
+an expensive IVR with a good transfer rule, and anybody selling into a well-staffed line should
+know that before the pilot rather than after it.</p>
+
+<p>Put the line on one person and the picture inverts. Handing over on any doubt — the setting
+everybody picks on day one — becomes the second worst rule on the board, because most callers hang
+up waiting for the only person who is free. The agent closes a quarter of the money and the line
+sells substantially more than it does under that naive setting.</p>
+
+<p><strong>So the case for a voice sales agent is a staffing case, not a model-quality case.</strong>
+Moving the agent's own close rate across the whole range above changes the result less than adding
+one person to the line does. That says where to look first in an engagement: at call volume and
+headcount, not at the agent.</p>
+
+<h2>Two more things the table is saying</h2>
+<p>A confidence threshold is never the best rule here and never the worst. It is middling at every
+staffing level, which is exactly why it survives in production: nothing it does is bad enough for
+anyone to notice.</p>
+
+<p>And person-minutes "saved" by an agent are often abandoned customers. Handing every call over
+sometimes uses <em>less</em> human time than the careful rule — not because it is efficient, but
+because the people who gave up on hold never reached a person at all. Any saving measured in
+handled minutes needs the hang-up rate printed next to it.</p>
+
+<h2>What is invented here</h2>
+<p>Everything: the 62% and the agent's rate, the five reasons people ring and what each is worth,
+the 55-second average patience on hold, the fourteen seconds a conversational turn takes, the
+three-and-a-half-minute human call plus wrap, and the price of a person-minute. A business running
+a voice agent has all of these in its own logs within a week. The one that decides the answer is
+the gap between the two close rates, and it is the one nobody measures honestly — because the
+agent takes the easy calls, which makes it look good.</p>
+
+<p class="foot">Built by Ashwin.</p>
+
+</div>
+<script>
+const D = {"ways": ["never hand over", "hand over on any doubt", "below a fixed confidence", "handitover"], "people": [1, 2, 3, 5], "close": [0.3, 0.4, 0.46, 0.52, 0.58], "shifts": 10, "hours": 4.0, "grid": {"0|0": {"never hand over": {"net": "$2,807", "netN": 2806.878595084215, "sold": "$2,807", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "124"}, "hand over on any doubt": {"net": "$6,996", "netN": 6995.811517310224, "sold": "$7,133", "handed": "124", "gone": "78", "mins": "182", "alone": "0%", "calls": "124"}, "below a fixed confidence": {"net": "$7,128", "netN": 7128.079986692845, "sold": "$7,227", "handed": "77", "gone": "38", "mins": "132", "alone": "23%", "calls": "124"}, "handitover": {"net": "$8,012", "netN": 8012.142742905273, "sold": "$8,170", "handed": "79", "gone": "13", "mins": "210", "alone": "14%", "calls": "124"}}, "0|1": {"never hand over": {"net": "$4,186", "netN": 4186.151663384402, "sold": "$4,186", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "139"}, "hand over on any doubt": {"net": "$7,146", "netN": 7145.897334328241, "sold": "$7,287", "handed": "139", "gone": "91", "mins": "188", "alone": "0%", "calls": "139"}, "below a fixed confidence": {"net": "$7,524", "netN": 7523.617935465141, "sold": "$7,630", "handed": "85", "gone": "43", "mins": "142", "alone": "34%", "calls": "139"}, "handitover": {"net": "$10,352", "netN": 10351.615934514795, "sold": "$10,512", "handed": "78", "gone": "9", "mins": "214", "alone": "18%", "calls": "139"}}, "0|2": {"never hand over": {"net": "$4,727", "netN": 4727.280885544571, "sold": "$4,727", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "134"}, "hand over on any doubt": {"net": "$6,941", "netN": 6940.714922641266, "sold": "$7,078", "handed": "134", "gone": "86", "mins": "184", "alone": "0%", "calls": "134"}, "below a fixed confidence": {"net": "$9,092", "netN": 9092.049765066924, "sold": "$9,197", "handed": "81", "gone": "39", "mins": "140", "alone": "32%", "calls": "134"}, "handitover": {"net": "$10,530", "netN": 10529.750583425626, "sold": "$10,687", "handed": "76", "gone": "9", "mins": "210", "alone": "21%", "calls": "134"}}, "0|3": {"never hand over": {"net": "$5,611", "netN": 5610.551530389266, "sold": "$5,611", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "134"}, "hand over on any doubt": {"net": "$6,409", "netN": 6409.098629133932, "sold": "$6,548", "handed": "134", "gone": "87", "mins": "186", "alone": "0%", "calls": "134"}, "below a fixed confidence": {"net": "$8,682", "netN": 8681.735088085152, "sold": "$8,791", "handed": "89", "gone": "45", "mins": "146", "alone": "30%", "calls": "134"}, "handitover": {"net": "$11,036", "netN": 11035.732349357004, "sold": "$11,193", "handed": "78", "gone": "10", "mins": "210", "alone": "26%", "calls": "134"}}, "0|4": {"never hand over": {"net": "$5,240", "netN": 5239.788235787422, "sold": "$5,240", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "120"}, "hand over on any doubt": {"net": "$6,635", "netN": 6634.932147011507, "sold": "$6,769", "handed": "120", "gone": "74", "mins": "178", "alone": "0%", "calls": "120"}, "below a fixed confidence": {"net": "$8,239", "netN": 8239.369790987323, "sold": "$8,337", "handed": "73", "gone": "34", "mins": "130", "alone": "36%", "calls": "120"}, "handitover": {"net": "$10,869", "netN": 10869.167500581432, "sold": "$11,017", "handed": "70", "gone": "9", "mins": "197", "alone": "22%", "calls": "120"}}, "1|0": {"never hand over": {"net": "$2,888", "netN": 2887.584127702827, "sold": "$2,888", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "132"}, "hand over on any doubt": {"net": "$12,111", "netN": 12111.008674299159, "sold": "$12,355", "handed": "132", "gone": "49", "mins": "325", "alone": "0%", "calls": "132"}, "below a fixed confidence": {"net": "$10,713", "netN": 10713.010535488893, "sold": "$10,876", "handed": "80", "gone": "16", "mins": "217", "alone": "19%", "calls": "132"}, "handitover": {"net": "$13,766", "netN": 13765.544602160397, "sold": "$14,046", "handed": "120", "gone": "10", "mins": "373", "alone": "2%", "calls": "132"}}, "1|1": {"never hand over": {"net": "$4,395", "netN": 4394.634594412133, "sold": "$4,395", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "131"}, "hand over on any doubt": {"net": "$11,319", "netN": 11318.70129271415, "sold": "$11,558", "handed": "131", "gone": "49", "mins": "320", "alone": "0%", "calls": "131"}, "below a fixed confidence": {"net": "$9,599", "netN": 9599.449022029305, "sold": "$9,763", "handed": "80", "gone": "17", "mins": "218", "alone": "21%", "calls": "131"}, "handitover": {"net": "$14,037", "netN": 14037.017048784717, "sold": "$14,314", "handed": "117", "gone": "9", "mins": "369", "alone": "5%", "calls": "131"}}, "1|2": {"never hand over": {"net": "$4,566", "netN": 4565.759759751238, "sold": "$4,566", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "130"}, "hand over on any doubt": {"net": "$12,033", "netN": 12032.639288314658, "sold": "$12,277", "handed": "130", "gone": "47", "mins": "326", "alone": "0%", "calls": "130"}, "below a fixed confidence": {"net": "$12,300", "netN": 12299.657436135945, "sold": "$12,468", "handed": "81", "gone": "16", "mins": "224", "alone": "21%", "calls": "130"}, "handitover": {"net": "$15,002", "netN": 15002.421574169144, "sold": "$15,285", "handed": "117", "gone": "7", "mins": "377", "alone": "3%", "calls": "130"}}, "1|3": {"never hand over": {"net": "$5,321", "netN": 5320.861835626626, "sold": "$5,321", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "134"}, "hand over on any doubt": {"net": "$11,652", "netN": 11652.436934094294, "sold": "$11,897", "handed": "134", "gone": "50", "mins": "326", "alone": "0%", "calls": "134"}, "below a fixed confidence": {"net": "$12,859", "netN": 12858.595098871327, "sold": "$13,021", "handed": "81", "gone": "17", "mins": "216", "alone": "28%", "calls": "134"}, "handitover": {"net": "$14,197", "netN": 14197.387410969584, "sold": "$14,472", "handed": "117", "gone": "9", "mins": "366", "alone": "5%", "calls": "134"}}, "1|4": {"never hand over": {"net": "$6,371", "netN": 6371.278284394651, "sold": "$6,371", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "137"}, "hand over on any doubt": {"net": "$11,773", "netN": 11773.308481082751, "sold": "$12,019", "handed": "137", "gone": "53", "mins": "328", "alone": "0%", "calls": "137"}, "below a fixed confidence": {"net": "$12,677", "netN": 12676.887780914376, "sold": "$12,854", "handed": "90", "gone": "20", "mins": "236", "alone": "25%", "calls": "137"}, "handitover": {"net": "$14,402", "netN": 14401.637732379619, "sold": "$14,663", "handed": "111", "gone": "9", "mins": "349", "alone": "6%", "calls": "137"}}, "2|0": {"never hand over": {"net": "$3,632", "netN": 3632.1372134000944, "sold": "$3,632", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "129"}, "hand over on any doubt": {"net": "$15,554", "netN": 15554.441469187866, "sold": "$15,869", "handed": "129", "gone": "22", "mins": "420", "alone": "0%", "calls": "129"}, "below a fixed confidence": {"net": "$13,385", "netN": 13384.62844756575, "sold": "$13,584", "handed": "83", "gone": "7", "mins": "266", "alone": "14%", "calls": "129"}, "handitover": {"net": "$17,518", "netN": 17518.313627695163, "sold": "$17,858", "handed": "128", "gone": "7", "mins": "453", "alone": "0%", "calls": "129"}}, "2|1": {"never hand over": {"net": "$4,676", "netN": 4676.480490981681, "sold": "$4,676", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "130"}, "hand over on any doubt": {"net": "$16,003", "netN": 16003.49090906125, "sold": "$16,319", "handed": "130", "gone": "24", "mins": "421", "alone": "0%", "calls": "130"}, "below a fixed confidence": {"net": "$14,150", "netN": 14150.417734147744, "sold": "$14,350", "handed": "83", "gone": "7", "mins": "266", "alone": "18%", "calls": "130"}, "handitover": {"net": "$18,218", "netN": 18218.482068626057, "sold": "$18,565", "handed": "128", "gone": "4", "mins": "462", "alone": "1%", "calls": "130"}}, "2|2": {"never hand over": {"net": "$5,263", "netN": 5263.446095311044, "sold": "$5,263", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "136"}, "hand over on any doubt": {"net": "$15,415", "netN": 15414.533017806816, "sold": "$15,741", "handed": "136", "gone": "26", "mins": "435", "alone": "0%", "calls": "136"}, "below a fixed confidence": {"net": "$15,366", "netN": 15365.99773744471, "sold": "$15,565", "handed": "82", "gone": "6", "mins": "265", "alone": "21%", "calls": "136"}, "handitover": {"net": "$17,892", "netN": 17892.460839510055, "sold": "$18,246", "handed": "133", "gone": "5", "mins": "471", "alone": "1%", "calls": "136"}}, "2|3": {"never hand over": {"net": "$6,210", "netN": 6210.107867094424, "sold": "$6,210", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "139"}, "hand over on any doubt": {"net": "$15,085", "netN": 15084.884517590097, "sold": "$15,410", "handed": "139", "gone": "29", "mins": "434", "alone": "0%", "calls": "139"}, "below a fixed confidence": {"net": "$14,921", "netN": 14920.77781175954, "sold": "$15,121", "handed": "84", "gone": "8", "mins": "267", "alone": "24%", "calls": "139"}, "handitover": {"net": "$17,638", "netN": 17637.65956103441, "sold": "$17,992", "handed": "135", "gone": "6", "mins": "473", "alone": "2%", "calls": "139"}}, "2|4": {"never hand over": {"net": "$6,948", "netN": 6947.845347811131, "sold": "$6,948", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "134"}, "hand over on any doubt": {"net": "$16,376", "netN": 16376.114577560471, "sold": "$16,696", "handed": "134", "gone": "26", "mins": "427", "alone": "0%", "calls": "134"}, "below a fixed confidence": {"net": "$15,721", "netN": 15721.05290596436, "sold": "$15,923", "handed": "85", "gone": "8", "mins": "269", "alone": "25%", "calls": "134"}, "handitover": {"net": "$18,999", "netN": 18998.77883298793, "sold": "$19,319", "handed": "119", "gone": "4", "mins": "426", "alone": "2%", "calls": "134"}}, "3|0": {"never hand over": {"net": "$3,920", "netN": 3919.7098308369177, "sold": "$3,920", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "134"}, "hand over on any doubt": {"net": "$18,982", "netN": 18981.622840338565, "sold": "$19,364", "handed": "134", "gone": "5", "mins": "510", "alone": "0%", "calls": "134"}, "below a fixed confidence": {"net": "$15,539", "netN": 15539.22663386297, "sold": "$15,756", "handed": "84", "gone": "0", "mins": "289", "alone": "12%", "calls": "134"}, "handitover": {"net": "$20,141", "netN": 20141.148169906, "sold": "$20,533", "handed": "134", "gone": "1", "mins": "522", "alone": "0%", "calls": "134"}}, "3|1": {"never hand over": {"net": "$4,046", "netN": 4045.7408404431067, "sold": "$4,046", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "127"}, "hand over on any doubt": {"net": "$18,629", "netN": 18629.0358521893, "sold": "$18,996", "handed": "127", "gone": "3", "mins": "489", "alone": "0%", "calls": "127"}, "below a fixed confidence": {"net": "$13,971", "netN": 13971.328909432088, "sold": "$14,172", "handed": "77", "gone": "0", "mins": "267", "alone": "18%", "calls": "127"}, "handitover": {"net": "$18,955", "netN": 18954.824975363874, "sold": "$19,328", "handed": "127", "gone": "0", "mins": "498", "alone": "0%", "calls": "127"}}, "3|2": {"never hand over": {"net": "$4,828", "netN": 4828.15011658643, "sold": "$4,828", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "132"}, "hand over on any doubt": {"net": "$18,333", "netN": 18333.239785735692, "sold": "$18,714", "handed": "132", "gone": "4", "mins": "508", "alone": "0%", "calls": "132"}, "below a fixed confidence": {"net": "$14,037", "netN": 14036.582323257066, "sold": "$14,247", "handed": "80", "gone": "0", "mins": "280", "alone": "21%", "calls": "132"}, "handitover": {"net": "$18,606", "netN": 18605.87612364219, "sold": "$18,994", "handed": "132", "gone": "1", "mins": "518", "alone": "0%", "calls": "132"}}, "3|3": {"never hand over": {"net": "$5,314", "netN": 5313.883220731997, "sold": "$5,314", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "135"}, "hand over on any doubt": {"net": "$19,165", "netN": 19165.43565107689, "sold": "$19,552", "handed": "135", "gone": "5", "mins": "515", "alone": "0%", "calls": "135"}, "below a fixed confidence": {"net": "$15,547", "netN": 15547.247326136921, "sold": "$15,765", "handed": "82", "gone": "1", "mins": "290", "alone": "21%", "calls": "135"}, "handitover": {"net": "$19,679", "netN": 19679.344428873912, "sold": "$20,069", "handed": "134", "gone": "2", "mins": "519", "alone": "0%", "calls": "135"}}, "3|4": {"never hand over": {"net": "$6,732", "netN": 6731.595852533163, "sold": "$6,732", "handed": "0", "gone": "0", "mins": "0", "alone": "100%", "calls": "136"}, "hand over on any doubt": {"net": "$19,657", "netN": 19657.37573109175, "sold": "$20,043", "handed": "136", "gone": "6", "mins": "515", "alone": "0%", "calls": "136"}, "below a fixed confidence": {"net": "$16,155", "netN": 16155.332700779458, "sold": "$16,370", "handed": "82", "gone": "1", "mins": "286", "alone": "23%", "calls": "136"}, "handitover": {"net": "$19,757", "netN": 19756.61801648842, "sold": "$20,118", "handed": "125", "gone": "1", "mins": "482", "alone": "1%", "calls": "136"}}}, "best": {"0|0": "handitover", "0|1": "handitover", "0|2": "handitover", "0|3": "handitover", "0|4": "handitover", "1|0": "handitover", "1|1": "handitover", "1|2": "handitover", "1|3": "handitover", "1|4": "handitover", "2|0": "handitover", "2|1": "handitover", "2|2": "handitover", "2|3": "handitover", "2|4": "handitover", "3|0": "handitover", "3|1": "handitover", "3|2": "handitover", "3|3": "handitover", "3|4": "handitover"}};
+const PICK = {people: 0, close: 2};
+
+function seg(id, labels) {
+  const host = document.getElementById(id);
+  host.innerHTML = "";
+  labels.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(PICK[id] === i));
+    b.onclick = () => { PICK[id] = i; seg(id, labels); draw(); };
+    host.appendChild(b);
+  });
+}
+
+function draw() {
+  const key = PICK.people + "|" + PICK.close;
+  const run = D.grid[key], best = D.best[key];
+  const people = D.people[PICK.people];
+  const who = people === 1 ? "1 person" : people + " people";
+
+  document.getElementById("cap").textContent =
+    who + " on the line, agent closes " + Math.round(D.close[PICK.close] * 100)
+    + "% — mean of " + D.shifts + " shifts of " + D.hours + " hours, "
+    + run["handitover"].calls + " calls a shift";
+
+  const mine = run["handitover"];
+  document.getElementById("headline").textContent =
+    "Best here: " + best + ". Under it the agent closes " + run[best].alone
+    + " of the money and " + run[best].gone + " callers hang up on hold.";
+
+  const rows = document.getElementById("rows");
+  rows.innerHTML = "";
+  D.ways.forEach(w => {
+    const r = run[w], tr = document.createElement("tr");
+    if (w === best) tr.className = "top";
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = w;
+    tr.appendChild(th);
+    [["net", ""], ["handed", ""], ["gone", "gone"], ["mins", ""], ["alone", "alone"]]
+      .forEach(([k, cls]) => {
+        const td = document.createElement("td");
+        td.textContent = r[k];
+        if (cls && !(k === "gone" && r[k] === "0")) td.className = cls;
+        tr.appendChild(td);
+      });
+    rows.appendChild(tr);
+  });
+
+  document.getElementById("note").textContent =
+    "\u201cSold, less what the people cost\u201d charges every person-minute at $0.75. "
+    + "With " + who + " on the line, handitover hands over " + mine.handed
+    + " of " + mine.calls + " calls and loses " + mine.gone + " callers on hold.";
+}
+
+seg("people", D.people.map(p => p === 1 ? "1 person" : p + " people"));
+seg("close", D.close.map(c => Math.round(c * 100) + "%"));
+draw();
+</script>
+</body>
+</html>
