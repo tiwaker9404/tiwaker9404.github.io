@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whogetsit — what each connected system is worth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..800;1,300..800&family=Kode+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e7eaee; --card:#fff; --ink:#14181d; --muted:#5c6773; --line:#c9d1da;
+    --accent:#124a73; --accent-soft:#d8e6f0; --amber:#9a6a00; --amber-soft:#f6e6c2;
+    --bad:#8c1d18;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--ink);
+       font-family:"Albert Sans",system-ui,sans-serif; font-size:17px; line-height:1.55;
+       font-variant-numeric:tabular-nums}
+  .wrap{max-width:1020px; margin:0 auto; padding:40px 22px 80px}
+  h1{font-size:clamp(29px,5vw,45px); line-height:1.05; letter-spacing:-.025em; font-weight:700; margin:0 0 14px}
+  h2{font-size:clamp(20px,3vw,26px); line-height:1.15; letter-spacing:-.015em; font-weight:650; margin:52px 0 10px}
+  p{margin:0 0 14px; max-width:68ch}
+  .lede{font-size:clamp(18px,2.3vw,21px); color:#27313b; max-width:64ch}
+  .mono{font-family:"Kode Mono",ui-monospace,monospace}
+  a{color:var(--accent)}
+
+  .panel{background:var(--card); border:1px solid var(--line); padding:20px; margin:24px 0}
+  .systems{display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:10px; margin-bottom:20px}
+  .sys{display:flex; gap:11px; align-items:flex-start; border:1px solid var(--line);
+       padding:11px 13px; cursor:pointer; background:#fdfefe; text-align:left; font:inherit;
+       color:inherit; width:100%}
+  .sys[aria-pressed=true]{border-color:var(--accent); background:var(--accent-soft)}
+  .sys .dot{width:13px; height:13px; margin-top:5px; flex:0 0 13px; border:1.5px solid var(--muted); background:#fff}
+  .sys[aria-pressed=true] .dot{background:var(--accent); border-color:var(--accent)}
+  .sys .t{font-weight:650; font-size:15.5px}
+  .sys .d{font-size:13.5px; color:var(--muted); line-height:1.35}
+  .bar-row{display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; margin:4px 0 14px}
+  .big{font-size:clamp(28px,4.4vw,40px); font-weight:700; letter-spacing:-.02em}
+  .big.good{color:var(--accent)}
+  .meter{position:relative; height:26px; background:#dfe5ec; border:1px solid var(--line); margin:4px 0 6px}
+  .meter .fill{position:absolute; left:0; top:0; bottom:0; background:var(--accent); transition:width .18s}
+  .meter-x{display:flex; justify-content:space-between; font-size:13px; color:var(--muted)}
+
+  table{border-collapse:collapse; width:100%; font-size:15px; margin-top:6px}
+  th,td{text-align:right; padding:8px 6px; border-bottom:1px solid var(--line); white-space:nowrap}
+  th:first-child,td:first-child{text-align:left; white-space:normal}
+  thead th{font-size:13px; color:var(--muted); font-weight:600; vertical-align:bottom}
+  tbody tr.hero td{background:var(--accent-soft); font-weight:600}
+  tbody tr.floor td{color:var(--muted)}
+  .scroller{overflow-x:auto}
+  .seg{display:flex; border:1px solid var(--line); width:fit-content}
+  .seg button{font:inherit; font-size:15px; background:#fff; border:0; border-right:1px solid var(--line);
+              padding:5px 13px; cursor:pointer; color:inherit}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed=true]{background:var(--accent); color:#fff}
+  label.ctl{display:block; font-size:14px; color:var(--muted); margin:0 0 7px}
+  .note{font-size:14.5px; color:var(--muted); margin-top:10px}
+  ul{margin:0 0 14px; padding-left:20px; max-width:68ch}
+  li{margin-bottom:9px}
+  footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:15px; color:var(--muted)}
+  @media (max-width:620px){
+    body{font-size:16px}
+    th,td{padding:7px 4px; font-size:14px}
+    .sys{padding:10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>The shipment landed short.<br>Which system did you need connected to allocate it?</h1>
+  <p class="lede">Six plants have a claim on one box of a long-lead part. The planner decides in an hour,
+  from a purchase-order list. The facts that would settle it sit in five other places. Turn them on and
+  watch what each one is worth.</p>
+
+  <div class="panel">
+    <div class="systems" id="systems"></div>
+
+    <div class="bar-row">
+      <span class="big good" id="cost-now"></span>
+      <span class="note" style="margin:0" id="cost-note"></span>
+    </div>
+    <div class="meter"><div class="fill" id="fill"></div></div>
+    <div class="meter-x">
+      <span id="x-left"></span>
+      <span id="x-right"></span>
+    </div>
+
+    <div style="margin-top:22px">
+      <label class="ctl" for="tight">How short the shipments are</label>
+      <div class="seg" id="tight"></div>
+    </div>
+
+    <div class="scroller">
+      <table>
+        <thead><tr><th>ten months, 60 short shipments each</th><th>systems it needs</th>
+          <th>cost of downtime</th><th>lines down</th><th>units wasted</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="note">A wasted unit is one given to a line that would not have stopped anyway. Splitting a
+    short shipment evenly is the worst row on the table and the most common thing to do, because half a
+    gearbox does not run a line.</div>
+  </div>
+
+  <h2>The order to connect them in</h2>
+  <p>Each step is the best next connection, at the middle setting. The first three are worth roughly half as
+  much last as they are first, so they are partly substitutes: each of them is mostly a way of finding out
+  that a line is not as desperate as its purchase order says.</p>
+
+  <div class="scroller">
+    <table>
+      <thead><tr><th>step</th><th>system</th><th>cost after it</th><th>it saved</th>
+        <th>worth as the first</th><th>worth as the last</th><th>months it cost money</th></tr></thead>
+      <tbody id="order"></tbody>
+    </table>
+  </div>
+  <p class="note">The fifth connector is worth about a thirteenth of the first, and loses money in two of the
+  ten months. That is an argument for stopping, not for finishing the set.</p>
+
+  <h2>What cannot be integrated</h2>
+  <p>With all five in, a sixth of the money is still on the floor, and none of it is in another system.</p>
+
+  <div class="scroller">
+    <table>
+      <thead><tr><th>what the planner has</th><th>cost of downtime</th><th>still to win</th></tr></thead>
+      <tbody id="left"></tbody>
+    </table>
+  </div>
+  <p id="padding-note" class="note"></p>
+
+  <h2>What this does not show</h2>
+  <ul>
+    <li><b>Hindsight is reachable here, and that is a property of the model.</b> Given every system, the real
+    downtime rate and unpadded orders, this rule hits the floor exactly, because serving whole claims in
+    value order is optimal when every claim is worth what it says. Real allocations have contracts,
+    penalties, politics and partial shipments that break that.</li>
+    <li><b>A system is modelled as one clean fact.</b> Connecting a real maintenance system does not hand you
+    "there is a spare on the shelf" as a yes or no. So these are upper bounds on what each connector is
+    worth, and the ordering is the part worth keeping.</li>
+    <li><b>A claim is all or nothing.</b> Half the units buys nothing. Right for a gearbox, wrong for
+    consumables, and it is what makes the even split look so bad.</li>
+    <li><b>Ten months is a small sample.</b> On one single month the launch schedule looked actively
+    harmful. It is not; it is worth money in nine months of ten.</li>
+    <li><b>Everything here is invented.</b> The plants, parts, downtime rates, order padding, spare rates and
+    delivery times are settings in a file. No company's data was used and nothing here is operational
+    advice.</li>
+    <li><b>There is no AI in it.</b> It is arithmetic over a simulator, 22 tests, and a page that does no
+    sums of its own: every figure above was computed in Python and written into the file.</li>
+  </ul>
+
+  <footer>Built by Ashwin.</footer>
+</div>
+
+<script>
+const DATA = {"systems":["erp","maintenance","engineering","supply","launch"],"system_name":{"erp":"ERP purchase orders","maintenance":"maintenance system","engineering":"engineering documents","supply":"supply chain platform","launch":"plant launch schedule","costing":"what an hour of that line is really worth"},"reveals":{"erp":"when each line says it wants the part, and how big the plant is","maintenance":"whether a redundant unit is already on the shelf","engineering":"whether an approved substitute part exists","supply":"whether a delivery is already on its way","launch":"whether the line is in production or still being commissioned"},"tightness":[0.4,0.55,0.75],"dp":{"cost":0,"lines":1,"wasted":1,"share":0},"settings":{"0.40|none":{"cost":7060922,"lines":79,"wasted":184.4},"0.40|erp":{"cost":6291826,"lines":77.2,"wasted":153.1},"0.40|maintenance":{"cost":6070536,"lines":70.2,"wasted":147.5},"0.40|engineering":{"cost":6083914,"lines":73.3,"wasted":153.2},"0.40|supply":{"cost":6878163,"lines":78.5,"wasted":180.9},"0.40|launch":{"cost":6653145,"lines":85,"wasted":182.6},"0.40|erp+maintenance":{"cost":5081700,"lines":65.8,"wasted":109.6},"0.40|erp+engineering":{"cost":5299340,"lines":71.3,"wasted":126},"0.40|erp+supply":{"cost":5995561,"lines":75.3,"wasted":146},"0.40|erp+launch":{"cost":5840030,"lines":81,"wasted":152.6},"0.40|maintenance+engineering":{"cost":5138570,"lines":64.7,"wasted":115.9},"0.40|maintenance+supply":{"cost":5833530,"lines":69.3,"wasted":141.5},"0.40|maintenance+launch":{"cost":5645812,"lines":76.7,"wasted":145.8},"0.40|engineering+supply":{"cost":5867247,"lines":72.5,"wasted":148},"0.40|engineering+launch":{"cost":5560359,"lines":78.2,"wasted":151.6},"0.40|supply+launch":{"cost":6417223,"lines":84.5,"wasted":179.9},"0.40|erp+maintenance+engineering":{"cost":4181013,"lines":59.3,"wasted":82.7},"0.40|erp+maintenance+supply":{"cost":4875959,"lines":65,"wasted":103.9},"0.40|erp+maintenance+launch":{"cost":4721164,"lines":70.3,"wasted":112},"0.40|erp+engineering+supply":{"cost":4994290,"lines":68.6,"wasted":117.4},"0.40|erp+engineering+launch":{"cost":4800707,"lines":73.4,"wasted":125.3},"0.40|erp+supply+launch":{"cost":5592983,"lines":79.9,"wasted":149.1},"0.40|maintenance+engineering+supply":{"cost":4912839,"lines":63.3,"wasted":109.2},"0.40|maintenance+engineering+launch":{"cost":4518911,"lines":69.3,"wasted":115.7},"0.40|maintenance+supply+launch":{"cost":5393494,"lines":75.7,"wasted":141.7},"0.40|engineering+supply+launch":{"cost":5351343,"lines":77.3,"wasted":147.6},"0.40|erp+maintenance+engineering+supply":{"cost":4011294,"lines":57.7,"wasted":74.6},"0.40|erp+maintenance+engineering+launch":{"cost":3720574,"lines":61.9,"wasted":83.1},"0.40|erp+maintenance+supply+launch":{"cost":4557360,"lines":69.3,"wasted":107.9},"0.40|erp+engineering+supply+launch":{"cost":4493900,"lines":71.2,"wasted":117.6},"0.40|maintenance+engineering+supply+launch":{"cost":4378306,"lines":68.6,"wasted":112.7},"0.40|erp+maintenance+engineering+supply+launch":{"cost":3544718,"lines":60.4,"wasted":76.3},"0.55|none":{"cost":5295269,"lines":61.6,"wasted":257},"0.55|erp":{"cost":4042519,"lines":54.3,"wasted":208.8},"0.55|maintenance":{"cost":4073722,"lines":49.4,"wasted":199.6},"0.55|engineering":{"cost":4163588,"lines":54.3,"wasted":213.2},"0.55|supply":{"cost":4905822,"lines":59.2,"wasted":246.5},"0.55|launch":{"cost":4694604,"lines":70.3,"wasted":257.8},"0.55|erp+maintenance":{"cost":2946975,"lines":43.9,"wasted":159.5},"0.55|erp+engineering":{"cost":3098589,"lines":47.9,"wasted":173.1},"0.55|erp+supply":{"cost":3688724,"lines":52.7,"wasted":200.7},"0.55|erp+launch":{"cost":3619719,"lines":60.5,"wasted":212.1},"0.55|maintenance+engineering":{"cost":2901054,"lines":41.7,"wasted":160.7},"0.55|maintenance+supply":{"cost":3796738,"lines":48.4,"wasted":189.9},"0.55|maintenance+launch":{"cost":3507813,"lines":56.8,"wasted":201.9},"0.55|engineering+supply":{"cost":3699457,"lines":51.8,"wasted":202.7},"0.55|engineering+launch":{"cost":3590878,"lines":60.9,"wasted":212.9},"0.55|supply+launch":{"cost":4321249,"lines":67,"wasted":244.1},"0.55|erp+maintenance+engineering":{"cost":2141731,"lines":36,"wasted":128.5},"0.55|erp+maintenance+supply":{"cost":2813132,"lines":42.6,"wasted":152},"0.55|erp+maintenance+launch":{"cost":2614511,"lines":48.8,"wasted":164.9},"0.55|erp+engineering+supply":{"cost":2714546,"lines":45.1,"wasted":164.3},"0.55|erp+engineering+launch":{"cost":2742102,"lines":51.3,"wasted":170.6},"0.55|erp+supply+launch":{"cost":3435471,"lines":58.7,"wasted":203.1},"0.55|maintenance+engineering+supply":{"cost":2705410,"lines":40.6,"wasted":154.3},"0.55|maintenance+engineering+launch":{"cost":2477522,"lines":47.1,"wasted":166.2},"0.55|maintenance+supply+launch":{"cost":3273922,"lines":54.3,"wasted":190.1},"0.55|engineering+supply+launch":{"cost":3242577,"lines":58.3,"wasted":206.9},"0.55|erp+maintenance+engineering+supply":{"cost":1973125,"lines":34.4,"wasted":123.3},"0.55|erp+maintenance+engineering+launch":{"cost":1914854,"lines":39.1,"wasted":131.9},"0.55|erp+maintenance+supply+launch":{"cost":2524664,"lines":46.8,"wasted":155.6},"0.55|erp+engineering+supply+launch":{"cost":2506704,"lines":49.2,"wasted":164.1},"0.55|maintenance+engineering+supply+launch":{"cost":2368419,"lines":45.8,"wasted":161.7},"0.55|erp+maintenance+engineering+supply+launch":{"cost":1819870,"lines":37.6,"wasted":126.3},"0.75|none":{"cost":3890441,"lines":43,"wasted":360.7},"0.75|erp":{"cost":2797523,"lines":38.5,"wasted":309.1},"0.75|maintenance":{"cost":2928731,"lines":32.2,"wasted":298.8},"0.75|engineering":{"cost":2528532,"lines":32.8,"wasted":300.1},"0.75|supply":{"cost":3563295,"lines":40.8,"wasted":347.4},"0.75|launch":{"cost":3094066,"lines":51.2,"wasted":354},"0.75|erp+maintenance":{"cost":2064066,"lines":28.1,"wasted":261.8},"0.75|erp+engineering":{"cost":1731702,"lines":28.1,"wasted":261.1},"0.75|erp+supply":{"cost":2564458,"lines":37,"wasted":295.5},"0.75|erp+launch":{"cost":2289806,"lines":45.1,"wasted":314.7},"0.75|maintenance+engineering":{"cost":1718899,"lines":23.4,"wasted":255.1},"0.75|maintenance+supply":{"cost":2548598,"lines":29.3,"wasted":286.4},"0.75|maintenance+launch":{"cost":2320193,"lines":39,"wasted":298.3},"0.75|engineering+supply":{"cost":2233846,"lines":30.6,"wasted":290.7},"0.75|engineering+launch":{"cost":2020985,"lines":41,"wasted":305.6},"0.75|supply+launch":{"cost":2841844,"lines":48.5,"wasted":342.6},"0.75|erp+maintenance+engineering":{"cost":1283835,"lines":20.2,"wasted":228.9},"0.75|erp+maintenance+supply":{"cost":1776340,"lines":25.8,"wasted":250.9},"0.75|erp+maintenance+launch":{"cost":1694472,"lines":34.1,"wasted":268},"0.75|erp+engineering+supply":{"cost":1487277,"lines":25.6,"wasted":249.3},"0.75|erp+engineering+launch":{"cost":1421607,"lines":33.8,"wasted":266.8},"0.75|erp+supply+launch":{"cost":2052484,"lines":42.1,"wasted":300.5},"0.75|maintenance+engineering+supply":{"cost":1490214,"lines":21.5,"wasted":250.4},"0.75|maintenance+engineering+launch":{"cost":1340755,"lines":29.9,"wasted":264.5},"0.75|maintenance+supply+launch":{"cost":1993040,"lines":35.5,"wasted":288},"0.75|engineering+supply+launch":{"cost":1770860,"lines":38.7,"wasted":296.9},"0.75|erp+maintenance+engineering+supply":{"cost":1027548,"lines":17.6,"wasted":220.1},"0.75|erp+maintenance+engineering+launch":{"cost":1017873,"lines":24.5,"wasted":233.9},"0.75|erp+maintenance+supply+launch":{"cost":1460078,"lines":30.9,"wasted":257.4},"0.75|erp+engineering+supply+launch":{"cost":1180930,"lines":30.1,"wasted":253.5},"0.75|maintenance+engineering+supply+launch":{"cost":1166361,"lines":28.4,"wasted":260.5},"0.75|erp+maintenance+engineering+supply+launch":{"cost":800968,"lines":22.1,"wasted":224.6}},"fixed":{"0.40":{"fair_split":{"cost":11802740,"lines":131.6,"wasted":201.1},"first_come":{"cost":7668602,"lines":94.3,"wasted":131.3},"biggest_plant":{"cost":9400589,"lines":112.1,"wasted":182.2},"hindsight":2440953,"units":388,"needed":968},"0.55":{"fair_split":{"cost":10862874,"lines":120.9,"wasted":276.9},"first_come":{"cost":5489521,"lines":71.7,"wasted":189.1},"biggest_plant":{"cost":7657770,"lines":93.5,"wasted":239.7},"hindsight":1033706,"units":528,"needed":958},"0.75":{"fair_split":{"cost":8704612,"lines":94.2,"wasted":391.1},"first_come":{"cost":4420387,"lines":55.2,"wasted":284.9},"biggest_plant":{"cost":5733330,"lines":70.7,"wasted":335.1},"hindsight":216200,"units":746,"needed":994}},"left":{"0.40":[{"what":"Nothing connected","cost":7060922},{"what":"All five systems","cost":3544718},{"what":"and the real downtime rate for each line","cost":3264993},{"what":"and orders dated when the line really stops","cost":3242538},{"what":"and orders asking for what the line really needs","cost":2880745},{"what":"All of it, which is what hindsight spends","cost":2440953}],"0.55":[{"what":"Nothing connected","cost":5295269},{"what":"All five systems","cost":1819870},{"what":"and the real downtime rate for each line","cost":1723565},{"what":"and orders dated when the line really stops","cost":1573188},{"what":"and orders asking for what the line really needs","cost":1274332},{"what":"All of it, which is what hindsight spends","cost":1033706}],"0.75":[{"what":"Nothing connected","cost":3890441},{"what":"All five systems","cost":800968},{"what":"and the real downtime rate for each line","cost":756992},{"what":"and orders dated when the line really stops","cost":627325},{"what":"and orders asking for what the line really needs","cost":328178},{"what":"All of it, which is what hindsight spends","cost":216200}]},"marginal":[{"system":"erp","name":"ERP purchase orders","first":1252750,"last":548549,"low":183139,"high":971325,"bad_months":0},{"system":"maintenance","name":"maintenance system","first":1221547,"last":686834,"low":266390,"high":1203226,"bad_months":0},{"system":"engineering","name":"engineering documents","first":1131681,"last":704794,"low":142305,"high":1554093,"bad_months":0},{"system":"supply","name":"supply chain platform","first":389447,"last":94983,"low":-64627,"high":312796,"bad_months":2},{"system":"launch","name":"plant launch schedule","first":600666,"last":153255,"low":-32341,"high":415343,"bad_months":1}],"order":[{"step":1,"system":"erp","name":"ERP purchase orders","cost":4042519,"saved":1252750},{"step":2,"system":"maintenance","name":"maintenance system","cost":2946975,"saved":1095544},{"step":3,"system":"engineering","name":"engineering documents","cost":2141731,"saved":805244},{"step":4,"system":"launch","name":"plant launch schedule","cost":1914854,"saved":226877},{"step":5,"system":"supply","name":"supply chain platform","cost":1819870,"saved":94984}]};
+const state = {on: new Set(DATA.systems), tight: 0.55};
+
+function F(n, dp){ return Number(n).toLocaleString('en-US',
+  {minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function money(n){ return '$' + F(Math.round(n), 0); }
+function tkey(){ return state.tight.toFixed(2); }
+function subkey(set){
+  const picked = DATA.systems.filter(s => set.has(s));
+  return tkey() + '|' + (picked.join('+') || 'none');
+}
+
+function drawSystems(){
+  document.getElementById('systems').innerHTML = DATA.systems.map(s => `
+    <button class="sys" data-s="${s}" aria-pressed="${state.on.has(s)}">
+      <span class="dot"></span>
+      <span><span class="t">${DATA.system_name[s]}</span><br>
+      <span class="d">tells you ${DATA.reveals[s]}</span></span>
+    </button>`).join('');
+  document.querySelectorAll('.sys').forEach(b => b.addEventListener('click', () => {
+    const s = b.dataset.s;
+    if (state.on.has(s)) state.on.delete(s); else state.on.add(s);
+    b.setAttribute('aria-pressed', state.on.has(s));
+    draw();
+  }));
+}
+
+function drawTight(){
+  const el = document.getElementById('tight');
+  const words = {'0.40':'very short, 40% of what is needed',
+                 '0.55':'short, 55%', '0.75':'a little short, 75%'};
+  el.innerHTML = DATA.tightness.map(t =>
+    `<button data-t="${t}" aria-pressed="${t === state.tight}">${words[t.toFixed(2)]}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    state.tight = Number(b.dataset.t);
+    el.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+    draw();
+  }));
+}
+
+function draw(){
+  const dp = DATA.dp;
+  const fixed = DATA.fixed[tkey()];
+  const now = DATA.settings[subkey(state.on)];
+  const nothing = DATA.settings[tkey() + '|none'];
+  const floor = fixed.hindsight;
+  const span = nothing.cost - floor;
+
+  document.getElementById('cost-now').textContent = money(now.cost);
+  const n = state.on.size;
+  document.getElementById('cost-note').textContent =
+    n === 0 ? 'with nothing connected but the claim list'
+            : `with ${n} ${n === 1 ? 'system' : 'systems'} connected, down from ${money(nothing.cost)}`;
+  const captured = 100 * (nothing.cost - now.cost) / span;
+  document.getElementById('fill').style.width =
+    Math.max(0, Math.min(100, captured)).toFixed(2) + '%';
+  document.getElementById('x-left').textContent =
+    `${F(captured, 0)}% of what there was to win`;
+  document.getElementById('x-right').textContent =
+    `${money(nothing.cost)} connecting nothing, ${money(floor)} with hindsight`;
+
+  const rows = [
+    ['Everyone gets the same share', 'none', fixed.fair_split, false],
+    ['Biggest plant first', 'ERP', fixed.biggest_plant, false],
+    ['Oldest purchase order first', 'ERP', fixed.first_come, false],
+    ['Most downtime avoided per unit', n === 0 ? 'none' : `${n} of 5`, now, true],
+  ];
+  document.getElementById('rows').innerHTML = rows.map(([name, need, r, hero]) => `
+    <tr${hero ? ' class="hero"' : ''}><td>${name}</td><td>${need}</td>
+    <td>${money(r.cost)}</td><td>${F(r.lines, dp.lines)}</td><td>${F(r.wasted, dp.wasted)}</td></tr>`).join('')
+    + `<tr class="floor"><td>What hindsight would have spent</td><td>&mdash;</td>
+       <td>${money(floor)}</td><td>&mdash;</td><td>&mdash;</td></tr>`;
+
+  const left = DATA.left[tkey()];
+  const bottom = left[left.length - 1].cost;
+  document.getElementById('left').innerHTML = left.map((r, i) => `
+    <tr${i === 1 ? ' class="hero"' : ''}><td>${r.what}</td><td>${money(r.cost)}</td>
+    <td>${i === left.length - 1 ? '&mdash;' : money(r.cost - bottom)}</td></tr>`).join('');
+
+  const all5 = left[1].cost, qty = left[4].cost, dates = left[3].cost, rate = left[2].cost;
+  document.getElementById('padding-note').textContent =
+    `The largest single piece left is that buyers pad the quantity they ask for, worth ${money(all5 - qty)} `
+    + `a month, more than honest dates (${money(all5 - dates)}) and the real downtime rate `
+    + `(${money(all5 - rate)}) together. That is a conversation with the buyers, not a connector.`;
+}
+
+function drawOrder(){
+  const byName = {};
+  DATA.marginal.forEach(m => byName[m.system] = m);
+  document.getElementById('order').innerHTML = DATA.order.map(o => {
+    const m = byName[o.system];
+    return `<tr><td>${o.step}</td><td>${o.name}</td><td>${money(o.cost)}</td>
+      <td>${money(o.saved)}</td><td>${money(m.first)}</td><td>${money(m.last)}</td>
+      <td>${m.bad_months} of 10</td></tr>`;
+  }).join('');
+}
+
+drawSystems();
+drawTight();
+drawOrder();
+draw();
+</script>
+</body>
+</html>
