@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ranout — the credits and the promise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Lekton:wght@400;700&family=Ysabeau+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#efecef;
+  --panel:#f8f6f8;
+  --ink:#1c1119;
+  --soft:#5f5260;
+  --rule:#d6cfd6;
+  --wine:#4a2545;
+  --wine-soft:#8d6186;
+  --warn:#a8641c;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font-family:'Alegreya Sans',system-ui,sans-serif;font-size:18px;
+  line-height:1.55;font-variant-numeric:tabular-nums;
+}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px;}
+h1,h2{font-family:'Ysabeau SC',serif;font-weight:700;line-height:1.05;
+  margin:0;letter-spacing:.01em;}
+
+.top{background:var(--wine);color:#f3eef2;padding:17px 0;}
+.top .wrap{display:flex;align-items:baseline;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;}
+.mark{font-family:'Ysabeau SC',serif;font-size:25px;font-weight:700;}
+.standfirst{font-family:'Lekton',monospace;font-size:14px;opacity:.82;}
+
+.hero{padding:54px 0 34px;}
+.hero h1{font-size:clamp(36px,6vw,64px);max-width:17ch;}
+.hero p{max-width:60ch;margin:20px 0 0;color:var(--soft);}
+
+.panel{background:var(--panel);border:1px solid var(--rule);margin:36px 0 52px;}
+.panel-head{padding:19px 24px;border-bottom:1px solid var(--rule);}
+.panel-head h2{font-size:28px;}
+.panel-head p{margin:7px 0 0;color:var(--soft);font-size:16px;max-width:62ch;}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);
+  border-bottom:1px solid var(--rule);}
+.control{padding:15px 22px;border-right:1px solid var(--rule);}
+.control:last-child{border-right:0;}
+.control h3{font-family:'Lekton',monospace;font-size:13px;font-weight:400;
+  color:var(--soft);margin:0 0 9px;}
+.seg{display:flex;flex-wrap:wrap;gap:5px;}
+.seg button{font-family:'Alegreya Sans',sans-serif;font-size:16px;
+  font-variant-numeric:tabular-nums;padding:6px 12px;
+  border:1px solid var(--rule);background:#fff;color:var(--ink);
+  cursor:pointer;line-height:1.2;border-radius:2px;}
+.seg button:hover{border-color:var(--wine);}
+.seg button[aria-pressed="true"]{background:var(--wine);
+  border-color:var(--wine);color:#f3eef2;}
+.seg button:focus-visible{outline:3px solid var(--warn);outline-offset:2px;}
+
+.readout{padding:22px 24px 26px;}
+.headline{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap;}
+.headline .big{font-family:'Ysabeau SC',serif;font-size:clamp(38px,6.5vw,60px);
+  font-weight:700;line-height:1;}
+.headline .per{color:var(--soft);font-size:16px;}
+.verdict{margin:11px 0 0;max-width:64ch;}
+
+.chart{margin:26px 0 0;}
+.bars{display:flex;align-items:flex-end;gap:2px;height:170px;
+  border-bottom:1px solid var(--ink);}
+.bars .col{flex:1;position:relative;height:100%;display:flex;
+  flex-direction:column;justify-content:flex-end;}
+.bars .left{background:var(--wine-soft);width:100%;}
+.bars .miss{background:var(--warn);width:100%;}
+.axis{display:flex;justify-content:space-between;margin-top:7px;
+  font-family:'Lekton',monospace;font-size:12px;color:var(--soft);}
+.ckey{display:flex;flex-wrap:wrap;gap:4px 20px;margin:13px 0 0;font-size:16px;
+  color:var(--soft);}
+.ckey span{display:flex;align-items:center;gap:7px;}
+.ckey i{width:11px;height:11px;display:inline-block;}
+
+.tscroll{overflow-x:auto;margin:24px 0 0;}
+table{border-collapse:collapse;width:100%;min-width:300px;font-size:16px;}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);}
+th:first-child,td:first-child{text-align:left;}
+thead th{font-family:'Lekton',monospace;font-size:13px;font-weight:400;
+  color:var(--soft);}
+tbody th{font-weight:400;}
+
+section{padding:10px 0 44px;}
+section h2{font-size:31px;margin-bottom:14px;}
+section p{max-width:64ch;}
+section p+p{margin-top:14px;}
+.caution{border-left:4px solid var(--wine);padding-left:17px;}
+footer{border-top:1px solid var(--ink);padding:24px 0 56px;color:var(--soft);
+  font-size:16px;}
+footer p{max-width:68ch;}
+code{font-family:'Lekton',monospace;font-size:15px;background:#e3dde3;
+  padding:1px 5px;}
+
+@media (max-width:680px){
+  body{font-size:17px;}
+  .controls{grid-template-columns:1fr;}
+  .control{border-right:0;border-bottom:1px solid var(--rule);}
+  .control:last-child{border-bottom:0;}
+  .bars{height:130px;}
+  th,td{padding:7px 5px;font-size:15px;}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bars .left,.bars .miss{transition:height .2s ease;}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <div class="mark">ranout</div>
+  <div class="standfirst">a pod stops when the credits do</div>
+</div></div>
+
+<div class="wrap">
+
+<div class="hero">
+  <h1>The trade it cannot afford is the one that keeps the promise.</h1>
+  <p>A pod is told two things: the most the customer is willing to lose,
+  and the hard rules they want kept. Honouring either costs credits, and so
+  does the watching that notices one is about to break. They come out of
+  the same pot. Below is a year of <span id="m-pods">—</span> pods and what
+  is left in that pot, week by week, averaged over
+  <span id="m-firms">—</span> made-up firms because one firm on its own is
+  noisy.</p>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Spend the budget</h2>
+    <p>Every pod starts with about <span id="m-budget">—</span> credits.
+    Each figure is computed from the simulation, not interpolated.</p>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <h3>how often it looks</h3>
+      <div class="seg" id="c-look" role="group" aria-label="watching"></div>
+    </div>
+    <div class="control">
+      <h3>held back for the exit</h3>
+      <div class="seg" id="c-res" role="group" aria-label="reserve"></div>
+    </div>
+    <div class="control">
+      <h3>asks the customer for more</h3>
+      <div class="seg" id="c-ask" role="group" aria-label="top-up"></div>
+    </div>
+  </div>
+
+  <div class="readout">
+    <div class="headline">
+      <div class="big" id="r-total">—</div>
+      <div class="per">credits used, plus the loss below the limit the
+        customer set, plus the weeks outside their rules</div>
+    </div>
+    <p class="verdict" id="r-verdict">—</p>
+
+    <div class="chart">
+      <div class="bars" id="r-bars"></div>
+      <div class="axis"><span>week 1</span><span>13</span><span>26</span>
+        <span>39</span><span>52</span></div>
+      <div class="ckey">
+        <span><i style="background:var(--wine-soft)"></i>credits left in the
+          pot</span>
+        <span><i style="background:var(--warn)"></i>exits the pod could not
+          afford</span>
+      </div>
+    </div>
+
+    <div class="tscroll"><table id="t-quarters">
+      <thead><tr><th>quarter</th><th>exits it could not afford</th>
+        <th>pods with nothing left</th><th>credits left</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <div class="tscroll"><table id="t-split">
+      <thead><tr><th>the bill</th><th>credits used</th><th>below the limit</th>
+        <th>outside the rules</th><th>pods breached</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</div>
+
+<section>
+  <h2>A reserve scores perfectly and leaves the customer worse off</h2>
+  <p>Set the reserve to 20% and the exits the pod could not afford go to
+  zero. That is the number an operations team would put on a dashboard, and
+  it is as good as it can be. Now read the breach line. It goes
+  <em>up</em>.</p>
+  <p>The credits fenced off for the emergency were the ones that paid for
+  noticing. The pod can always act and it finds out later, so what it finally
+  acts on is a deeper loss. Two measures of the same policy point in opposite
+  directions, and the one that is easy to count is the one that is wrong.</p>
+  <p>One caution about reading a single number off this page: the spread
+  between firms is wide. On one of the four, a 20% reserve raises the breach
+  bill by 4%; on another, by 52%. The direction holds in all four, the size
+  does not, and that is why every figure here is an average rather than a
+  run that happened to look convincing.</p>
+  <p>The same shape is in the calendar. Pods do not run dry because the
+  market fell; they run dry because it is November. Whether the limit a
+  customer set is honoured depends on which month their drawdown lands in,
+  which is not something any customer could work out from the product.</p>
+</section>
+
+<section>
+  <h2>What this leaves out</h2>
+  <p class="caution">Nothing here is real, and none of it is about
+  investing. No real market, security, price, return, customer, portfolio,
+  rule or price list. Every number is invented, including the ones the
+  conclusions rest on. Pods are independent, so the model cannot see the
+  thing that should worry an operator most — every pod in the book needing
+  its exit in the same hour. Credits drain smoothly, with no bursts. A
+  breach is priced as a single number.</p>
+  <p>This is a model of a work queue with a budget. It is not financial,
+  investment, brokerage, trading or compliance advice, and it is not a claim
+  about how any real product behaves.</p>
+</section>
+
+<footer><div>
+  <p><strong>ranout</strong> — about 300 lines of Python, 22 tests and a
+  benchmark. One test correlates 4,000 pairs of random draws and fails above
+  0.05, because <code>zlib.crc32</code> is linear and salted draws come out
+  correlated. Another records a claim first tested against a single run when
+  the finding was an average across four, and rewritten rather than
+  tuned.</p>
+</div></footer>
+
+</div>
+
+<script>
+const D = {"firms":4,"pods":900,"weeks":52,"budget":240,"looks":[{"every":1,"label":"weekly"},{"every":2,"label":"fortnightly"},{"every":4,"label":"monthly"},{"every":13,"label":"quarterly"}],"reserves":[0,10,20,30],"asks":[{"at":0,"label":"never"},{"at":25,"label":"at 25% left"},{"at":2,"label":"at 2% left"}],"grid":{"1|0|0":{"total":646287,"credits":174327,"breach":335918,"rules":136042,"missed":282,"breached":300,"topups":0,"blind":6864,"left":[247635,243688,239879,236036,232205,228206,224392,220573,216804,212863,208945,204380,200498,196556,192748,189032,185315,181630,177921,174272,170542,166764,163216,159675,156149,152662,149202,145586,142012,138627,135070,131793,128227,125069,121399,117976,114933,111911,108832,105938,103242,100638,98143,95636,92760,90355,88069,85794,83593,81457,79236,77163],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,4,4,5,6,8,10,10,12,12,13,13,13,13,13,16,16,16,16,16,16,18,18],"quarters":[{"missed":0,"broke":14,"left":200498},{"missed":6,"broke":96,"left":152662},{"missed":78,"broke":270,"left":108832},{"missed":198,"broke":438,"left":77163}]},"1|0|25":{"total":298442,"credits":204863,"breach":93362,"rules":217,"missed":1,"breached":260,"topups":709,"blind":14,"left":[247635,243688,239879,236036,232205,228206,224452,220721,217128,213359,209637,205438,202101,198836,195772,192766,189746,186818,184155,181668,179254,177132,174452,172342,170410,168333,166325,164261,162567,160758,158768,157035,155276,154011,151977,149905,148163,146123,144567,143417,142463,141213,140296,138990,137084,136533,135718,134578,133924,133405,132242,131707],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":5,"left":202101},{"missed":0,"broke":1,"left":168333},{"missed":0,"broke":3,"left":144567},{"missed":0,"broke":0,"left":131707}]},"1|0|2":{"total":433157,"credits":193230,"breach":189432,"rules":50495,"missed":88,"breached":280,"topups":340,"blind":2686,"left":[247635,243688,239879,236036,232205,228206,224392,220573,216804,212863,208945,204410,200557,196763,193035,189399,185845,182289,178763,175315,171844,168397,165112,161969,158703,155647,152752,149778,146874,144018,141320,138632,136042,133659,130876,128386,126070,124003,121749,120064,118524,117094,115171,113411,111175,109570,108119,106423,104549,102963,100878,99089],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,2,2,3,2,3,3,4,5,5,6,6,5,3,3,2,1,4,4,4,3,2,2,3,4],"quarters":[{"missed":0,"broke":14,"left":200557},{"missed":5,"broke":71,"left":155647},{"missed":42,"broke":131,"left":121749},{"missed":40,"broke":148,"left":99089}]},"1|10|0":{"total":696689,"credits":167145,"breach":358995,"rules":170549,"missed":10,"breached":305,"topups":0,"blind":8522,"left":[247635,243688,239879,236036,232205,228207,224395,220578,216811,212874,208959,204406,200559,196638,192859,189176,185494,181852,178187,174588,170911,167208,163757,160321,156901,153535,150204,146727,143316,140084,136717,133631,130257,127316,123863,120700,117927,115163,112369,109759,107336,104984,102741,100506,97945,95819,93809,91817,89891,88029,86114,84345],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":12,"left":200559},{"missed":3,"broke":24,"left":153535},{"missed":3,"broke":29,"left":112369},{"missed":3,"broke":29,"left":84345}]},"1|10|25":{"total":298497,"credits":204869,"breach":93361,"rules":268,"missed":0,"breached":260,"topups":846,"blind":12,"left":[247635,243688,239879,236036,232205,228267,224544,220934,217401,213749,210356,206484,203392,200277,197721,194891,192409,190168,188104,186004,184065,182155,180077,178629,177357,175760,174322,173038,171524,170615,168925,167613,165552,164345,162163,160121,159609,158260,156856,155887,154482,153892,153548,152932,151236,150474,150258,149510,148886,148216,148194,148141],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":1,"left":203392},{"missed":0,"broke":0,"left":175760},{"missed":0,"broke":1,"left":156856},{"missed":0,"broke":0,"left":148141}]},"1|10|2":{"total":391725,"credits":192900,"breach":147655,"rules":51170,"missed":2,"breached":274,"topups":434,"blind":2796,"left":[247635,243688,239879,236036,232205,228207,224395,220578,216811,212964,209105,204694,200979,197164,193599,190065,186622,183293,179958,176760,173327,170201,167253,164630,161470,158754,156271,153563,150917,148700,146102,144018,141773,139791,137411,135652,134108,132180,130508,129063,127357,125728,124209,122738,120591,119021,117527,116216,114823,113260,111668,110640],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":10,"left":200979},{"missed":0,"broke":9,"left":158754},{"missed":0,"broke":12,"left":130508},{"missed":0,"broke":12,"left":110640}]},"1|20|0":{"total":845183,"credits":157895,"breach":466152,"rules":221135,"missed":0,"breached":316,"topups":0,"blind":10608,"left":[247635,243688,239879,236036,232206,228210,224398,220587,216831,212904,209011,204476,200651,196773,193044,189408,185776,182193,178598,175090,171555,167975,164642,161341,158082,154904,151751,148483,145312,142333,139234,136399,133325,130670,127604,124792,122335,119885,117404,115095,112988,110962,109027,107131,104949,103160,101479,99821,98209,96662,95075,93594],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":1,"left":200651},{"missed":0,"broke":1,"left":154904},{"missed":0,"broke":1,"left":117404},{"missed":0,"broke":1,"left":93594}]},"1|20|25":{"total":298594,"credits":204852,"breach":93361,"rules":381,"missed":0,"breached":260,"topups":1010,"blind":14,"left":[247635,243688,239879,236066,232295,228417,224751,221261,217877,214615,211405,207865,205400,202941,200628,198610,197089,195658,193924,192694,191684,190766,189768,188949,187946,186707,185990,184676,183553,182434,180804,180093,178361,177183,175484,173563,173173,171977,171206,170147,169277,169016,168794,169619,168313,168332,168029,168301,167949,167820,167409,167777],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":205400},{"missed":0,"broke":0,"left":186707},{"missed":0,"broke":0,"left":171206},{"missed":0,"broke":0,"left":167777}]},"1|20|2":{"total":458387,"credits":190911,"breach":198656,"rules":68819,"missed":0,"breached":278,"topups":517,"blind":3254,"left":[247635,243688,239879,236036,232206,228210,224398,220587,216831,212934,209068,204622,201211,197698,194230,190874,187457,184226,181123,178164,175222,172192,169888,167328,164768,162739,160599,158108,156357,154739,152767,150889,149029,148061,146613,145037,143619,141823,139837,138609,137483,136022,134700,133673,131717,130309,129563,128139,126357,125406,124006,122619],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":1,"left":201211},{"missed":0,"broke":0,"left":162739},{"missed":0,"broke":0,"left":139837},{"missed":0,"broke":0,"left":122619}]},"1|30|0":{"total":1031124,"credits":146620,"breach":604679,"rules":279824,"missed":0,"breached":331,"topups":0,"blind":13154,"left":[247635,243688,239879,236037,232207,228213,224410,220606,216858,212949,209079,204606,200828,197000,193334,189766,186227,182767,179309,175941,172563,169172,166034,162939,159917,156972,154096,151131,148286,145614,142882,140388,137707,135412,132745,130304,128201,126154,124079,122173,120438,118779,117189,115632,113888,112452,111101,109760,108470,107255,106013,104869],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":200828},{"missed":0,"broke":0,"left":156972},{"missed":0,"broke":0,"left":124079},{"missed":0,"broke":0,"left":104869}]},"1|30|25":{"total":298523,"credits":204861,"breach":93327,"rules":335,"missed":0,"breached":260,"topups":1208,"blind":14,"left":[247635,243688,239879,236067,232446,228627,225115,221928,219235,216359,213931,210994,209038,208138,207058,206179,205618,205419,204825,204013,204295,203735,203725,203206,202504,201835,201088,200194,199190,197861,196685,195642,193909,192400,190461,188988,188956,188419,187796,187937,187789,187743,187702,187894,187578,188317,189090,189930,190714,191215,191372,191648],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":209038},{"missed":0,"broke":0,"left":201835},{"missed":0,"broke":0,"left":187796},{"missed":0,"broke":0,"left":191648}]},"1|30|2":{"total":448156,"credits":189982,"breach":189572,"rules":68602,"missed":0,"breached":277,"topups":625,"blind":3484,"left":[247635,243688,239879,236037,232207,228213,224410,220636,217007,213182,209423,205288,202048,198506,195399,192162,189128,186623,184057,181236,178702,176506,174256,172464,171066,169052,167868,166630,164972,164504,162931,161890,160403,159330,157842,155990,155179,153782,152226,151293,150195,148715,147384,146208,144363,142967,142305,141038,139931,138594,137395,136477],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":202048},{"missed":0,"broke":0,"left":169052},{"missed":0,"broke":0,"left":152226},{"missed":0,"broke":0,"left":136477}]},"2|0|0":{"total":412967,"credits":113435,"breach":196675,"rules":102857,"missed":185,"breached":328,"topups":0,"blind":24170,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230168,230168,225583,225583,220769,220769,216206,216206,211929,211929,207602,207602,203231,203231,198938,198938,194663,194663,190400,190400,185619,185619,180969,180969,176265,176265,171383,171383,166582,166582,162018,162018,157899,157899,154053,154053,149502,149502,145713,145713,141967,141967,138054,138054],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,3,3,5,5,7,7,8,8,8,8,8,8,12,12,12,12,12,12,13,13],"quarters":[{"missed":0,"broke":2,"left":220769},{"missed":3,"broke":18,"left":194663},{"missed":43,"broke":72,"left":162018},{"missed":139,"broke":147,"left":138054}]},"2|0|25":{"total":319191,"credits":117691,"breach":128358,"rules":73142,"missed":0,"breached":320,"topups":238,"blind":23401,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230168,230198,225643,225733,220975,221095,216552,216672,212442,212712,208487,208787,204507,205047,200986,201496,197266,197986,193889,194519,189960,190800,186439,187639,183033,184053,179474,180944,176474,178214,173997,175677,171828,173298,169672,171202,166537,168187,164464,166384,162688,164518,160528,162388],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":1,"left":220975},{"missed":0,"broke":0,"left":197986},{"missed":0,"broke":0,"left":173997},{"missed":0,"broke":0,"left":162388}]},"2|0|2":{"total":370589,"credits":115358,"breach":165723,"rules":89508,"missed":122,"breached":324,"topups":72,"blind":23821,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230168,230168,225583,225583,220799,220826,216260,216259,211981,211980,207651,207680,203337,203332,199066,199062,194785,194962,190750,190806,186159,186298,181624,181911,177263,177604,172844,173001,168256,168615,164071,164619,160564,161065,157302,158029,153505,153885,150009,150633,147075,147781,143932,144801],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,3,3,5,5,7,6,7,7,5,5,4,4,8,8,6,6,6,6,6,6],"quarters":[{"missed":0,"broke":2,"left":220799},{"missed":3,"broke":16,"left":194962},{"missed":41,"broke":53,"left":164071},{"missed":78,"broke":83,"left":144801}]},"2|10|0":{"total":421661,"credits":111972,"breach":195575,"rules":114114,"missed":5,"breached":328,"topups":0,"blind":24465,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230168,230168,225584,225584,220772,220772,216215,216215,211942,211942,207622,207622,203262,203262,198990,198990,194748,194748,190515,190515,185771,185771,181182,181182,176536,176536,171729,171729,167008,167008,162549,162549,158564,158564,154855,154855,150437,150437,146812,146812,143235,143235,139518,139518],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":2,"left":220772},{"missed":0,"broke":14,"left":194748},{"missed":2,"broke":28,"left":162549},{"missed":3,"broke":32,"left":139518}]},"2|10|25":{"total":319213,"credits":117694,"breach":128367,"rules":73152,"missed":0,"breached":320,"topups":325,"blind":23400,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230168,230228,225734,225881,221127,221273,216764,217242,213164,213612,209450,209777,205589,206276,202190,203148,199189,200147,196171,197070,192601,193740,189773,191268,186998,189124,184546,186222,182146,184304,180477,182305,178580,180797,177232,179570,175298,177005,173643,175921,172497,174625,170969,172826],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":221127},{"missed":0,"broke":0,"left":200147},{"missed":0,"broke":0,"left":180477},{"missed":0,"broke":0,"left":172826}]},"2|10|2":{"total":367702,"credits":115269,"breach":159457,"rules":92976,"missed":1,"breached":324,"topups":109,"blind":23847,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230168,230168,225584,225584,220802,220829,216271,216300,212056,212144,207819,207875,203503,203651,199425,199658,195389,195535,191329,191500,186829,187268,182642,183017,178467,178922,174367,174590,169954,171018,166562,167392,163456,164111,160630,161511,156977,157855,154447,155028,151520,152477,148541,149330],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":2,"left":220802},{"missed":0,"broke":8,"left":195535},{"missed":1,"broke":8,"left":166562},{"missed":0,"broke":8,"left":149330}]},"2|20|0":{"total":467301,"credits":109775,"breach":227122,"rules":130404,"missed":0,"breached":331,"topups":0,"blind":24888,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230169,230169,225589,225589,220780,220780,216230,216230,211967,211967,207670,207670,203331,203331,199094,199094,194894,194894,190710,190710,186048,186048,181547,181547,176996,176996,172302,172302,167779,167779,163498,163498,159678,159678,156151,156151,151983,151983,148555,148555,145186,145186,141715,141715],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":1,"left":220780},{"missed":0,"broke":2,"left":194894},{"missed":0,"broke":2,"left":163498},{"missed":0,"broke":2,"left":141715}]},"2|20|25":{"total":319206,"credits":117691,"breach":128358,"rules":73157,"missed":0,"breached":320,"topups":428,"blind":23400,"left":[247635,247635,243216,243216,238853,238853,234469,234529,230289,230439,225884,226154,221336,221846,217573,218113,214063,214783,210769,211699,207596,208886,204797,206327,202367,203807,200160,201780,197610,199860,195980,198350,194314,196234,192015,194985,190785,193815,189747,192447,188929,191299,188032,190492,186398,188767,185644,187953,184588,186477,182730,185128],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":221336},{"missed":0,"broke":0,"left":203807},{"missed":0,"broke":0,"left":189747},{"missed":0,"broke":0,"left":185128}]},"2|20|2":{"total":392230,"credits":114548,"breach":177822,"rules":99860,"missed":0,"breached":324,"topups":156,"blind":24004,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230169,230169,225589,225649,220837,220897,216339,216399,212160,212309,208028,208084,203788,203995,199827,199995,195797,196027,191949,192107,187659,188077,183638,184349,179832,180418,175925,176887,172483,173452,169395,170395,166608,167676,164285,165397,161141,162279,158968,159952,156560,157739,154273,155691],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":1,"left":220837},{"missed":0,"broke":1,"left":196027},{"missed":0,"broke":1,"left":169395},{"missed":0,"broke":1,"left":155691}]},"2|30|0":{"total":522862,"credits":106428,"breach":260978,"rules":155455,"missed":0,"breached":335,"topups":0,"blind":25541,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230171,230171,225596,225596,220802,220802,216274,216274,212035,212035,207774,207774,203471,203471,199287,199287,195166,195166,191061,191061,186491,186491,182143,182143,177761,177761,173275,173275,169004,169004,164973,164973,161395,161395,158121,158121,154291,154291,151176,151176,148151,148151,145061,145061],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":220802},{"missed":0,"broke":0,"left":195166},{"missed":0,"broke":0,"left":164973},{"missed":0,"broke":0,"left":145061}]},"2|30|25":{"total":319190,"credits":117691,"breach":128358,"rules":73141,"missed":0,"breached":320,"topups":558,"blind":23401,"left":[247635,247635,243216,243216,238853,238913,234529,234679,230439,230709,226212,226812,222266,223076,218864,219974,216014,217664,213798,215268,211318,213718,210108,212026,208638,210797,207511,209640,205771,209460,206031,208940,205505,208804,204976,208365,204196,206595,203248,206398,203300,206299,203245,205882,201758,204397,201124,203194,199948,202408,198659,200788],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":222266},{"missed":0,"broke":0,"left":210797},{"missed":0,"broke":0,"left":203248},{"missed":0,"broke":0,"left":200788}]},"2|30|2":{"total":395437,"credits":113553,"breach":174827,"rules":107057,"missed":0,"breached":327,"topups":228,"blind":24174,"left":[247635,247635,243216,243216,238853,238853,234469,234469,230171,230171,225626,225654,220888,220884,216386,216503,212289,212406,208165,208400,204108,204521,200417,200823,196795,197191,193253,193854,189411,190088,186008,186745,182569,183806,179462,180630,176723,178014,174124,175527,172083,173384,170215,171929,168133,169602,166881,168537,165228,166979,163708,165356],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":220888},{"missed":0,"broke":0,"left":197191},{"missed":0,"broke":0,"left":174124},{"missed":0,"broke":0,"left":165356}]},"4|0|0":{"total":545972,"credits":70938,"breach":266126,"rules":208908,"missed":72,"breached":376,"topups":0,"blind":35161,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231119,231119,231119,231119,225818,225818,225818,225818,220462,220462,220462,220462,215306,215306,215306,215306,209544,209544,209544,209544,203446,203446,203446,203446,196801,196801,196801,196801,191236,191236,191236,191236,185498,185498,185498,185498,180551,180551,180551,180551],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,3,3,3,3,4,4,4,4,5,5,5,5,4,4,4,4],"quarters":[{"missed":0,"broke":0,"left":231119},{"missed":2,"broke":4,"left":215306},{"missed":16,"broke":16,"left":196801},{"missed":53,"broke":39,"left":180551}]},"4|0|25":{"total":531495,"credits":71444,"breach":256721,"rules":203329,"missed":1,"breached":374,"topups":66,"blind":35100,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231119,231119,231149,231149,225878,225967,225995,226085,220725,220812,220872,220872,215709,215948,216038,216068,210287,210586,210706,210736,204604,205232,205442,205532,198913,199660,200080,200170,194558,195457,195817,195997,190157,191174,191684,191774,186676,187485,187755,187995],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231119},{"missed":0,"broke":1,"left":215948},{"missed":0,"broke":0,"left":200080},{"missed":0,"broke":0,"left":187995}]},"4|0|2":{"total":540859,"credits":71143,"breach":262157,"rules":207559,"missed":40,"breached":376,"topups":13,"blind":35136,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231119,231119,231119,231119,225818,225818,225818,225818,220462,220522,220552,220552,215392,215422,215420,215420,209651,209651,209651,209651,203542,203602,203627,203627,196967,197117,197174,197202,191608,191788,191846,191936,186151,186421,186568,186567,181584,181821,181909,181936],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,2,2,2,2,2,2,2,2,3,3,2,2,2,2,2,2],"quarters":[{"missed":0,"broke":0,"left":231119},{"missed":2,"broke":3,"left":215422},{"missed":10,"broke":13,"left":197174},{"missed":27,"broke":26,"left":181936}]},"4|10|0":{"total":548402,"credits":70713,"breach":265897,"rules":211792,"missed":21,"breached":376,"topups":0,"blind":35198,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231121,231121,231121,231121,225818,225818,225818,225818,220467,220467,220467,220467,215314,215314,215314,215314,209558,209558,209558,209558,203477,203477,203477,203477,196857,196857,196857,196857,191337,191337,191337,191337,185655,185655,185655,185655,180777,180777,180777,180777],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"quarters":[{"missed":0,"broke":0,"left":231121},{"missed":2,"broke":4,"left":215314},{"missed":5,"broke":13,"left":196857},{"missed":14,"broke":23,"left":180777}]},"4|10|25":{"total":531289,"credits":71446,"breach":256696,"rules":203147,"missed":0,"breached":374,"topups":104,"blind":35100,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237100,237100,231149,231209,231269,231299,225995,226085,226145,226205,220842,221052,221112,221142,215976,216396,216516,216576,210794,211424,211574,211664,205560,206490,207090,207150,200470,201640,202180,202450,196805,198245,198485,198575,192761,194321,194831,194981,190004,191474,192074,192464],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231149},{"missed":0,"broke":0,"left":216396},{"missed":0,"broke":0,"left":202180},{"missed":0,"broke":0,"left":192464}]},"4|10|2":{"total":541952,"credits":71044,"breach":262040,"rules":208868,"missed":7,"breached":375,"topups":24,"blind":35149,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231121,231121,231121,231121,225818,225848,225848,225878,220524,220554,220581,220611,215452,215512,215512,215512,209742,209772,209832,209862,203759,203819,203879,203876,197233,197623,197711,197770,192196,192466,192556,192644,186877,187357,187475,187561,182580,182940,183179,183266],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231121},{"missed":2,"broke":3,"left":215512},{"missed":1,"broke":7,"left":197711},{"missed":4,"broke":8,"left":183266}]},"4|20|0":{"total":561289,"credits":70312,"breach":274520,"rules":216458,"missed":9,"breached":376,"topups":0,"blind":35258,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231121,231121,231121,231121,225823,225823,225823,225823,220476,220476,220476,220476,215333,215333,215333,215333,209597,209597,209597,209597,203551,203551,203551,203551,196984,196984,196984,196984,191533,191533,191533,191533,185941,185941,185941,185941,181178,181178,181178,181178],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231121},{"missed":2,"broke":2,"left":215333},{"missed":3,"broke":2,"left":196984},{"missed":3,"broke":4,"left":181178}]},"4|20|25":{"total":531308,"credits":71444,"breach":256696,"rules":203168,"missed":0,"breached":374,"topups":155,"blind":35100,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237100,237130,237130,231179,231359,231419,231479,226175,226355,226415,226445,221082,221502,221622,221652,216516,217296,217566,217596,211876,212956,213226,213526,207422,208682,209432,209612,203110,205210,205690,206110,200587,202267,203047,203287,197533,199273,200143,200473,195525,197355,198375,198645],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231179},{"missed":0,"broke":0,"left":217296},{"missed":0,"broke":0,"left":205690},{"missed":0,"broke":0,"left":198645}]},"4|20|2":{"total":548194,"credits":70764,"breach":264599,"rules":212831,"missed":0,"breached":376,"topups":31,"blind":35192,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231121,231121,231121,231121,225823,225883,225880,225910,220559,220589,220619,220619,215472,215532,215532,215562,209808,209898,209928,209958,203887,204067,204187,204187,197592,197860,198095,198125,192642,193030,193239,193359,187655,188250,188608,188638,183728,184236,184386,184476],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231121},{"missed":0,"broke":1,"left":215532},{"missed":0,"broke":1,"left":198095},{"missed":0,"broke":1,"left":184476}]},"4|30|0":{"total":574779,"credits":69718,"breach":281614,"rules":223447,"missed":0,"breached":376,"topups":0,"blind":35347,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231123,231123,231123,231123,225834,225834,225834,225834,220500,220500,220500,220500,215371,215371,215371,215371,209667,209667,209667,209667,203664,203664,203664,203664,197183,197183,197183,197183,191859,191859,191859,191859,186393,186393,186393,186393,181771,181771,181771,181771],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231123},{"missed":0,"broke":0,"left":215371},{"missed":0,"broke":0,"left":197183},{"missed":0,"broke":0,"left":181771}]},"4|30|25":{"total":531276,"credits":71446,"breach":256696,"rules":203134,"missed":0,"breached":374,"topups":253,"blind":35100,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237160,237250,237250,231299,231569,231719,231839,226535,227015,227255,227285,221922,222882,223242,223512,218406,219426,220026,220056,214364,216074,216794,217034,210960,213360,214290,214530,207968,210968,212138,212438,206945,210005,211025,211325,205571,208901,210131,210551,205724,208694,210014,210434],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231299},{"missed":0,"broke":0,"left":219426},{"missed":0,"broke":0,"left":212138},{"missed":0,"broke":0,"left":210434}]},"4|30|2":{"total":554347,"credits":70636,"breach":269301,"rules":214410,"missed":0,"breached":375,"topups":58,"blind":35206,"left":[247635,247635,247635,247635,242306,242306,242306,242306,237070,237070,237070,237070,231123,231183,231183,231213,225919,225979,225979,225979,220638,220758,220788,220788,215644,215794,215824,215854,210122,210542,210602,210600,204542,205022,205202,205259,198710,199488,199878,200057,194564,195433,195583,195671,190014,191090,191390,191508,186650,187336,187724,187813],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":231123},{"missed":0,"broke":0,"left":215794},{"missed":0,"broke":0,"left":199878},{"missed":0,"broke":0,"left":187813}]},"13|0|0":{"total":1395633,"credits":30027,"breach":747934,"rules":617672,"missed":13,"breached":428,"topups":0,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,221462,221462,221462,221462,221462,221462,221462,221462,221462,221462,221462,221462,221462],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231879},{"missed":13,"broke":2,"left":221462}]},"13|0|25":{"total":1395235,"credits":30038,"breach":747530,"rules":617667,"missed":2,"breached":428,"topups":3,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231879,231909,231909,231909,231909,231909,231909,231909,231909,231909,231909,231909,231909,221489,221699,221754,221782,221782,221782,221782,221782,221782,221782,221782,221782,221782],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231909},{"missed":2,"broke":0,"left":221782}]},"13|0|2":{"total":1395633,"credits":30027,"breach":747934,"rules":617672,"missed":13,"breached":428,"topups":0,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,221462,221462,221462,221492,221492,221492,221492,221492,221492,221492,221492,221492,221492],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231879},{"missed":13,"broke":2,"left":221492}]},"13|10|0":{"total":1395673,"credits":30025,"breach":747934,"rules":617714,"missed":10,"breached":428,"topups":0,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,221465,221465,221465,221465,221465,221465,221465,221465,221465,221465,221465,221465,221465],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231879},{"missed":10,"broke":2,"left":221465}]},"13|10|25":{"total":1395236,"credits":30038,"breach":747531,"rules":617667,"missed":0,"breached":428,"topups":4,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231879,232059,232059,232059,232059,232059,232059,232059,232059,232059,232059,232059,232059,221632,221872,221902,221962,221962,221962,221962,221992,221992,221992,221992,221992,221992],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":232059},{"missed":0,"broke":0,"left":221992}]},"13|10|2":{"total":1395622,"credits":30027,"breach":747882,"rules":617714,"missed":7,"breached":428,"topups":1,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,231879,221465,221495,221525,221553,221553,221553,221553,221553,221553,221553,221553,221553,221553],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231879},{"missed":7,"broke":1,"left":221553}]},"13|20|0":{"total":1395855,"credits":30022,"breach":747882,"rules":617951,"missed":10,"breached":428,"topups":0,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,221468,221468,221468,221468,221468,221468,221468,221468,221468,221468,221468,221468,221468],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231881},{"missed":10,"broke":2,"left":221468}]},"13|20|25":{"total":1395236,"credits":30038,"breach":747531,"rules":617667,"missed":0,"breached":428,"topups":9,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239438,239438,239438,239438,239438,239438,239438,239438,239438,239438,239438,231909,232119,232119,232119,232119,232119,232119,232119,232119,232119,232119,232119,232119,221692,222232,222352,222502,222532,222532,222532,222532,222532,222532,222532,222532,222532],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239438},{"missed":0,"broke":0,"left":232119},{"missed":0,"broke":0,"left":222532}]},"13|20|2":{"total":1395820,"credits":30026,"breach":747843,"rules":617951,"missed":4,"breached":428,"topups":1,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,221468,221528,221583,221613,221613,221613,221613,221613,221613,221613,221613,221613,221613],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231881},{"missed":4,"broke":0,"left":221613}]},"13|30|0":{"total":1396027,"credits":30011,"breach":748064,"rules":617951,"missed":0,"breached":428,"topups":0,"blind":43202,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,231881,221478,221478,221478,221478,221478,221478,221478,221478,221478,221478,221478,221478,221478],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231881},{"missed":0,"broke":0,"left":221478}]},"13|30|25":{"total":1395236,"credits":30038,"breach":747531,"rules":617667,"missed":0,"breached":428,"topups":22,"blind":43200,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239438,239468,239468,239468,239468,239498,239498,239498,239498,239498,239498,239498,231969,232209,232209,232239,232239,232239,232239,232239,232239,232239,232239,232239,232239,221812,223162,223642,223942,224002,224002,224002,224032,224032,224032,224032,224032,224032],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239498},{"missed":0,"broke":0,"left":232239},{"missed":0,"broke":0,"left":224032}]},"13|30|2":{"total":1395659,"credits":30023,"breach":747693,"rules":617943,"missed":0,"breached":428,"topups":2,"blind":43201,"left":[247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,247635,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,239408,231881,231971,231971,231971,231971,231971,231971,231971,231971,231971,231971,231971,231971,221556,221646,221676,221676,221676,221676,221676,221676,221676,221676,221676,221676,221676],"missedWeek":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"quarters":[{"missed":0,"broke":0,"left":247635},{"missed":0,"broke":0,"left":239408},{"missed":0,"broke":0,"left":231971},{"missed":0,"broke":0,"left":221676}]}},"best":298442,"worst":1396027,"startCredits":421962,"maxLeft":247635,"maxMissed":18};
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const state = {look: 1, res: 0, ask: 0};
+const cell = () => D.grid[state.look + "|" + state.res + "|" + state.ask];
+
+function seg(id, values, labeller, key){
+  const host = document.getElementById(id);
+  values.forEach(v => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = labeller(v);
+    b.dataset.value = String(v);
+    b.setAttribute("aria-pressed", String(state[key] === v));
+    b.addEventListener("click", () => {
+      state[key] = v;
+      host.querySelectorAll("button").forEach(o =>
+        o.setAttribute("aria-pressed", String(o.dataset.value === String(v))));
+      render();
+    });
+    host.appendChild(b);
+  });
+}
+
+function render(){
+  const c = cell();
+  document.getElementById("r-total").textContent = money(c.total);
+
+  const plain = D.grid[state.look + "|0|" + state.ask];
+  let v = c.missed + " exits the pod could not afford, and "
+        + c.breached + " pods ended the year past the limit their customer set. ";
+  if (state.res === 0){
+    v += "Nothing is held back, so every credit is spent on whatever comes first.";
+  } else if (c.missed === 0 && c.breach > plain.breach){
+    v += "Holding " + state.res + "% back takes the unaffordable exits to zero and "
+       + "puts the cost of the breaches up by " + money(c.breach - plain.breach)
+       + ", because those credits were paying for looking.";
+  } else {
+    v += "Holding " + state.res + "% back changes the cost of the breaches by "
+       + money(c.breach - plain.breach) + " against holding nothing back.";
+  }
+  document.getElementById("r-verdict").textContent = v;
+
+  const bars = document.getElementById("r-bars");
+  bars.innerHTML = "";
+  for (let w = 0; w < D.weeks; w++){
+    const col = document.createElement("div");
+    col.className = "col";
+    const lh = 100 * c.left[w] / D.maxLeft;
+    const mh = c.missedWeek[w] > 0
+      ? Math.max(4, 100 * c.missedWeek[w] / D.maxMissed) : 0;
+    col.innerHTML = '<div class="miss" style="height:' + mh + '%"></div>'
+      + '<div class="left" style="height:' + lh + '%"></div>';
+    bars.appendChild(col);
+  }
+
+  const qb = document.querySelector("#t-quarters tbody");
+  qb.innerHTML = "";
+  c.quarters.forEach((q, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<th>Q" + (i + 1) + "</th><td>" + q.missed + "</td><td>"
+      + q.broke + "</td><td>" + money(q.left) + "</td>";
+    qb.appendChild(tr);
+  });
+
+  const sb = document.querySelector("#t-split tbody");
+  sb.innerHTML = "";
+  const tr = document.createElement("tr");
+  tr.innerHTML = "<th>" + money(c.total) + "</th><td>" + money(c.credits)
+    + "</td><td>" + money(c.breach) + "</td><td>" + money(c.rules)
+    + "</td><td>" + c.breached + "</td>";
+  sb.appendChild(tr);
+}
+
+document.getElementById("m-pods").textContent = D.pods.toLocaleString("en-US");
+document.getElementById("m-budget").textContent = D.budget;
+document.getElementById("m-firms").textContent = D.firms;
+
+seg("c-look", D.looks.map(l => l.every),
+    e => D.looks.find(l => l.every === e).label, "look");
+seg("c-res", D.reserves, r => r + "%", "res");
+seg("c-ask", D.asks.map(a => a.at),
+    a => D.asks.find(x => x.at === a).label, "ask");
+render();
+</script>
+</body>
+</html>
