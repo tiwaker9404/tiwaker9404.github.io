@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>justunder — what an agent spending limit buys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&family=Anonymous+Pro:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#efeef2; --card:#f8f7fa; --ink:#211d2b; --soft:#6a6478;
+  --rule:#d7d4de; --accent:#4b3f7a; --loss:#9b3a2e; --good:#3f6b4a;
+  --warm:#8a6d2f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--page); color:var(--ink);
+  font-family:"Geologica",system-ui,sans-serif; font-weight:300;
+  font-size:17px; line-height:1.62;
+}
+.wrap{max-width:60rem; margin:0 auto; padding:3rem 1.25rem 5rem}
+h1,h2,h3{font-weight:600; line-height:1.2; letter-spacing:-0.01em; margin:0}
+h1{font-size:clamp(1.9rem,5.4vw,3.1rem); font-weight:700; letter-spacing:-0.025em}
+h2{font-size:clamp(1.25rem,3vw,1.6rem); margin:3.4rem 0 .9rem}
+h3{font-size:1.02rem; font-weight:600; margin:1.6rem 0 .4rem}
+p{margin:.9rem 0; max-width:40em}
+a{color:var(--accent)}
+.lede{font-size:clamp(1.02rem,2.2vw,1.2rem); color:var(--soft); max-width:36em}
+.mono{font-family:"Anonymous Pro",ui-monospace,monospace}
+
+/* ---- the policy field, which is the hero ---- */
+.field{
+  margin:2.4rem 0 0; padding:1.5rem 1.4rem 1.6rem; background:var(--card);
+  border:1px solid var(--rule); border-radius:3px;
+}
+.field-label{font-size:.82rem; color:var(--soft); margin:0 0 .5rem}
+.policy{
+  font-size:clamp(1.05rem,2.8vw,1.45rem); font-weight:500; line-height:1.45;
+  margin:0; max-width:none;
+}
+.policy .slot{
+  font-family:"Anonymous Pro",ui-monospace,monospace; font-weight:700;
+  color:var(--accent); background:#e6e3ee; padding:.05em .35em;
+  border-bottom:2px solid var(--accent); white-space:nowrap;
+}
+.outcome{
+  display:flex; flex-wrap:wrap; gap:1.6rem 2.6rem; margin-top:1.4rem;
+  padding-top:1.3rem; border-top:1px solid var(--rule);
+}
+.stat{min-width:7.5rem}
+.stat .n{
+  font-family:"Anonymous Pro",ui-monospace,monospace; font-size:1.65rem;
+  font-weight:700; line-height:1.1; display:block; letter-spacing:-0.02em;
+}
+.stat .k{font-size:.8rem; color:var(--soft); display:block; margin-top:.2rem}
+.stat.big .n{font-size:clamp(1.9rem,6vw,2.5rem)}
+.stat .n.loss{color:var(--loss)}
+.stat .n.good{color:var(--good)}
+
+/* ---- controls ---- */
+.controls{margin:1.6rem 0 0; display:grid; gap:1.1rem}
+.ctl-name{font-size:.8rem; color:var(--soft); margin:0 0 .4rem}
+.opts{display:flex; flex-wrap:wrap; gap:.4rem}
+button.opt{
+  font:inherit; font-size:.9rem; font-weight:400; font-family:inherit;
+  padding:.36rem .72rem; border:1px solid var(--rule); background:#fff;
+  color:var(--ink); border-radius:2px; cursor:pointer;
+}
+button.opt.num{font-family:"Anonymous Pro",ui-monospace,monospace}
+button.opt:hover{border-color:var(--accent)}
+button.opt[aria-pressed="true"]{
+  background:var(--accent); border-color:var(--accent); color:#fff; font-weight:500;
+}
+button.opt:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.opts.off{opacity:.38; pointer-events:none}
+
+/* ---- the money bar ---- */
+.bar{display:flex; height:1.5rem; margin:.8rem 0 .5rem; border-radius:2px; overflow:hidden; background:#e2dfe8}
+.bar span{display:block; height:100%}
+.bar .w{background:var(--loss)}
+.bar .r{background:var(--accent)}
+.bar .h{background:var(--warm)}
+.barkey{display:flex; flex-wrap:wrap; gap:.4rem 1.3rem; font-size:.82rem; color:var(--soft)}
+.barkey b{font-weight:500; color:var(--ink); font-family:"Anonymous Pro",ui-monospace,monospace}
+.swatch{display:inline-block; width:.62rem; height:.62rem; border-radius:1px; margin-right:.35rem}
+
+/* ---- the curve ---- */
+.chart{margin:1.2rem 0 .4rem; overflow-x:auto}
+svg{display:block; max-width:100%; height:auto}
+.axis{font-family:"Anonymous Pro",ui-monospace,monospace; font-size:11px; fill:var(--soft)}
+.dotlabel{font-family:"Anonymous Pro",ui-monospace,monospace; font-size:11px; fill:var(--ink)}
+
+/* ---- tables ---- */
+.scroll{overflow-x:auto; margin:1rem 0}
+table{border-collapse:collapse; width:100%; font-size:.9rem; min-width:27rem}
+th,td{text-align:right; padding:.42rem .55rem; border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500; font-size:.78rem; color:var(--soft)}
+td.n{font-family:"Anonymous Pro",ui-monospace,monospace}
+tr.here td{background:#e6e3ee; font-weight:500}
+
+.note{
+  margin:1.2rem 0; padding:.9rem 1.1rem; background:var(--card);
+  border-left:3px solid var(--accent); font-size:.95rem;
+}
+.note p{margin:.4rem 0}
+ul{max-width:40em; padding-left:1.1rem}
+li{margin:.45rem 0}
+hr{border:0; border-top:1px solid var(--rule); margin:3rem 0}
+footer{margin-top:3rem; font-size:.88rem; color:var(--soft)}
+footer p{max-width:44em}
+@media (max-width:420px){
+  body{font-size:16px}
+  .wrap{padding:2rem 1rem 3.5rem}
+  .field{padding:1.1rem 1rem 1.2rem}
+  .outcome{gap:1.1rem 1.6rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  button.opt{transition:background .12s, border-color .12s, color .12s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>An agent has its own card.<br>Which purchases does a person see?</h1>
+<p class="lede">Give a software agent its own accounts and an approved budget and
+it will buy things. Somebody has to write down which of those purchases a human
+looks at before the money leaves. That decision is almost always one number.
+This is what the number buys.</p>
+
+<div class="field">
+  <p class="field-label">Approval rule</p>
+  <p class="policy" id="policy">Review anything over <span class="slot">$1,000</span>.</p>
+
+  <div class="outcome">
+    <div class="stat big"><span class="n loss" id="total">—</span><span class="k">cost a month</span></div>
+    <div class="stat"><span class="n" id="reviews">—</span><span class="k">reviews a month</span></div>
+    <div class="stat"><span class="n" id="perday">—</span><span class="k">a day</span></div>
+    <div class="stat"><span class="n good" id="caught">—</span><span class="k">bad lines caught</span></div>
+    <div class="stat"><span class="n" id="missed">—</span><span class="k">went through</span></div>
+  </div>
+
+  <div class="controls">
+    <div>
+      <p class="ctl-name">The check</p>
+      <div class="opts" id="checks"></div>
+    </div>
+    <div>
+      <p class="ctl-name" id="knob-name">Its number</p>
+      <div class="opts" id="knobs"></div>
+    </div>
+    <div>
+      <p class="ctl-name">How often a task is bought in pieces</p>
+      <div class="opts" id="splits"></div>
+    </div>
+  </div>
+</div>
+
+<p>Ten simulated months of <span class="mono" id="w-lines">—</span> purchase
+lines a month, <span class="mono" id="w-spend">—</span> of spend, twelve agents.
+<span class="mono" id="w-risk">—</span> of that is at risk: money a bad line
+costs if it goes through. The best any check here manages, reviewing the twelve
+worst lines a day while knowing which they are, is
+<span class="mono" id="w-floor">—</span>.</p>
+
+<div class="note" id="verdict"><p>—</p></div>
+
+<h2>Where this month's bill goes</h2>
+<div class="bar" id="bar">
+  <span class="w" id="bar-w"></span><span class="r" id="bar-r"></span><span class="h" id="bar-h"></span>
+</div>
+<div class="barkey">
+  <span><span class="swatch" style="background:var(--loss)"></span>money a bad line wasted <b id="k-w">—</b></span>
+  <span><span class="swatch" style="background:var(--accent)"></span>the reviewer's time <b id="k-r">—</b></span>
+  <span><span class="swatch" style="background:var(--warm)"></span>sound purchases held up <b id="k-h">—</b></span>
+</div>
+<p id="hold-note" class="lede" style="font-size:.95rem; margin-top:.9rem">—</p>
+
+<h2>Reviewing more catches less</h2>
+<p>A reviewer here has <span class="mono" id="c-minutes">—</span> minutes a day
+and a review takes <span class="mono" id="c-review">—</span>, so
+<span class="mono" id="c-full">—</span> is a full day. Past that, each line gets
+proportionally less attention: <span class="mono" id="c-base">—</span> of flaws
+caught with time to look, down to <span class="mono" id="c-skim">—</span> at a
+skim. So the number of bad lines a queue catches rises, peaks, and falls.</p>
+
+<div class="chart" id="chart"></div>
+<p id="curve-note">—</p>
+
+<h2>The thing this is named after is 7% of it</h2>
+<p>I expected the headline to be evasion. A $1,200 need bought as three $400
+lines never reaches a $1,000 line limit, and an agent working a task list splits
+purchases all the time without meaning anything by it. It happens — 184 of 2,536
+tasks past $1,000 have every line under it — and it is not where the money goes.</p>
+<p>Set the splitting control to <span class="mono">never</span> above, so every
+task is bought in exactly one line, and a $1,000 line limit still lets
+<span class="mono" id="under-figure">—</span> through in lines that each cost
+under $1,000. A $200-a-month subscription nobody needed wastes $800 before
+someone notices it on a statement. A $5,000 one-off bought at 1.15&times; the
+catalogue wastes $652. The limit is sized to the receipt; the waste is sized to
+how long the mistake runs.</p>
+
+<h2>What a limit cannot know, and a capacity can</h2>
+<p id="best-limit-note">—</p>
+<p>A limit has to be guessed in advance, and it is wrong most months. How many
+reviews your finance person can actually do in a day is a fact about your team
+that you already know.</p>
+
+<h2>Every check, side by side</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>check</th><th>cost a month</th><th>reviews</th><th>caught</th><th>went through</th></tr></thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+<p class="lede" style="font-size:.93rem">Reviewing on the two signals alone
+catches more bad lines than the ranking does and still loses more money. The
+signals find the mistakes; the ranking finds the expensive ones. A deployment
+that reports flags caught is measuring the first and selling the second.</p>
+
+<hr>
+
+<h2>What this is not</h2>
+<ul>
+  <li><b>Nothing here is real.</b> The vendors, the catalogue, the prices, the
+  three ways a purchase goes wrong and the cost of a reviewer's time are
+  settings of a simulator, all listed at the top of one file.</li>
+  <li><b>There is no AI in it.</b> It is arithmetic over a simulator.</li>
+  <li><b>The attention curve is the load-bearing assumption.</b> Every result
+  above comes from its shape, which is plausible and not measured.</li>
+  <li><b>Each kind of mistake is modelled as one clean fact</b> — unassigned
+  units on the shelf, a price against a catalogue median — so these are upper
+  bounds on what a signal is worth.</li>
+  <li><b>Ten months is a small sample</b>, and the months differ: the queue's
+  bill ranges <span class="mono" id="q-range">—</span> across them.</li>
+  <li><b>Hindsight is not a target.</b> It reviews the twelve worst lines a day
+  knowing which they are, and still misses some, because a review can fail.</li>
+</ul>
+
+<footer>
+<p>Built by Ashwin as a way of thinking about one decision a forward deployed
+engineer makes in the first week of a deployment: not whether to put a human in
+the loop, but where the human's attention goes. Twenty-seven tests, and every
+figure on this page is computed in Python by the same code as the benchmark.</p>
+</footer>
+
+</div>
+<script>
+const DATA = {"settings":{"none|-|0.00":{"total":"$92,802","totalRaw":92802,"low":"$71,662","high":"$135,671","waste":"$92,802","wasteRaw":92802,"reviewCost":"$0","reviewCostRaw":0,"holdCost":"$0","holdCostRaw":0,"reviews":"0","perDay":"0.0","caught":"0.0","missed":"55.2","held":"0","saved":"$0","share":"0%","underLimit":null},"line|500|0.00":{"total":"$47,846","totalRaw":47846,"low":"$39,628","high":"$62,383","waste":"$29,413","wasteRaw":29413,"reviewCost":"$1,486","reviewCostRaw":1486,"holdCost":"$16,947","holdCostRaw":16947,"reviews":"270","perDay":"9.0","caught":"22.2","missed":"33.0","held":"242","saved":"$44,956","share":"61%","underLimit":"$13,141"},"line|1000|0.00":{"total":"$47,325","totalRaw":47325,"low":"$40,564","high":"$57,463","waste":"$33,435","wasteRaw":33435,"reviewCost":"$1,130","reviewCostRaw":1130,"holdCost":"$12,761","holdCostRaw":12761,"reviews":"205","perDay":"6.8","caught":"18.5","missed":"36.7","held":"182","saved":"$45,477","share":"61%","underLimit":"$19,145"},"line|2000|0.00":{"total":"$56,372","totalRaw":56372,"low":"$48,034","high":"$73,556","waste":"$48,350","wasteRaw":48350,"reviewCost":"$658","reviewCostRaw":658,"holdCost":"$7,364","holdCostRaw":7364,"reviews":"120","perDay":"4.0","caught":"11.6","missed":"43.6","held":"105","saved":"$36,430","share":"49%","underLimit":"$37,964"},"line|3000|0.00":{"total":"$59,271","totalRaw":59271,"low":"$47,140","high":"$83,130","waste":"$54,298","wasteRaw":54298,"reviewCost":"$415","reviewCostRaw":415,"holdCost":"$4,557","holdCostRaw":4557,"reviews":"76","perDay":"2.5","caught":"8.5","missed":"46.7","held":"65","saved":"$33,532","share":"45%","underLimit":"$46,116"},"line|5000|0.00":{"total":"$67,874","totalRaw":67874,"low":"$52,372","high":"$82,178","waste":"$65,786","wasteRaw":65786,"reviewCost":"$184","reviewCostRaw":184,"holdCost":"$1,904","holdCostRaw":1904,"reviews":"33","perDay":"1.1","caught":"5.1","missed":"50.1","held":"27","saved":"$24,929","share":"34%","underLimit":"$59,893"},"line|8000|0.00":{"total":"$82,067","totalRaw":82067,"low":"$57,807","high":"$117,769","waste":"$81,702","wasteRaw":81702,"reviewCost":"$35","reviewCostRaw":35,"holdCost":"$329","holdCostRaw":329,"reviews":"6","perDay":"0.2","caught":"1.5","missed":"53.7","held":"5","saved":"$10,736","share":"14%","underLimit":"$80,042"},"task|500|0.00":{"total":"$47,846","totalRaw":47846,"low":"$39,628","high":"$62,383","waste":"$29,413","wasteRaw":29413,"reviewCost":"$1,486","reviewCostRaw":1486,"holdCost":"$16,947","holdCostRaw":16947,"reviews":"270","perDay":"9.0","caught":"22.2","missed":"33.0","held":"242","saved":"$44,956","share":"61%","underLimit":"$13,141"},"task|1000|0.00":{"total":"$47,325","totalRaw":47325,"low":"$40,564","high":"$57,463","waste":"$33,435","wasteRaw":33435,"reviewCost":"$1,130","reviewCostRaw":1130,"holdCost":"$12,761","holdCostRaw":12761,"reviews":"205","perDay":"6.8","caught":"18.5","missed":"36.7","held":"182","saved":"$45,477","share":"61%","underLimit":"$19,145"},"task|2000|0.00":{"total":"$56,372","totalRaw":56372,"low":"$48,034","high":"$73,556","waste":"$48,350","wasteRaw":48350,"reviewCost":"$658","reviewCostRaw":658,"holdCost":"$7,364","holdCostRaw":7364,"reviews":"120","perDay":"4.0","caught":"11.6","missed":"43.6","held":"105","saved":"$36,430","share":"49%","underLimit":"$37,964"},"task|3000|0.00":{"total":"$59,271","totalRaw":59271,"low":"$47,140","high":"$83,130","waste":"$54,298","wasteRaw":54298,"reviewCost":"$415","reviewCostRaw":415,"holdCost":"$4,557","holdCostRaw":4557,"reviews":"76","perDay":"2.5","caught":"8.5","missed":"46.7","held":"65","saved":"$33,532","share":"45%","underLimit":"$46,116"},"task|5000|0.00":{"total":"$67,874","totalRaw":67874,"low":"$52,372","high":"$82,178","waste":"$65,786","wasteRaw":65786,"reviewCost":"$184","reviewCostRaw":184,"holdCost":"$1,904","holdCostRaw":1904,"reviews":"33","perDay":"1.1","caught":"5.1","missed":"50.1","held":"27","saved":"$24,929","share":"34%","underLimit":"$59,893"},"task|8000|0.00":{"total":"$82,067","totalRaw":82067,"low":"$57,807","high":"$117,769","waste":"$81,702","wasteRaw":81702,"reviewCost":"$35","reviewCostRaw":35,"holdCost":"$329","holdCostRaw":329,"reviews":"6","perDay":"0.2","caught":"1.5","missed":"53.7","held":"5","saved":"$10,736","share":"14%","underLimit":"$80,042"},"signals|-|0.00":{"total":"$49,215","totalRaw":49215,"low":"$33,993","high":"$74,603","waste":"$37,885","wasteRaw":37885,"reviewCost":"$1,020","reviewCostRaw":1020,"holdCost":"$10,311","holdCostRaw":10311,"reviews":"185","perDay":"6.2","caught":"31.5","missed":"23.7","held":"147","saved":"$43,587","share":"59%","underLimit":null},"queue|6|0.00":{"total":"$42,128","totalRaw":42128,"low":"$31,828","high":"$52,727","waste":"$30,610","wasteRaw":30610,"reviewCost":"$990","reviewCostRaw":990,"holdCost":"$10,528","holdCostRaw":10528,"reviews":"180","perDay":"6.0","caught":"24.0","missed":"31.2","held":"150","saved":"$50,674","share":"68%","underLimit":null},"queue|8|0.00":{"total":"$42,532","totalRaw":42532,"low":"$34,020","high":"$53,951","waste":"$26,855","wasteRaw":26855,"reviewCost":"$1,320","reviewCostRaw":1320,"holdCost":"$14,357","holdCostRaw":14357,"reviews":"240","perDay":"8.0","caught":"28.1","missed":"27.1","held":"205","saved":"$50,271","share":"68%","underLimit":null},"queue|10|0.00":{"total":"$43,065","totalRaw":43065,"low":"$35,342","high":"$52,624","waste":"$23,278","wasteRaw":23278,"reviewCost":"$1,650","reviewCostRaw":1650,"holdCost":"$18,137","holdCostRaw":18137,"reviews":"300","perDay":"10.0","caught":"33.5","missed":"21.7","held":"259","saved":"$49,737","share":"67%","underLimit":null},"queue|12|0.00":{"total":"$45,244","totalRaw":45244,"low":"$36,897","high":"$55,359","waste":"$21,221","wasteRaw":21221,"reviewCost":"$1,979","reviewCostRaw":1979,"holdCost":"$22,043","holdCostRaw":22043,"reviews":"360","perDay":"12.0","caught":"37.0","missed":"18.2","held":"315","saved":"$47,559","share":"64%","underLimit":null},"queue|15|0.00":{"total":"$48,898","totalRaw":48898,"low":"$40,992","high":"$57,220","waste":"$19,134","wasteRaw":19134,"reviewCost":"$2,429","reviewCostRaw":2429,"holdCost":"$27,335","holdCostRaw":27335,"reviews":"442","perDay":"14.7","caught":"41.9","missed":"13.3","held":"390","saved":"$43,905","share":"59%","underLimit":null},"queue|18|0.00":{"total":"$57,685","totalRaw":57685,"low":"$45,692","high":"$71,104","waste":"$25,151","wasteRaw":25151,"reviewCost":"$2,644","reviewCostRaw":2644,"holdCost":"$29,890","holdCostRaw":29890,"reviews":"481","perDay":"16.0","caught":"40.2","missed":"15.0","held":"427","saved":"$35,117","share":"47%","underLimit":null},"queue|22|0.00":{"total":"$58,996","totalRaw":58996,"low":"$45,843","high":"$74,719","waste":"$25,963","wasteRaw":25963,"reviewCost":"$2,681","reviewCostRaw":2681,"holdCost":"$30,352","holdCostRaw":30352,"reviews":"488","perDay":"16.2","caught":"39.8","missed":"15.4","held":"434","saved":"$33,806","share":"46%","underLimit":null},"queue|30|0.00":{"total":"$58,996","totalRaw":58996,"low":"$45,843","high":"$74,719","waste":"$25,963","wasteRaw":25963,"reviewCost":"$2,681","reviewCostRaw":2681,"holdCost":"$30,352","holdCostRaw":30352,"reviews":"488","perDay":"16.2","caught":"39.8","missed":"15.4","held":"434","saved":"$33,806","share":"46%","underLimit":null},"none|-|0.45":{"total":"$171,685","totalRaw":171685,"low":"$126,053","high":"$228,974","waste":"$171,685","wasteRaw":171685,"reviewCost":"$0","reviewCostRaw":0,"holdCost":"$0","holdCostRaw":0,"reviews":"0","perDay":"0.0","caught":"0.0","missed":"99.9","held":"0","saved":"$0","share":"0%","underLimit":null},"line|500|0.45":{"total":"$110,880","totalRaw":110880,"low":"$93,335","high":"$142,940","waste":"$76,092","wasteRaw":76092,"reviewCost":"$2,812","reviewCostRaw":2812,"holdCost":"$31,976","holdCostRaw":31976,"reviews":"511","perDay":"17.0","caught":"34.3","missed":"65.6","held":"457","saved":"$60,805","share":"44%","underLimit":"$22,616"},"line|1000|0.45":{"total":"$98,552","totalRaw":98552,"low":"$82,233","high":"$121,784","waste":"$72,133","wasteRaw":72133,"reviewCost":"$2,143","reviewCostRaw":2143,"holdCost":"$24,276","holdCostRaw":24276,"reviews":"390","perDay":"13.0","caught":"31.3","missed":"68.6","held":"347","saved":"$73,133","share":"52%","underLimit":"$36,360"},"line|2000|0.45":{"total":"$102,881","totalRaw":102881,"low":"$83,589","high":"$151,078","waste":"$87,568","wasteRaw":87568,"reviewCost":"$1,250","reviewCostRaw":1250,"holdCost":"$14,063","holdCostRaw":14063,"reviews":"227","perDay":"7.6","caught":"21.6","missed":"78.3","held":"201","saved":"$68,804","share":"49%","underLimit":"$71,560"},"line|3000|0.45":{"total":"$107,736","totalRaw":107736,"low":"$87,818","high":"$166,188","waste":"$97,986","wasteRaw":97986,"reviewCost":"$811","reviewCostRaw":811,"holdCost":"$8,939","holdCostRaw":8939,"reviews":"148","perDay":"4.9","caught":"16.3","missed":"83.6","held":"128","saved":"$63,949","share":"46%","underLimit":"$84,568"},"line|5000|0.45":{"total":"$122,490","totalRaw":122490,"low":"$102,094","high":"$160,596","waste":"$118,353","wasteRaw":118353,"reviewCost":"$364","reviewCostRaw":364,"holdCost":"$3,773","holdCostRaw":3773,"reviews":"66","perDay":"2.2","caught":"10.2","missed":"89.7","held":"54","saved":"$49,195","share":"35%","underLimit":"$108,958"},"line|8000|0.45":{"total":"$148,212","totalRaw":148212,"low":"$115,229","high":"$200,857","waste":"$147,436","wasteRaw":147436,"reviewCost":"$76","reviewCostRaw":76,"holdCost":"$700","holdCostRaw":700,"reviews":"14","perDay":"0.5","caught":"3.5","missed":"96.4","held":"10","saved":"$23,472","share":"17%","underLimit":"$144,840"},"task|500|0.45":{"total":"$122,327","totalRaw":122327,"low":"$97,129","high":"$143,841","waste":"$82,009","wasteRaw":82009,"reviewCost":"$3,260","reviewCostRaw":3260,"holdCost":"$37,058","holdCostRaw":37058,"reviews":"593","perDay":"19.8","caught":"36.5","missed":"63.4","held":"529","saved":"$49,358","share":"35%","underLimit":"$19,000"},"task|1000|0.45":{"total":"$109,407","totalRaw":109407,"low":"$92,280","high":"$139,984","waste":"$77,198","wasteRaw":77198,"reviewCost":"$2,612","reviewCostRaw":2612,"holdCost":"$29,596","holdCostRaw":29596,"reviews":"475","perDay":"15.8","caught":"33.7","missed":"66.2","held":"423","saved":"$62,278","share":"45%","underLimit":"$30,907"},"task|2000|0.45":{"total":"$105,248","totalRaw":105248,"low":"$83,473","high":"$129,861","waste":"$82,168","wasteRaw":82168,"reviewCost":"$1,877","reviewCostRaw":1877,"holdCost":"$21,203","holdCostRaw":21203,"reviews":"341","perDay":"11.4","caught":"28.8","missed":"71.1","held":"303","saved":"$66,437","share":"48%","underLimit":"$57,772"},"task|3000|0.45":{"total":"$106,031","totalRaw":106031,"low":"$88,517","high":"$141,870","waste":"$88,744","wasteRaw":88744,"reviewCost":"$1,410","reviewCostRaw":1410,"holdCost":"$15,876","holdCostRaw":15876,"reviews":"256","perDay":"8.5","caught":"23.5","missed":"76.4","held":"227","saved":"$65,654","share":"47%","underLimit":"$72,030"},"task|5000|0.45":{"total":"$114,279","totalRaw":114279,"low":"$97,071","high":"$156,944","waste":"$104,247","wasteRaw":104247,"reviewCost":"$834","reviewCostRaw":834,"holdCost":"$9,198","holdCostRaw":9198,"reviews":"152","perDay":"5.1","caught":"16.4","missed":"83.5","held":"131","saved":"$57,406","share":"41%","underLimit":"$94,852"},"task|8000|0.45":{"total":"$132,063","totalRaw":132063,"low":"$102,436","high":"$181,939","waste":"$126,977","wasteRaw":126977,"reviewCost":"$431","reviewCostRaw":431,"holdCost":"$4,655","holdCostRaw":4655,"reviews":"78","perDay":"2.6","caught":"9.9","missed":"90.0","held":"66","saved":"$39,622","share":"28%","underLimit":"$124,381"},"signals|-|0.45":{"total":"$92,430","totalRaw":92430,"low":"$67,282","high":"$127,701","waste":"$71,035","wasteRaw":71035,"reviewCost":"$1,913","reviewCostRaw":1913,"holdCost":"$19,481","holdCostRaw":19481,"reviews":"348","perDay":"11.6","caught":"56.1","missed":"43.8","held":"278","saved":"$79,255","share":"57%","underLimit":null},"queue|6|0.45":{"total":"$88,822","totalRaw":88822,"low":"$64,917","high":"$110,834","waste":"$77,745","wasteRaw":77745,"reviewCost":"$990","reviewCostRaw":990,"holdCost":"$10,087","holdCostRaw":10087,"reviews":"180","perDay":"6.0","caught":"29.5","missed":"70.4","held":"144","saved":"$82,863","share":"59%","underLimit":null},"queue|8|0.45":{"total":"$81,216","totalRaw":81216,"low":"$64,654","high":"$105,290","waste":"$66,120","wasteRaw":66120,"reviewCost":"$1,320","reviewCostRaw":1320,"holdCost":"$13,776","holdCostRaw":13776,"reviews":"240","perDay":"8.0","caught":"35.8","missed":"64.1","held":"197","saved":"$90,469","share":"65%","underLimit":null},"queue|10|0.45":{"total":"$78,268","totalRaw":78268,"low":"$64,632","high":"$100,630","waste":"$59,069","wasteRaw":59069,"reviewCost":"$1,650","reviewCostRaw":1650,"holdCost":"$17,549","holdCostRaw":17549,"reviews":"300","perDay":"10.0","caught":"41.1","missed":"58.8","held":"251","saved":"$93,417","share":"67%","underLimit":null},"queue|12|0.45":{"total":"$75,607","totalRaw":75607,"low":"$67,159","high":"$92,603","waste":"$52,354","wasteRaw":52354,"reviewCost":"$1,980","reviewCostRaw":1980,"holdCost":"$21,273","holdCostRaw":21273,"reviews":"360","perDay":"12.0","caught":"46.2","missed":"53.7","held":"304","saved":"$96,078","share":"69%","underLimit":null},"queue|15|0.45":{"total":"$76,443","totalRaw":76443,"low":"$69,236","high":"$94,674","waste":"$46,956","wasteRaw":46956,"reviewCost":"$2,474","reviewCostRaw":2474,"holdCost":"$27,013","holdCostRaw":27013,"reviews":"450","perDay":"15.0","caught":"52.4","missed":"47.5","held":"386","saved":"$95,242","share":"68%","underLimit":null},"queue|18|0.45":{"total":"$99,795","totalRaw":99795,"low":"$87,699","high":"$114,624","waste":"$64,104","wasteRaw":64104,"reviewCost":"$2,967","reviewCostRaw":2967,"holdCost":"$32,725","holdCostRaw":32725,"reviews":"539","perDay":"18.0","caught":"49.4","missed":"50.5","held":"468","saved":"$71,889","share":"52%","underLimit":null},"queue|22|0.45":{"total":"$122,409","totalRaw":122409,"low":"$103,737","high":"$145,064","waste":"$78,595","wasteRaw":78595,"reviewCost":"$3,606","reviewCostRaw":3606,"holdCost":"$40,208","holdCostRaw":40208,"reviews":"656","perDay":"21.9","caught":"46.0","missed":"53.9","held":"574","saved":"$49,276","share":"35%","underLimit":null},"queue|30|0.45":{"total":"$153,003","totalRaw":153003,"low":"$125,353","high":"$182,070","waste":"$96,528","wasteRaw":96528,"reviewCost":"$4,591","reviewCostRaw":4591,"holdCost":"$51,884","holdCostRaw":51884,"reviews":"835","perDay":"27.8","caught":"42.6","missed":"57.3","held":"741","saved":"$18,682","share":"13%","underLimit":null},"none|-|0.80":{"total":"$242,256","totalRaw":242256,"low":"$174,876","high":"$346,033","waste":"$242,256","wasteRaw":242256,"reviewCost":"$0","reviewCostRaw":0,"holdCost":"$0","holdCostRaw":0,"reviews":"0","perDay":"0.0","caught":"0.0","missed":"150.2","held":"0","saved":"$0","share":"0%","underLimit":null},"line|500|0.80":{"total":"$190,361","totalRaw":190361,"low":"$146,936","high":"$226,755","waste":"$142,910","wasteRaw":142910,"reviewCost":"$3,849","reviewCostRaw":3849,"holdCost":"$43,603","holdCostRaw":43603,"reviews":"700","perDay":"23.3","caught":"37.3","missed":"112.9","held":"623","saved":"$51,894","share":"26%","underLimit":"$35,650"},"line|1000|0.80":{"total":"$165,195","totalRaw":165195,"low":"$129,307","high":"$193,802","waste":"$129,122","wasteRaw":129122,"reviewCost":"$2,935","reviewCostRaw":2935,"holdCost":"$33,138","holdCostRaw":33138,"reviews":"534","perDay":"17.8","caught":"36.6","missed":"113.6","held":"473","saved":"$77,061","share":"39%","underLimit":"$56,559"},"line|2000|0.80":{"total":"$150,285","totalRaw":150285,"low":"$128,223","high":"$189,877","waste":"$129,402","wasteRaw":129402,"reviewCost":"$1,717","reviewCostRaw":1717,"holdCost":"$19,166","holdCostRaw":19166,"reviews":"312","perDay":"10.4","caught":"30.9","missed":"119.3","held":"274","saved":"$91,971","share":"47%","underLimit":"$101,695"},"line|3000|0.80":{"total":"$153,949","totalRaw":153949,"low":"$130,729","high":"$218,582","waste":"$140,521","wasteRaw":140521,"reviewCost":"$1,122","reviewCostRaw":1122,"holdCost":"$12,306","holdCostRaw":12306,"reviews":"204","perDay":"6.8","caught":"23.5","missed":"126.7","held":"176","saved":"$88,307","share":"45%","underLimit":"$122,724"},"line|5000|0.80":{"total":"$175,194","totalRaw":175194,"low":"$134,620","high":"$230,323","waste":"$169,462","wasteRaw":169462,"reviewCost":"$503","reviewCostRaw":503,"holdCost":"$5,229","holdCostRaw":5229,"reviews":"92","perDay":"3.0","caught":"14.3","missed":"135.9","held":"75","saved":"$67,061","share":"34%","underLimit":"$158,133"},"line|8000|0.80":{"total":"$213,231","totalRaw":213231,"low":"$161,625","high":"$318,294","waste":"$212,109","wasteRaw":212109,"reviewCost":"$108","reviewCostRaw":108,"holdCost":"$1,015","holdCostRaw":1015,"reviews":"20","perDay":"0.7","caught":"4.7","missed":"145.5","held":"14","saved":"$29,024","share":"15%","underLimit":"$209,513"},"task|500|0.80":{"total":"$209,106","totalRaw":209106,"low":"$156,762","high":"$261,731","waste":"$151,250","wasteRaw":151250,"reviewCost":"$4,711","reviewCostRaw":4711,"holdCost":"$53,144","holdCostRaw":53144,"reviews":"857","perDay":"28.6","caught":"41.7","missed":"108.5","held":"759","saved":"$33,150","share":"17%","underLimit":"$29,199"},"task|1000|0.80":{"total":"$185,370","totalRaw":185370,"low":"$140,286","high":"$218,598","waste":"$139,003","wasteRaw":139003,"reviewCost":"$3,772","reviewCostRaw":3772,"holdCost":"$42,595","holdCostRaw":42595,"reviews":"686","perDay":"22.9","caught":"40.0","missed":"110.2","held":"608","saved":"$56,885","share":"29%","underLimit":"$47,304"},"task|2000|0.80":{"total":"$170,001","totalRaw":170001,"low":"$125,796","high":"$194,099","waste":"$135,223","wasteRaw":135223,"reviewCost":"$2,837","reviewCostRaw":2837,"holdCost":"$31,941","holdCostRaw":31941,"reviews":"516","perDay":"17.2","caught":"36.8","missed":"113.4","held":"456","saved":"$72,255","share":"37%","underLimit":"$81,264"},"task|3000|0.80":{"total":"$160,603","totalRaw":160603,"low":"$125,238","high":"$202,472","waste":"$133,827","wasteRaw":133827,"reviewCost":"$2,192","reviewCostRaw":2192,"holdCost":"$24,584","holdCostRaw":24584,"reviews":"398","perDay":"13.3","caught":"34.3","missed":"115.9","held":"351","saved":"$81,653","share":"41%","underLimit":"$98,675"},"task|5000|0.80":{"total":"$160,673","totalRaw":160673,"low":"$127,776","high":"$205,193","waste":"$144,332","wasteRaw":144332,"reviewCost":"$1,361","reviewCostRaw":1361,"holdCost":"$14,980","holdCostRaw":14980,"reviews":"248","perDay":"8.2","caught":"27.3","missed":"122.9","held":"214","saved":"$81,582","share":"41%","underLimit":"$130,227"},"task|8000|0.80":{"total":"$178,578","totalRaw":178578,"low":"$130,012","high":"$253,958","waste":"$169,743","wasteRaw":169743,"reviewCost":"$750","reviewCostRaw":750,"holdCost":"$8,085","holdCostRaw":8085,"reviews":"136","perDay":"4.5","caught":"17.7","missed":"132.5","held":"116","saved":"$63,678","share":"32%","underLimit":"$167,147"},"signals|-|0.80":{"total":"$149,501","totalRaw":149501,"low":"$122,681","high":"$202,431","waste":"$120,463","wasteRaw":120463,"reviewCost":"$2,647","reviewCostRaw":2647,"holdCost":"$26,390","holdCostRaw":26390,"reviews":"481","perDay":"16.0","caught":"71.8","missed":"78.4","held":"377","saved":"$92,755","share":"47%","underLimit":null},"queue|6|0.80":{"total":"$141,574","totalRaw":141574,"low":"$101,502","high":"$198,567","waste":"$130,875","wasteRaw":130875,"reviewCost":"$990","reviewCostRaw":990,"holdCost":"$9,709","holdCostRaw":9709,"reviews":"180","perDay":"6.0","caught":"34.6","missed":"115.6","held":"139","saved":"$100,682","share":"51%","underLimit":null},"queue|8|0.80":{"total":"$124,461","totalRaw":124461,"low":"$100,142","high":"$145,685","waste":"$109,876","wasteRaw":109876,"reviewCost":"$1,320","reviewCostRaw":1320,"holdCost":"$13,265","holdCostRaw":13265,"reviews":"240","perDay":"8.0","caught":"42.2","missed":"108.0","held":"190","saved":"$117,794","share":"60%","underLimit":null},"queue|10|0.80":{"total":"$116,714","totalRaw":116714,"low":"$93,177","high":"$137,179","waste":"$98,180","wasteRaw":98180,"reviewCost":"$1,650","reviewCostRaw":1650,"holdCost":"$16,884","holdCostRaw":16884,"reviews":"300","perDay":"10.0","caught":"49.7","missed":"100.5","held":"241","saved":"$125,541","share":"64%","underLimit":null},"queue|12|0.80":{"total":"$110,421","totalRaw":110421,"low":"$91,124","high":"$128,823","waste":"$87,910","wasteRaw":87910,"reviewCost":"$1,980","reviewCostRaw":1980,"holdCost":"$20,531","holdCostRaw":20531,"reviews":"360","perDay":"12.0","caught":"56.5","missed":"93.7","held":"293","saved":"$131,835","share":"67%","underLimit":null},"queue|15|0.80":{"total":"$105,181","totalRaw":105181,"low":"$91,526","high":"$121,339","waste":"$76,624","wasteRaw":76624,"reviewCost":"$2,475","reviewCostRaw":2475,"holdCost":"$26,082","holdCostRaw":26082,"reviews":"450","perDay":"15.0","caught":"64.8","missed":"85.4","held":"373","saved":"$137,075","share":"69%","underLimit":null},"queue|18|0.80":{"total":"$137,052","totalRaw":137052,"low":"$116,579","high":"$162,125","waste":"$102,316","wasteRaw":102316,"reviewCost":"$2,970","reviewCostRaw":2970,"holdCost":"$31,766","holdCostRaw":31766,"reviews":"540","perDay":"18.0","caught":"58.6","missed":"91.6","held":"454","saved":"$105,203","share":"53%","underLimit":null},"queue|22|0.80":{"total":"$164,865","totalRaw":164865,"low":"$130,642","high":"$200,828","waste":"$121,916","wasteRaw":121916,"reviewCost":"$3,630","reviewCostRaw":3630,"holdCost":"$39,319","holdCostRaw":39319,"reviews":"660","perDay":"22.0","caught":"54.6","missed":"95.6","held":"562","saved":"$77,391","share":"39%","underLimit":null},"queue|30|0.80":{"total":"$206,572","totalRaw":206572,"low":"$163,475","high":"$240,310","waste":"$146,992","wasteRaw":146992,"reviewCost":"$4,944","reviewCostRaw":4944,"holdCost":"$54,635","holdCostRaw":54635,"reviews":"899","perDay":"30.0","caught":"50.3","missed":"99.9","held":"780","saved":"$35,684","share":"18%","underLimit":null}},"worlds":{"0.00":{"lines":"507","spend":"$715,974","atRisk":"$92,802","atRiskRaw":92802,"perTask":"1.00","floor":"$18,693","curve":[{"cap":6,"caught":24,"total":42128,"reviews":180},{"cap":8,"caught":28.1,"total":42532,"reviews":240},{"cap":10,"caught":33.5,"total":43065,"reviews":300},{"cap":12,"caught":37,"total":45244,"reviews":360},{"cap":15,"caught":41.9,"total":48898,"reviews":442},{"cap":18,"caught":40.2,"total":57685,"reviews":481},{"cap":22,"caught":39.8,"total":58996,"reviews":488},{"cap":30,"caught":39.8,"total":58996,"reviews":488}],"bestCaught":41.9,"bestCaughtCap":15,"bestTotalCap":6,"bestLimits":[500,1000],"bestLimitCounts":{"500":4,"1000":6}},"0.45":{"lines":"952","spend":"$1,375,042","atRisk":"$171,685","atRiskRaw":171685,"perTask":"1.88","floor":"$32,211","curve":[{"cap":6,"caught":29.5,"total":88822,"reviews":180},{"cap":8,"caught":35.8,"total":81216,"reviews":240},{"cap":10,"caught":41.1,"total":78268,"reviews":300},{"cap":12,"caught":46.2,"total":75607,"reviews":360},{"cap":15,"caught":52.4,"total":76443,"reviews":450},{"cap":18,"caught":49.4,"total":99795,"reviews":539},{"cap":22,"caught":46,"total":122409,"reviews":656},{"cap":30,"caught":42.6,"total":153003,"reviews":835}],"bestCaught":52.4,"bestCaughtCap":15,"bestTotalCap":12,"bestLimits":[1000,2000],"bestLimitCounts":{"1000":6,"2000":4}},"0.80":{"lines":"1,313","spend":"$1,889,924","atRisk":"$242,256","atRiskRaw":242256,"perTask":"2.59","floor":"$44,702","curve":[{"cap":6,"caught":34.6,"total":141574,"reviews":180},{"cap":8,"caught":42.2,"total":124461,"reviews":240},{"cap":10,"caught":49.7,"total":116714,"reviews":300},{"cap":12,"caught":56.5,"total":110421,"reviews":360},{"cap":15,"caught":64.8,"total":105181,"reviews":450},{"cap":18,"caught":58.6,"total":137052,"reviews":540},{"cap":22,"caught":54.6,"total":164865,"reviews":660},{"cap":30,"caught":50.3,"total":206572,"reviews":899}],"bestCaught":64.8,"bestCaughtCap":15,"bestTotalCap":15,"bestLimits":[1000,2000,3000],"bestLimitCounts":{"1000":3,"2000":4,"3000":3}}},"checks":{"none":"no check at all","line":"a line limit","task":"a task limit","signals":"the two signals, no limit","queue":"a queue of reviews"},"knobs":{"none":["-"],"line":["500","1000","2000","3000","5000","8000"],"task":["500","1000","2000","3000","5000","8000"],"signals":["-"],"queue":["6","8","10","12","15","18","22","30"]},"splits":["0.00","0.45","0.80"],"limits":["500","1000","2000","3000","5000","8000"],"caps":["6","8","10","12","15","18","22","30"],"constants":{"reviewMinutes":6.0,"minutesADay":90.0,"fullDay":15,"baseCatch":"82%","skimCatch":"15%","holdCost":"$70","monthsUnnoticed":4,"reviewerCostHour":"$55","months":10}};
+const state = {check:"line", knob:"1000", split:"0.45"};
+
+function el(id){ return document.getElementById(id); }
+
+function slotText(check, knob){
+  if(check === "none") return "nothing";
+  if(check === "signals") return "either signal";
+  if(check === "queue") return knob + " a day";
+  return "$" + Number(knob).toLocaleString("en-US");
+}
+
+function buildOpts(node, items, labels, pick){
+  node.innerHTML = "";
+  items.forEach(function(v, i){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt" + (labels === null ? " num" : "");
+    b.textContent = labels === null ? v : labels[i];
+    b.dataset.value = v;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function(){ pick(v); });
+    node.appendChild(b);
+  });
+}
+
+function press(node, value){
+  Array.prototype.forEach.call(node.children, function(b){
+    b.setAttribute("aria-pressed", b.dataset.value === value ? "true" : "false");
+  });
+}
+
+const SPLIT_WORDS = {"0.00":"never", "0.45":"often", "0.80":"usually"};
+
+function knobLabels(check){
+  const ks = DATA.knobs[check];
+  if(check === "line" || check === "task")
+    return ks.map(function(k){ return "$" + Number(k).toLocaleString("en-US"); });
+  if(check === "queue") return ks.map(function(k){ return k + " a day"; });
+  return ["—"];
+}
+
+function curveSvg(curve, cap){
+  const W = 640, H = 260, L = 48, R = 16, T = 18, B = 42;
+  const caps = curve.map(function(c){ return c.cap; });
+  const lo = Math.min.apply(null, caps), hi = Math.max.apply(null, caps);
+  const ys = curve.map(function(c){ return c.caught; });
+  const ymax = Math.ceil(Math.max.apply(null, ys) / 10) * 10 + 5;
+  const x = function(v){ return L + (v - lo) / (hi - lo) * (W - L - R); };
+  const y = function(v){ return T + (1 - v / ymax) * (H - T - B); };
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bad lines caught against reviews a day: it rises, peaks and falls.">';
+  for(let g = 0; g <= ymax; g += 10){
+    s += '<line x1="' + L + '" y1="' + y(g) + '" x2="' + (W - R) + '" y2="' + y(g) +
+         '" stroke="#d7d4de" stroke-width="1"/>';
+    s += '<text class="axis" x="' + (L - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + g + '</text>';
+  }
+  let d = "";
+  curve.forEach(function(c, i){ d += (i ? " L" : "M") + x(c.cap) + " " + y(c.caught); });
+  s += '<path d="' + d + '" fill="none" stroke="#4b3f7a" stroke-width="2.5" stroke-linejoin="round"/>';
+  curve.forEach(function(c){
+    const on = c.cap === cap;
+    s += '<circle cx="' + x(c.cap) + '" cy="' + y(c.caught) + '" r="' + (on ? 7 : 4) +
+         '" fill="' + (on ? "#9b3a2e" : "#4b3f7a") + '"/>';
+    s += '<text class="axis" x="' + x(c.cap) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + c.cap + '</text>';
+    if(on)
+      s += '<text class="dotlabel" x="' + x(c.cap) + '" y="' + (y(c.caught) - 14) +
+           '" text-anchor="middle">' + c.caught.toFixed(1) + '</text>';
+  });
+  s += '<text class="axis" x="' + L + '" y="' + (H - 6) + '">reviews a day &rarr;</text>';
+  s += '<text class="axis" x="' + (L - 8) + '" y="' + (T - 4) + '" text-anchor="end">caught</text>';
+  s += "</svg>";
+  return s;
+}
+
+function render(){
+  const world = DATA.worlds[state.split];
+  const ks = DATA.knobs[state.check];
+  if(ks.indexOf(state.knob) === -1) state.knob = ks[Math.min(1, ks.length - 1)];
+  const s = DATA.settings[state.check + "|" + state.knob + "|" + state.split];
+
+  buildOpts(el("knobs"), ks, knobLabels(state.check), function(v){
+    state.knob = v; render();
+  });
+  press(el("checks"), state.check);
+  press(el("knobs"), state.knob);
+  press(el("splits"), state.split);
+  el("knobs").className = "opts" + (ks.length > 1 ? "" : " off");
+  el("knob-name").textContent = state.check === "queue"
+    ? "How many reviews a day" : "Its number";
+
+  const slot = '<span class="slot">' + slotText(state.check, state.knob) + "</span>";
+  el("policy").innerHTML = {
+    none: "No check at all: every purchase goes through.",
+    signals: "Review a line that shows " + slot +
+      ": unassigned units of the same item on the shelf, or a price well above the catalogue median. Whatever it costs.",
+    line: "Review anything over " + slot + ".",
+    task: "Review once an agent's spend on one task reaches " + slot + ".",
+    queue: "Rank the day's lines by what is at stake, and review " + slot + "."
+  }[state.check];
+
+  el("total").textContent = s.total;
+  el("reviews").textContent = s.reviews;
+  el("perday").textContent = s.perDay;
+  el("caught").textContent = s.caught;
+  el("missed").textContent = s.missed;
+
+  el("w-lines").textContent = world.lines;
+  el("w-spend").textContent = world.spend;
+  el("w-risk").textContent = world.atRisk;
+  el("w-floor").textContent = world.floor;
+
+  el("verdict").innerHTML = "<p>This check saves <b>" + s.saved +
+    "</b> a month against no check at all, which is <b>" + s.share +
+    "</b> of the distance to what hindsight shows was there. Across the ten months it cost between " +
+    s.low + " and " + s.high + ".</p>";
+
+  const parts = [s.wasteRaw, s.reviewCostRaw, s.holdCostRaw];
+  const sum = parts[0] + parts[1] + parts[2];
+  const pct = parts.map(function(p){ return sum ? (p / sum * 100) : 0; });
+  el("bar-w").style.width = pct[0].toFixed(2) + "%";
+  el("bar-r").style.width = pct[1].toFixed(2) + "%";
+  el("bar-h").style.width = pct[2].toFixed(2) + "%";
+  el("k-w").textContent = s.waste;
+  el("k-r").textContent = s.reviewCost;
+  el("k-h").textContent = s.holdCost;
+  el("hold-note").textContent = s.held + " sound purchases a month were held for a review they did not need, at " +
+    DATA.constants.holdCost + " each in a task that stalled. That cost is why a person seeing everything is barely better than nobody seeing anything.";
+
+  const cap = state.check === "queue" ? Number(state.knob) : null;
+  el("chart").innerHTML = curveSvg(world.curve, cap);
+  const peak = world.curve.find(function(c){ return c.cap === world.bestCaughtCap; });
+  const last = world.curve[world.curve.length - 1];
+  el("curve-note").innerHTML = "Catches peak at <b>" + peak.cap +
+    " reviews a day</b>: " + peak.caught.toFixed(1) + " bad lines on " +
+    peak.reviews.toLocaleString("en-US") + " reviews a month. At " + last.cap +
+    " a day it is " + last.caught.toFixed(1) + " on " +
+    last.reviews.toLocaleString("en-US") + " reviews — more than twice the work, fewer catches. " +
+    (world.bestTotalCap === peak.cap
+      ? "The cheapest setting is the peak itself, <b>" + world.bestTotalCap + " a day</b>."
+      : "The cheapest setting is <b>" + world.bestTotalCap +
+        " a day</b>, below the peak, because every review of a sound purchase costs something too.");
+
+  const under = DATA.settings["line|1000|0.00"];
+  el("under-figure").textContent = under.underLimit;
+
+  const counts = DATA.worlds[state.split].bestLimitCounts;
+  const bits = Object.keys(counts).map(function(k){
+    return "$" + Number(k).toLocaleString("en-US") + " " + counts[k] +
+      (counts[k] === 1 ? " time" : " times");
+  });
+  el("best-limit-note").innerHTML = "The cheapest line limit is not the same limit two months running. Over these ten months the best of six candidates was " +
+    bits.join(", ") + ".";
+
+  const q = DATA.settings["queue|12|" + state.split];
+  el("q-range").textContent = q.low + " to " + q.high;
+
+  const rows = [
+    ["none", "-", "no check at all"],
+    ["line", "1000", "a line limit, $1,000"],
+    ["line", "2000", "a line limit, $2,000"],
+    ["task", "1000", "a task limit, $1,000"],
+    ["task", "3000", "a task limit, $3,000"],
+    ["signals", "-", "the two signals, no limit"],
+    ["queue", "12", "a queue, 12 a day"]
+  ];
+  el("table").innerHTML = rows.map(function(r){
+    const d = DATA.settings[r[0] + "|" + r[1] + "|" + state.split];
+    const here = (r[0] === state.check && r[1] === state.knob) ? ' class="here"' : "";
+    return "<tr" + here + "><td>" + r[2] + '</td><td class="n">' + d.total +
+      '</td><td class="n">' + d.reviews + '</td><td class="n">' + d.caught +
+      '</td><td class="n">' + d.missed + "</td></tr>";
+  }).join("");
+
+  const c = DATA.constants;
+  el("c-minutes").textContent = c.minutesADay;
+  el("c-review").textContent = c.reviewMinutes + " minutes";
+  el("c-full").textContent = c.fullDay + " reviews";
+  el("c-base").textContent = c.baseCatch;
+  el("c-skim").textContent = c.skimCatch;
+}
+
+buildOpts(el("checks"), Object.keys(DATA.checks),
+  Object.keys(DATA.checks).map(function(k){ return DATA.checks[k]; }),
+  function(v){ state.check = v; render(); });
+buildOpts(el("splits"), DATA.splits,
+  DATA.splits.map(function(s){ return SPLIT_WORDS[s]; }),
+  function(v){ state.split = v; render(); });
+render();
+</script>
+</body>
+</html>
