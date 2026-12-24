@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How old is this job?</title>
+<meta name="description" content="Type a company or paste a job link and see how long ago the job was first posted.">
+<link rel="canonical" href="https://tiwaker9404.github.io/job-age/">
+<meta property="og:title" content="How old is this job?">
+<meta property="og:description" content="Type a company or paste a job link and see how long ago the job was first posted.">
+<meta property="og:image" content="https://tiwaker9404.github.io/job-age/share.png">
+<meta property="og:url" content="https://tiwaker9404.github.io/job-age/">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#ffe9e3);--soft:light-dark(#5d4a45,#cbb0a8);--teal:light-dark(#0d7680,#4fb9c2);--claret:light-dark(#990f3d,#ff7a9f);--line:light-dark(#e3b9ae,#4a3831);--card:light-dark(#fff4f0,#2a1f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+main,footer{max-width:1120px;margin:auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;max-width:20ch;text-wrap:balance}
+h2{font-weight:800;font-size:26px;line-height:1.15;margin:0 0 8px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--teal)}.soft{color:var(--soft)}
+section{padding-top:clamp(32px,4vw,52px)}
+label{font-weight:600;display:block;margin:22px 0 8px}
+input{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:13px 14px}
+input::placeholder{color:var(--soft)}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.find{position:relative;max-width:640px}
+#list{position:absolute;z-index:2;inset:100% 0 auto;background:var(--card);border:2px solid var(--ink);border-top:0;max-height:310px;overflow:auto;margin:0;padding:0;list-style:none}
+#list button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;align-items:center;padding:8px 14px;font:inherit;text-align:left;background:none;border:0;color:inherit;cursor:pointer}
+#list button:hover,#list [aria-selected=true] button{background:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.row button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:4px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.row [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#out{margin-top:26px;background:var(--card);padding:clamp(18px,3vw,30px);border-radius:4px}
+#out:empty{display:none}
+.job{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:4px 18px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.job b{font-weight:600}.job small{display:block;color:var(--soft);font-size:14px}.job span{text-align:right;font-weight:600}
+.job.old span{color:var(--claret)}.job.hit{outline:3px solid var(--teal);outline-offset:4px}
+.chart{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:clamp(3px,.7vw,9px);align-items:end;height:270px;margin-top:22px}
+.chart div{background:var(--teal);position:relative;border-radius:2px 2px 0 0}.chart .late{background:var(--claret)}
+.chart i{position:absolute;bottom:100%;width:100%;text-align:center;font-style:normal;font-size:13px;padding-bottom:3px}
+.axis{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:clamp(3px,.7vw,9px);font-size:13px;text-align:center;border-top:2px solid var(--ink);padding-top:6px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:14px;align-items:center;padding:7px 0}
+.bar div{background:var(--line);height:22px;border-radius:2px}.bar div div{background:var(--claret)}.bar b{text-align:right}
+footer{padding-top:0;font-size:16px}
+@media(max-width:560px){.bar{grid-template-columns:112px minmax(0,1fr) 42px;font-size:15px}.job{grid-template-columns:minmax(0,1fr) 92px}.chart{height:210px}.chart i:not(.k){display:none}}
+</style></head><body>
+<main>
+<h1 id="head"></h1>
+<p id="sub"></p>
+<div class="find"><label for="q">Type a company, or paste a Greenhouse or Ashby job link</label>
+<input id="q" autocomplete="off" spellcheck="false" placeholder="Notion" role="combobox" aria-expanded="false" aria-controls="list"><ul id="list" role="listbox" hidden></ul></div>
+<div id="out" aria-live="polite"></div>
+<section><h2>When today's open jobs were first posted</h2><p class="soft">Share of open jobs by age in months. Red is over six months.</p>
+<div class="chart" id="chart" role="img"></div><div class="axis" id="axis"></div></section>
+<section><h2>Engineering jobs stay up the longest</h2><p class="soft">Share of open jobs that were first posted over six months ago.</p><div id="roles"></div></section>
+<section><h2>What this does and doesn't tell you</h2>
+<p>An old posting is not proof of a fake job. Some companies hire for the same role all year, some roles are hard to fill, and some postings are just forgotten. The page can't tell you which one it is.</p>
+<p>It's still useful before you spend an hour on an application. If a job went up last spring, ask the recruiter if they're still interviewing.</p>
+<h2 style="margin-top:28px">How I counted</h2><p id="how"></p></section>
+</main>
+<footer><p>Made by Ashwin Tiwari. I'm job hunting too, for forward deployed engineer and operations roles in the Bay Area or remote in the US. <a href="https://tiwaker9404.github.io/">See my work</a> or write to <a href="mailto:ashwintiwarizx@gmail.com">ashwintiwarizx@gmail.com</a>.</p></footer>
+<script>
+{
+const S={"read": "2026-12-23", "jobs": 70689, "boards": 1618, "median": 58, "m1": 69.1, "m3": 35.5, "m6": 17.4, "m12": 7.4, "bins": [21873, 13937, 10122, 5903, 3547, 2997, 2199, 1468, 1136, 965, 802, 523, 5217], "roles": [["Software engineer", 7222, 46.0, 24.6], ["Data", 955, 37.7, 19.1], ["Product manager", 1456, 32.8, 14.4], ["Designer", 844, 35.9, 16.9], ["Forward deployed", 1054, 39.7, 18.0], ["Operations", 2909, 27.1, 10.9], ["Sales", 5850, 30.3, 15.5], ["Marketing", 1688, 21.2, 6.8], ["Entry level", 666, 41.4, 12.5]], "pct": [0, 0, 1, 1, 2, 5, 5, 6, 6, 7, 7, 8, 9, 11, 12, 13, 13, 14, 15, 15, 16, 19, 20, 20, 21, 22, 23, 26, 28, 29, 30, 31, 33, 34, 35, 36, 37, 40, 41, 42, 43, 44, 47, 48, 49, 50, 51, 54, 55, 57, 58, 61, 62, 64, 65, 68, 69, 71, 75, 76, 78, 82, 83, 85, 89, 92, 96, 98, 100, 104, 107, 112, 117, 120, 126, 132, 138, 142, 149, 155, 162, 169, 177, 188, 196, 204, 217, 230, 247, 265, 287, 313, 337, 383, 427, 489, 554, 670, 740, 1008, 2918], "big": ["Anduril", "EoS Fitness", "Prolific", "SpaceX"], "all": 84219, "read_all": 100463, "boards_with_jobs": 1888};
+const $=i=>document.getElementById(i),f=n=>n.toLocaleString('en-US'),EP=Date.UTC(2010,0,1)/864e5,NOW=Date.parse(S.read+'T00:00:00Z')/864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const one=p=>'1 in '+Math.round(100/p),day=new Date(S.read+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+const ago=n=>n<1?'today':n<2?'1 day':n<60?n+' days':n<730?Math.round(n/30.44)+' months':(n/365.25).toFixed(1).replace('.0','')+' years';
+const se=S.roles[0];
+$('head').textContent='About '+one(se[3])+' open software engineering jobs went up over six months ago';
+$('sub').textContent=`I'm job hunting, and I wanted to know how old the jobs I apply to really are. So I read ${f(S.jobs)} open jobs at ${f(S.boards)} companies on ${day}. Across every kind of role, more than 1 in 3 were over three months old.`;
+const pc=S.bins.map(b=>100*b/S.jobs),mx=Math.max(...pc);
+$('chart').innerHTML=pc.map((p,i)=>`<div class="${i>5?'late':''}" style="height:${88*p/mx}%"><i class="${i==0||i==12?'k':''}">${p.toFixed(p<9.95?1:0)}%</i></div>`).join('');
+$('chart').setAttribute('aria-label',pc.map((p,i)=>(i<12?i+' to '+(i+1)+' months':'over 12 months')+' '+p.toFixed(1)+'%').join(', '));
+$('axis').innerHTML=pc.map((_,i)=>`<span>${i<12?i+1:'12+'}</span>`).join('');
+$('roles').innerHTML=[...S.roles].sort((a,b)=>b[3]-a[3]).map(r=>`<div class="bar"><span>${r[0]}</span><div><div style="width:${r[3]*3.4}%"></div></div><b>${Math.round(r[3])}%</b></div>`).join('');
+$('how').textContent=`I read the public job boards that companies run on Greenhouse and Ashby, once, on ${day}. Age is counted from the date the board gives as first published. A job that was taken down and posted again as new will look younger than it is. The page is a snapshot, so a job may have closed since. I left out Lever, because it only gives the date a posting was created, and postings that said they were general applications. ${S.big.join(', ')} list over 1,000 jobs each, so I kept them out of the totals, but you can still look them up. The list leans toward tech companies and startups.`;
+let C=[],cur=null,sort='old',word='',show=5,sel=-1;const cache={};
+const shard=s=>/^[a-z]/i.test(s)?s[0].toLowerCase():'0';
+const load=async(a,s)=>{const k=shard(s);cache[k]??=fetch('jobs/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete cache[k];throw e});return(await cache[k]).find(x=>x[0]==a&&x[1]==s)};
+const url=(a,s,u)=>/^https?:/.test(u)?u:(a=='g'?`https://job-boards.greenhouse.io/${s}/jobs/`:`https://jobs.ashbyhq.com/${s}/`)+u;
+const say=t=>{cur=null;$('out').innerHTML='<p style="margin:0"></p>';$('out').firstChild.textContent=t};
+async function pick(c,id){$('list').hidden=true;$('q').setAttribute('aria-expanded','false');say('Loading '+c[0]+'…');try{const d=await load(c[1],c[2]);cur={c,rows:d[2].map(r=>({t:r[0],l:r[1],n:NOW-EP-r[2],u:url(c[1],c[2],r[3])})),id};word='';show=5;sort='old';draw()}catch(e){say("That didn't load. Check your connection and try again.")}}
+function draw(){const R=cur.rows,n=R.length,old=R.filter(r=>r.n>182).length,md=R.map(r=>r.n).sort((a,b)=>a-b)[n>>1];
+const hit=cur.id&&R.find(r=>r.u.includes(cur.id));
+let h=`<h2>${esc(cur.c[0])}</h2>`;
+if(hit){let q=S.pct.findIndex(x=>x>=hit.n);h+=`<p><b>${esc(hit.t)}</b> was first posted ${ago(hit.n)}${hit.n<1?'':' ago'}. That's older than ${q<0?99:Math.min(99,Math.max(0,q))}% of the open jobs I read.</p>`}else if(cur.id)h+=`<p>That job wasn't on the board on ${day}. It may be new, or closed.</p>`;
+h+=`<p>${f(n)} open job${n>1?'s':''}. The typical one went up ${ago(md)}${md<1?'':' ago'}, and ${old?f(old)+(old>1?' are':' is'):'none are'} over six months old.</p>`;
+h+=`<input id="w" aria-label="Filter by job title or place" placeholder="Filter by job title or place"><div class="row"><button id="so" aria-pressed="${sort=='old'}">Oldest first</button><button id="sn" aria-pressed="${sort=='new'}">Newest first</button></div><div id="rows"></div>`;
+$('out').innerHTML=h;$('w').value=word;$('w').oninput=e=>{word=e.target.value;show=12;rows()};
+const by=k=>{sort=k;$('so').setAttribute('aria-pressed',k=='old');$('sn').setAttribute('aria-pressed',k=='new');rows()};$('so').onclick=()=>by('old');$('sn').onclick=()=>by('new');rows()}
+function rows(){const w=word.toLowerCase(),R=cur.rows.filter(r=>(r.t+' '+r.l).toLowerCase().includes(w)).sort((a,b)=>sort=='old'?b.n-a.n:a.n-b.n);
+$('rows').innerHTML=R.slice(0,show).map(r=>`<div class="job${r.n>182?' old':''}${cur.id&&r.u.includes(cur.id)?' hit':''}"><div><a href="${esc(r.u)}" target="_blank" rel="noopener"><b>${esc(r.t)}</b></a><small>${esc(r.l)}</small></div><span>${ago(r.n)}</span></div>`).join('')+(R.length>show?`<div class="row"><button id="more">Show more (${f(R.length-show)} left)</button></div>`:'')||'<p>No open jobs match that.</p>';
+if($('more'))$('more').onclick=()=>{show+=30;rows()}}
+function suggest(){const v=$('q').value.trim();sel=-1;if(/^https?:|\.(io|com)\//.test(v)){$('list').hidden=true;
+let m=v.match(/ashbyhq\.com\/([^/?#]+)(?:\/([\w-]{20,}))?/i),a='a';if(!m){m=v.match(/greenhouse\.io\/(?!embed)([^/?#]+)(?:\/jobs\/(\d+))?/i);a='g'}
+if(!m)return say("I can only read Greenhouse and Ashby links. Type the company's name instead.");
+const s=decodeURIComponent(m[1]).toLowerCase(),c=C.find(x=>x[1]==a&&decodeURIComponent(x[2]).toLowerCase()==s);return c?pick(c,m[2]):say("I didn't read that company's board, so I can't look it up.")}
+const w=v.toLowerCase().replace(/\s/g,''),L=!w?[]:C.map(c=>[c,(c[0].toLowerCase().replace(/\s/g,'')+' '+c[2].toLowerCase()).indexOf(w)]).filter(x=>x[1]>=0).sort((a,b)=>(a[1]>0)-(b[1]>0)||b[0][3]-a[0][3]).slice(0,8).map(x=>x[0]);
+$('list').innerHTML=L.map(c=>`<li role="option"><button type="button" tabindex="-1"><span>${esc(c[0])}</span><span class="soft">${f(c[3])} open</span></button></li>`).join('')||(w?'<li style="padding:12px 14px">Not on my list. I read 1,600 companies, not all of them.</li>':'');
+$('list').hidden=!w;$('q').setAttribute('aria-expanded',!!w);[...$('list').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{$('q').value=L[i][0];pick(L[i])})}
+$('q').oninput=suggest;
+$('q').onkeydown=e=>{const o=[...$('list').querySelectorAll('[role=option]')];if(e.key=='Escape')$('list').hidden=true;if(!o.length||$('list').hidden)return;if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();sel=(sel+(e.key=='ArrowDown'?1:-1)+o.length)%o.length;o.forEach((x,i)=>x.setAttribute('aria-selected',i==sel));o[sel].scrollIntoView({block:'nearest'})}if(e.key=='Enter'){e.preventDefault();o[Math.max(0,sel)].querySelector('button').click()}};
+document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('list').hidden=true});
+fetch('companies.json').then(r=>r.json()).then(d=>{C=d;if($('q').value)suggest();else{const c=C.find(x=>x[0]=='Notion');if(c)pick(c)}}).catch(()=>say("The company list didn't load. Refresh to try again."));
+}
+</script></body></html>
