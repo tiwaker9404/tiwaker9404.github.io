@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>newlyin — checking a rule change against the book you wrote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#edeff1; --card:#f8f9fa; --ink:#1b2024; --soft:#67707a;
+  --rule:#d2d7dc; --oxblood:#7a2233; --green:#2f6145; --dim:#9aa3ac;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--page); color:var(--ink);
+  font-family:"Rubik",system-ui,sans-serif; font-weight:300;
+  font-size:16.5px; line-height:1.65;
+}
+.wrap{max-width:61rem; margin:0 auto; padding:3rem 1.25rem 5rem}
+h1,h2{font-weight:500; line-height:1.18; letter-spacing:-0.018em; margin:0}
+h1{font-size:clamp(1.8rem,5vw,2.9rem)}
+h2{font-size:clamp(1.2rem,2.9vw,1.55rem); margin:3.1rem 0 .8rem}
+p{margin:.85rem 0; max-width:39em}
+.lede{font-size:clamp(1rem,2.1vw,1.14rem); color:var(--soft); max-width:35em}
+.mono{font-family:"Victor Mono",ui-monospace,monospace}
+b{font-weight:500}
+
+.panel{margin:2.2rem 0 0; background:var(--card); border:1px solid var(--rule); padding:1.3rem 1.2rem 1.5rem}
+.difline{
+  font-family:"Victor Mono",ui-monospace,monospace; font-size:clamp(.92rem,2.4vw,1.15rem);
+  background:#e6e9ec; border-left:3px solid var(--oxblood); padding:.6rem .9rem;
+  overflow-x:auto; white-space:nowrap;
+}
+.difline .was{color:var(--soft); text-decoration:line-through}
+.difline .now{color:var(--oxblood); font-weight:600}
+.caption{font-size:.8rem; color:var(--soft); margin:.5rem 0 0}
+
+.three{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:1.3rem 0 0}
+.check{border:1px solid var(--rule); background:#fff; padding:.85rem .9rem}
+.check .how{font-size:.78rem; color:var(--soft); min-height:2.4em; display:block}
+.check .ans{
+  font-family:"Victor Mono",ui-monospace,monospace; font-size:clamp(1.05rem,3.2vw,1.5rem);
+  font-weight:600; display:block; margin:.35rem 0 .15rem; letter-spacing:-0.02em;
+}
+.check .sub{font-size:.76rem; color:var(--soft)}
+.check.truth{border-color:var(--oxblood); border-width:2px}
+.check.truth .ans{color:var(--oxblood)}
+.check.blind .ans{color:var(--dim)}
+.check.exact .ans{color:var(--green)}
+
+.controls{margin:1.4rem 0 0; display:grid; gap:.95rem}
+.ctl-name{font-size:.78rem; color:var(--soft); margin:0 0 .35rem}
+.opts{display:flex; flex-wrap:wrap; gap:.35rem}
+button.opt{
+  font:inherit; font-size:.84rem; font-weight:300; padding:.3rem .62rem;
+  border:1px solid var(--rule); background:#fff; color:var(--ink); cursor:pointer;
+}
+button.opt.num{font-family:"Victor Mono",ui-monospace,monospace}
+button.opt:hover{border-color:var(--oxblood)}
+button.opt[aria-pressed="true"]{background:var(--oxblood); border-color:var(--oxblood); color:#fff; font-weight:400}
+button.opt:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+
+.funnel{margin:1.2rem 0}
+.fbar{display:flex; height:2.6rem; border:1px solid var(--rule); background:#fff}
+.fbar span{
+  display:flex; align-items:center; justify-content:center; height:100%;
+  font-family:"Victor Mono",ui-monospace,monospace; font-size:.72rem; overflow:hidden;
+  white-space:nowrap; color:#fff;
+}
+.fbar .dec{background:#aeb6bd}
+.fbar .nt{background:#7d868f}
+.fbar .wr{background:var(--ink)}
+.fbar .new{background:var(--oxblood)}
+.fkey{display:flex; flex-wrap:wrap; gap:.3rem 1.2rem; font-size:.8rem; color:var(--soft); margin-top:.5rem}
+.sw{display:inline-block; width:.6rem; height:.6rem; margin-right:.35rem}
+
+.scroll{overflow-x:auto; margin:1rem 0}
+table{border-collapse:collapse; width:100%; font-size:.86rem; min-width:30rem}
+th,td{text-align:right; padding:.38rem .5rem; border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:400; font-size:.75rem; color:var(--soft)}
+td.n{font-family:"Victor Mono",ui-monospace,monospace}
+td.blind{color:var(--dim)}
+td.exact{color:var(--green)}
+tr.here td{background:#e4e7ea; font-weight:400}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:#e9ecef}
+
+.note{margin:1.1rem 0; padding:.85rem 1rem; background:var(--card); border-left:3px solid var(--oxblood); font-size:.93rem}
+.note p{margin:.3rem 0}
+ul{max-width:39em; padding-left:1.1rem}
+li{margin:.4rem 0}
+hr{border:0; border-top:1px solid var(--rule); margin:2.8rem 0}
+footer{margin-top:2.8rem; font-size:.85rem; color:var(--soft)}
+footer p{max-width:44em}
+@media (max-width:620px){ .three{grid-template-columns:1fr} }
+@media (max-width:420px){ .wrap{padding:2rem 1rem 3.5rem} .panel{padding:1rem .9rem 1.1rem} }
+@media (prefers-reduced-motion:no-preference){ button.opt{transition:background .12s,border-color .12s,color .12s} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>One line changed.<br>Three checks, three answers.</h1>
+<p class="lede">An agent proposes a change to an insurer's eligibility rules or
+rating factors, and somebody checks it before it reaches the policy core. The
+usual check is to replay the change on the policies you wrote. The business a
+loosened rule would newly accept is not in those policies, because the old rules
+are what kept it out.</p>
+
+<div class="panel">
+  <div class="difline" id="diff">—</div>
+  <p class="caption" id="dirline">—</p>
+
+  <div class="three">
+    <div class="check" id="c1">
+      <span class="how">Reading the diff</span>
+      <span class="ans">1 field</span>
+      <span class="sub">which is not a check, it is a description</span>
+    </div>
+    <div class="check" id="c2">
+      <span class="how">Replaying it on the book you wrote</span>
+      <span class="ans" id="a2">—</span>
+      <span class="sub" id="s2">—</span>
+    </div>
+    <div class="check truth" id="c3">
+      <span class="how">Replaying it on every submission</span>
+      <span class="ans" id="a3">—</span>
+      <span class="sub" id="s3">—</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div>
+      <p class="ctl-name">The proposal</p>
+      <div class="opts" id="props"></div>
+    </div>
+    <div>
+      <p class="ctl-name">How much harder accounts with hidden problems shop</p>
+      <div class="opts" id="sels"></div>
+    </div>
+  </div>
+</div>
+
+<div class="note" id="verdict"><p>—</p></div>
+
+<h2>Where the book comes from</h2>
+<p>A year of <span class="mono" id="w-count">—</span> submissions. The
+eligibility rules turn <span class="mono" id="w-dec">—</span> away before a
+price is quoted. Of the <span class="mono" id="w-quoted">—</span> quoted,
+<span class="mono" id="w-nt">—</span> do not take the quote up. The
+<span class="mono" id="w-written">—</span> that remain are the book:
+<span class="mono" id="w-prem">—</span> of premium at a
+<span class="mono" id="w-comb">—</span> combined ratio. A replay on the book can
+only ever see that last band.</p>
+<div class="funnel">
+  <div class="fbar" id="fbar">
+    <span class="dec" id="f-dec"></span><span class="nt" id="f-nt"></span><span class="wr" id="f-wr"></span><span class="new" id="f-new"></span>
+  </div>
+  <div class="fkey">
+    <span><span class="sw" style="background:#aeb6bd"></span>declined before a quote</span>
+    <span><span class="sw" style="background:#7d868f"></span>quoted, not taken up</span>
+    <span><span class="sw" style="background:var(--ink)"></span>the book</span>
+    <span><span class="sw" style="background:var(--oxblood)"></span>newly written by this change</span>
+  </div>
+</div>
+
+<h2>All sixteen proposals</h2>
+<p>Every one is a single line. Click a row to load it above.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>proposal</th><th>direction</th><th>the book says</th><th>in fact</th><th>seen</th></tr></thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+<p id="pattern">—</p>
+
+<h2>What it turns on</h2>
+<p>Two things make the newly written business worse than the book, and both are
+settings rather than findings.</p>
+<p>The rating plan loads for claims and distance in a straight line while the
+risk bends upwards, which is the reason the eligibility thresholds sit where
+they do. Past them the plan under-prices.</p>
+<p>And accounts other insurers do not want shop harder, so at the same price
+they take your quote more readily. That is the whole of adverse selection here,
+and it is the control above. <span id="sel-note">—</span></p>
+
+<hr>
+
+<h2>What this is not</h2>
+<ul>
+  <li><b>Nothing here is real.</b> The applicants, the rules, the factors, the
+  premiums, the losses and the expenses are settings in one file. It is not an
+  insurance product, a rating plan, or advice about either.</li>
+  <li><b>There is no AI in it.</b> It is arithmetic over a simulator.</li>
+  <li><b>Replaying every submission assumes you kept them.</b> Plenty of
+  insurers have no clean record of what they declined or who did not take a
+  quote. Where that is true the honest answer is that the change cannot be
+  checked properly yet, and the first job is to start keeping them.</li>
+  <li><b>The risk model is being tested against itself.</b> I wrote both the
+  rating plan and the truth, and made the plan wrong in one particular way. A
+  different wrongness reorders the sixteen; it does not put the newly written
+  business back into the book.</li>
+  <li><b>One change at a time, no large-loss tail, and no regulator.</b> Real
+  filings move a dozen things at once, the tail is where the argument about
+  loosening actually lives, and the bound on what you may change is often legal
+  rather than actuarial.</li>
+</ul>
+
+<footer>
+<p>Built by Ashwin. Seventeen tests, and every figure on this page is computed
+in Python by the same code as the benchmark, then substituted in, so the page
+cannot drift from the model.</p>
+</footer>
+
+</div>
+<script>
+const DATA = {"settings":{"take accounts with three claims|0.0":{"field":"max_claims","from":"2","to":"3","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$2,218","allMarginRaw":2218,"allChanged":"65","newly":"6","gone":"0","newPremium":"$48,087","newCombined":"95.4%","gap":"$2,218","share":"0%"},"take accounts with four claims|0.0":{"field":"max_claims","from":"2","to":"4","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$1,590","allMarginRaw":1590,"allChanged":"122","newly":"8","gone":"0","newPremium":"$69,780","newCombined":"97.7%","gap":"$1,590","share":"0%"},"take businesses trading one year|0.0":{"field":"min_years","from":"2","to":"1","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$5,714","allMarginRaw":5714,"allChanged":"27","newly":"7","gone":"0","newPremium":"$53,906","newCombined":"89.4%","gap":"$5,714","share":"0%"},"raise the radius limit to 750|0.0":{"field":"max_radius","from":"600","to":"750","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$37,799","allMarginRaw":37799,"allChanged":"133","newly":"55","gone":"0","newPremium":"$371,084","newCombined":"89.8%","gap":"$37,799","share":"0%"},"raise the radius limit to 900|0.0":{"field":"max_radius","from":"600","to":"900","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$40,412","allMarginRaw":40412,"allChanged":"261","newly":"93","gone":"0","newPremium":"$636,052","newCombined":"93.6%","gap":"$40,412","share":"0%"},"raise the fleet limit to 55|0.0":{"field":"max_vehicles","from":"45","to":"55","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$2,873","allMarginRaw":2873,"allChanged":"66","newly":"55","gone":"0","newPremium":"$289,471","newCombined":"99.0%","gap":"$2,873","share":"0%"},"start writing hazardous cargo|0.0":{"field":"allow_hazardous","from":"False","to":"True","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$14,898","allMarginRaw":14898,"allChanged":"121","newly":"11","gone":"0","newPremium":"$89,464","newCombined":"83.3%","gap":"$14,898","share":"0%"},"cut the margin to 1.16|0.0":{"field":"margin","from":"1.22","to":"1.16","direction":"loosens","bookMargin":"-$60,379","bookMarginRaw":-60379,"bookChanged":"283","allMargin":"-$34,144","allMarginRaw":-34144,"allChanged":"480","newly":"36","gone":"0","newPremium":"$223,860","newCombined":"88.3%","gap":"$26,235","share":"177%"},"raise the margin to 1.30|0.0":{"field":"margin","from":"1.22","to":"1.3","direction":"tightens","bookMargin":"$30,216","bookMarginRaw":30216,"bookChanged":"283","allMargin":"$30,216","allMarginRaw":30216,"allChanged":"480","newly":"0","gone":"47","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge more for claims|0.0":{"field":"claim_load","from":"0.16","to":"0.22","direction":"tightens","bookMargin":"-$1,250","bookMarginRaw":-1250,"bookChanged":"70","allMargin":"-$1,250","allMarginRaw":-1250,"allChanged":"184","newly":"0","gone":"18","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge less for claims|0.0":{"field":"claim_load","from":"0.16","to":"0.1","direction":"loosens","bookMargin":"-$21,831","bookMarginRaw":-21831,"bookChanged":"70","allMargin":"-$8,386","allMarginRaw":-8386,"allChanged":"184","newly":"22","gone":"0","newPremium":"$149,650","newCombined":"91.0%","gap":"$13,445","share":"260%"},"drop the coastal factor|0.0":{"field":"coastal_factor","from":"1.1","to":"1.0","direction":"loosens","bookMargin":"-$32,152","bookMarginRaw":-32152,"bookChanged":"78","allMargin":"-$23,114","allMarginRaw":-23114,"allChanged":"156","newly":"23","gone":"0","newPremium":"$144,010","newCombined":"93.7%","gap":"$9,038","share":"139%"},"deepen the fleet discount|0.0":{"field":"fleet_discount","from":"0.004","to":"0.007","direction":"loosens","bookMargin":"-$79,881","bookMarginRaw":-79881,"bookChanged":"283","allMargin":"-$68,403","allMarginRaw":-68403,"allChanged":"480","newly":"36","gone":"0","newPremium":"$210,733","newCombined":"94.6%","gap":"$11,478","share":"117%"},"charge less for distance|0.0":{"field":"radius_load","from":"0.0005","to":"0.00035","direction":"loosens","bookMargin":"-$47,157","bookMarginRaw":-47157,"bookChanged":"283","allMargin":"-$23,667","allMarginRaw":-23667,"allChanged":"480","newly":"32","gone":"0","newPremium":"$196,661","newCombined":"88.1%","gap":"$23,491","share":"199%"},"soften the new-business load|0.0":{"field":"new_business_load","from":"0.3","to":"0.15","direction":"loosens","bookMargin":"-$2,770","bookMarginRaw":-2770,"bookChanged":"4","allMargin":"-$1,779","allMarginRaw":-1779,"allChanged":"23","newly":"4","gone":"0","newPremium":"$27,999","newCombined":"96.5%","gap":"$991","share":"156%"},"tighten the radius limit to 450|0.0":{"field":"max_radius","from":"600","to":"450","direction":"tightens","bookMargin":"-$55,741","bookMarginRaw":-55741,"bookChanged":"60","allMargin":"-$55,741","allMarginRaw":-55741,"allChanged":"130","newly":"0","gone":"60","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"take accounts with three claims|0.4":{"field":"max_claims","from":"2","to":"3","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$1,889","allMarginRaw":1889,"allChanged":"65","newly":"6","gone":"0","newPremium":"$47,934","newCombined":"96.1%","gap":"$1,889","share":"0%"},"take accounts with four claims|0.4":{"field":"max_claims","from":"2","to":"4","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$889","allMarginRaw":889,"allChanged":"122","newly":"8","gone":"0","newPremium":"$70,963","newCombined":"98.7%","gap":"$889","share":"0%"},"take businesses trading one year|0.4":{"field":"min_years","from":"2","to":"1","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$5,355","allMarginRaw":5355,"allChanged":"27","newly":"7","gone":"0","newPremium":"$53,928","newCombined":"90.1%","gap":"$5,355","share":"0%"},"raise the radius limit to 750|0.4":{"field":"max_radius","from":"600","to":"750","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$35,585","allMarginRaw":35585,"allChanged":"133","newly":"56","gone":"0","newPremium":"$376,378","newCombined":"90.5%","gap":"$35,585","share":"0%"},"raise the radius limit to 900|0.4":{"field":"max_radius","from":"600","to":"900","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$36,491","allMarginRaw":36491,"allChanged":"261","newly":"94","gone":"0","newPremium":"$643,145","newCombined":"94.3%","gap":"$36,491","share":"0%"},"raise the fleet limit to 55|0.4":{"field":"max_vehicles","from":"45","to":"55","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$907","allMarginRaw":907,"allChanged":"66","newly":"55","gone":"0","newPremium":"$291,813","newCombined":"99.7%","gap":"$907","share":"0%"},"start writing hazardous cargo|0.4":{"field":"allow_hazardous","from":"False","to":"True","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$14,705","allMarginRaw":14705,"allChanged":"121","newly":"11","gone":"0","newPremium":"$89,641","newCombined":"83.6%","gap":"$14,705","share":"0%"},"cut the margin to 1.16|0.4":{"field":"margin","from":"1.22","to":"1.16","direction":"loosens","bookMargin":"-$60,848","bookMarginRaw":-60848,"bookChanged":"285","allMargin":"-$36,651","allMarginRaw":-36651,"allChanged":"480","newly":"38","gone":"0","newPremium":"$234,243","newCombined":"89.7%","gap":"$24,197","share":"166%"},"raise the margin to 1.30|0.4":{"field":"margin","from":"1.22","to":"1.3","direction":"tightens","bookMargin":"$31,083","bookMarginRaw":31083,"bookChanged":"285","allMargin":"$31,083","allMarginRaw":31083,"allChanged":"480","newly":"0","gone":"45","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge more for claims|0.4":{"field":"claim_load","from":"0.16","to":"0.22","direction":"tightens","bookMargin":"$274","bookMarginRaw":274,"bookChanged":"70","allMargin":"$274","allMarginRaw":274,"allChanged":"184","newly":"0","gone":"17","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"\u2014"},"charge less for claims|0.4":{"field":"claim_load","from":"0.16","to":"0.1","direction":"loosens","bookMargin":"-$21,755","bookMarginRaw":-21755,"bookChanged":"70","allMargin":"-$10,075","allMarginRaw":-10075,"allChanged":"184","newly":"24","gone":"0","newPremium":"$155,942","newCombined":"92.5%","gap":"$11,680","share":"216%"},"drop the coastal factor|0.4":{"field":"coastal_factor","from":"1.1","to":"1.0","direction":"loosens","bookMargin":"-$32,720","bookMarginRaw":-32720,"bookChanged":"79","allMargin":"-$23,373","allMarginRaw":-23373,"allChanged":"156","newly":"24","gone":"0","newPremium":"$146,522","newCombined":"93.6%","gap":"$9,347","share":"140%"},"deepen the fleet discount|0.4":{"field":"fleet_discount","from":"0.004","to":"0.007","direction":"loosens","bookMargin":"-$80,283","bookMarginRaw":-80283,"bookChanged":"285","allMargin":"-$68,771","allMarginRaw":-68771,"allChanged":"480","newly":"35","gone":"0","newPremium":"$209,460","newCombined":"94.5%","gap":"$11,512","share":"117%"},"charge less for distance|0.4":{"field":"radius_load","from":"0.0005","to":"0.00035","direction":"loosens","bookMargin":"-$47,672","bookMarginRaw":-47672,"bookChanged":"285","allMargin":"-$27,022","allMarginRaw":-27022,"allChanged":"480","newly":"32","gone":"0","newPremium":"$203,628","newCombined":"89.9%","gap":"$20,650","share":"176%"},"soften the new-business load|0.4":{"field":"new_business_load","from":"0.3","to":"0.15","direction":"loosens","bookMargin":"-$2,576","bookMarginRaw":-2576,"bookChanged":"4","allMargin":"-$1,222","allMarginRaw":-1222,"allChanged":"23","newly":"5","gone":"0","newPremium":"$30,946","newCombined":"95.6%","gap":"$1,354","share":"211%"},"tighten the radius limit to 450|0.4":{"field":"max_radius","from":"600","to":"450","direction":"tightens","bookMargin":"-$54,236","bookMarginRaw":-54236,"bookChanged":"61","allMargin":"-$54,236","allMarginRaw":-54236,"allChanged":"130","newly":"0","gone":"61","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"take accounts with three claims|1.1":{"field":"max_claims","from":"2","to":"3","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$599","allMarginRaw":599,"allChanged":"65","newly":"6","gone":"0","newPremium":"$47,797","newCombined":"98.7%","gap":"$599","share":"0%"},"take accounts with four claims|1.1":{"field":"max_claims","from":"2","to":"4","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"-$401","allMarginRaw":-401,"allChanged":"122","newly":"8","gone":"0","newPremium":"$70,827","newCombined":"100.6%","gap":"-$401","share":"0%"},"take businesses trading one year|1.1":{"field":"min_years","from":"2","to":"1","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$4,822","allMarginRaw":4822,"allChanged":"27","newly":"8","gone":"0","newPremium":"$57,618","newCombined":"91.6%","gap":"$4,822","share":"0%"},"raise the radius limit to 750|1.1":{"field":"max_radius","from":"600","to":"750","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$32,510","allMarginRaw":32510,"allChanged":"133","newly":"55","gone":"0","newPremium":"$372,310","newCombined":"91.3%","gap":"$32,510","share":"0%"},"raise the radius limit to 900|1.1":{"field":"max_radius","from":"600","to":"900","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$30,891","allMarginRaw":30891,"allChanged":"261","newly":"94","gone":"0","newPremium":"$637,467","newCombined":"95.2%","gap":"$30,891","share":"0%"},"raise the fleet limit to 55|1.1":{"field":"max_vehicles","from":"45","to":"55","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"-$1,520","allMarginRaw":-1520,"allChanged":"66","newly":"54","gone":"0","newPremium":"$285,050","newCombined":"100.5%","gap":"-$1,520","share":"0%"},"start writing hazardous cargo|1.1":{"field":"allow_hazardous","from":"False","to":"True","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$13,398","allMarginRaw":13398,"allChanged":"121","newly":"11","gone":"0","newPremium":"$90,015","newCombined":"85.1%","gap":"$13,398","share":"0%"},"cut the margin to 1.16|1.1":{"field":"margin","from":"1.22","to":"1.16","direction":"loosens","bookMargin":"-$61,439","bookMarginRaw":-61439,"bookChanged":"287","allMargin":"-$37,485","allMarginRaw":-37485,"allChanged":"480","newly":"34","gone":"0","newPremium":"$214,384","newCombined":"88.8%","gap":"$23,955","share":"164%"},"raise the margin to 1.30|1.1":{"field":"margin","from":"1.22","to":"1.3","direction":"tightens","bookMargin":"$27,616","bookMarginRaw":27616,"bookChanged":"287","allMargin":"$27,616","allMarginRaw":27616,"allChanged":"480","newly":"0","gone":"48","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge more for claims|1.1":{"field":"claim_load","from":"0.16","to":"0.22","direction":"tightens","bookMargin":"$4,157","bookMarginRaw":4157,"bookChanged":"71","allMargin":"$4,157","allMarginRaw":4157,"allChanged":"184","newly":"0","gone":"17","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge less for claims|1.1":{"field":"claim_load","from":"0.16","to":"0.1","direction":"loosens","bookMargin":"-$22,043","bookMarginRaw":-22043,"bookChanged":"71","allMargin":"-$11,680","allMarginRaw":-11680,"allChanged":"184","newly":"25","gone":"0","newPremium":"$166,636","newCombined":"93.8%","gap":"$10,363","share":"189%"},"drop the coastal factor|1.1":{"field":"coastal_factor","from":"1.1","to":"1.0","direction":"loosens","bookMargin":"-$34,156","bookMarginRaw":-34156,"bookChanged":"82","allMargin":"-$27,392","allMarginRaw":-27392,"allChanged":"156","newly":"20","gone":"0","newPremium":"$125,232","newCombined":"94.6%","gap":"$6,764","share":"125%"},"deepen the fleet discount|1.1":{"field":"fleet_discount","from":"0.004","to":"0.007","direction":"loosens","bookMargin":"-$80,331","bookMarginRaw":-80331,"bookChanged":"287","allMargin":"-$69,466","allMarginRaw":-69466,"allChanged":"480","newly":"32","gone":"0","newPremium":"$192,008","newCombined":"94.3%","gap":"$10,865","share":"116%"},"charge less for distance|1.1":{"field":"radius_load","from":"0.0005","to":"0.00035","direction":"loosens","bookMargin":"-$48,413","bookMarginRaw":-48413,"bookChanged":"287","allMargin":"-$27,591","allMarginRaw":-27591,"allChanged":"480","newly":"29","gone":"0","newPremium":"$186,225","newCombined":"88.8%","gap":"$20,822","share":"175%"},"soften the new-business load|1.1":{"field":"new_business_load","from":"0.3","to":"0.15","direction":"loosens","bookMargin":"-$2,563","bookMarginRaw":-2563,"bookChanged":"4","allMargin":"-$1,754","allMarginRaw":-1754,"allChanged":"23","newly":"5","gone":"0","newPremium":"$33,541","newCombined":"97.6%","gap":"$809","share":"146%"},"tighten the radius limit to 450|1.1":{"field":"max_radius","from":"600","to":"450","direction":"tightens","bookMargin":"-$51,979","bookMarginRaw":-51979,"bookChanged":"63","allMargin":"-$51,979","allMarginRaw":-51979,"allChanged":"130","newly":"0","gone":"63","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"take accounts with three claims|1.6":{"field":"max_claims","from":"2","to":"3","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$599","allMarginRaw":599,"allChanged":"65","newly":"6","gone":"0","newPremium":"$47,797","newCombined":"98.7%","gap":"$599","share":"0%"},"take accounts with four claims|1.6":{"field":"max_claims","from":"2","to":"4","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"-$401","allMarginRaw":-401,"allChanged":"122","newly":"8","gone":"0","newPremium":"$70,827","newCombined":"100.6%","gap":"-$401","share":"0%"},"take businesses trading one year|1.6":{"field":"min_years","from":"2","to":"1","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$4,815","allMarginRaw":4815,"allChanged":"27","newly":"8","gone":"0","newPremium":"$60,084","newCombined":"92.0%","gap":"$4,815","share":"0%"},"raise the radius limit to 750|1.6":{"field":"max_radius","from":"600","to":"750","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$30,762","allMarginRaw":30762,"allChanged":"133","newly":"56","gone":"0","newPremium":"$376,947","newCombined":"91.8%","gap":"$30,762","share":"0%"},"raise the radius limit to 900|1.6":{"field":"max_radius","from":"600","to":"900","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$26,171","allMarginRaw":26171,"allChanged":"261","newly":"95","gone":"0","newPremium":"$645,743","newCombined":"95.9%","gap":"$26,171","share":"0%"},"raise the fleet limit to 55|1.6":{"field":"max_vehicles","from":"45","to":"55","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"-$2,778","allMarginRaw":-2778,"allChanged":"66","newly":"53","gone":"0","newPremium":"$278,371","newCombined":"101.0%","gap":"-$2,778","share":"0%"},"start writing hazardous cargo|1.6":{"field":"allow_hazardous","from":"False","to":"True","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$12,628","allMarginRaw":12628,"allChanged":"121","newly":"11","gone":"0","newPremium":"$89,864","newCombined":"85.9%","gap":"$12,628","share":"0%"},"cut the margin to 1.16|1.6":{"field":"margin","from":"1.22","to":"1.16","direction":"loosens","bookMargin":"-$60,652","bookMarginRaw":-60652,"bookChanged":"282","allMargin":"-$37,796","allMarginRaw":-37796,"allChanged":"480","newly":"33","gone":"0","newPremium":"$208,208","newCombined":"89.0%","gap":"$22,856","share":"160%"},"raise the margin to 1.30|1.6":{"field":"margin","from":"1.22","to":"1.3","direction":"tightens","bookMargin":"$28,123","bookMarginRaw":28123,"bookChanged":"282","allMargin":"$28,123","allMarginRaw":28123,"allChanged":"480","newly":"0","gone":"45","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge more for claims|1.6":{"field":"claim_load","from":"0.16","to":"0.22","direction":"tightens","bookMargin":"$4,290","bookMarginRaw":4290,"bookChanged":"72","allMargin":"$4,290","allMarginRaw":4290,"allChanged":"184","newly":"0","gone":"17","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge less for claims|1.6":{"field":"claim_load","from":"0.16","to":"0.1","direction":"loosens","bookMargin":"-$22,366","bookMarginRaw":-22366,"bookChanged":"72","allMargin":"-$13,556","allMarginRaw":-13556,"allChanged":"184","newly":"25","gone":"0","newPremium":"$166,587","newCombined":"94.7%","gap":"$8,809","share":"165%"},"drop the coastal factor|1.6":{"field":"coastal_factor","from":"1.1","to":"1.0","direction":"loosens","bookMargin":"-$34,071","bookMarginRaw":-34071,"bookChanged":"82","allMargin":"-$26,433","allMarginRaw":-26433,"allChanged":"156","newly":"20","gone":"0","newPremium":"$125,695","newCombined":"93.9%","gap":"$7,638","share":"129%"},"deepen the fleet discount|1.6":{"field":"fleet_discount","from":"0.004","to":"0.007","direction":"loosens","bookMargin":"-$78,640","bookMarginRaw":-78640,"bookChanged":"282","allMargin":"-$68,365","allMarginRaw":-68365,"allChanged":"480","newly":"32","gone":"0","newPremium":"$191,445","newCombined":"94.6%","gap":"$10,275","share":"115%"},"charge less for distance|1.6":{"field":"radius_load","from":"0.0005","to":"0.00035","direction":"loosens","bookMargin":"-$48,187","bookMarginRaw":-48187,"bookChanged":"282","allMargin":"-$27,621","allMarginRaw":-27621,"allChanged":"480","newly":"28","gone":"0","newPremium":"$182,599","newCombined":"88.7%","gap":"$20,567","share":"174%"},"soften the new-business load|1.6":{"field":"new_business_load","from":"0.3","to":"0.15","direction":"loosens","bookMargin":"-$2,562","bookMarginRaw":-2562,"bookChanged":"4","allMargin":"-$1,730","allMarginRaw":-1730,"allChanged":"23","newly":"5","gone":"0","newPremium":"$32,521","newCombined":"97.4%","gap":"$832","share":"148%"},"tighten the radius limit to 450|1.6":{"field":"max_radius","from":"600","to":"450","direction":"tightens","bookMargin":"-$49,290","bookMarginRaw":-49290,"bookChanged":"63","allMargin":"-$49,290","allMarginRaw":-49290,"allChanged":"130","newly":"0","gone":"63","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"take accounts with three claims|2.2":{"field":"max_claims","from":"2","to":"3","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"-$216","allMarginRaw":-216,"allChanged":"65","newly":"6","gone":"0","newPremium":"$45,195","newCombined":"100.5%","gap":"-$216","share":"0%"},"take accounts with four claims|2.2":{"field":"max_claims","from":"2","to":"4","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"-$1,706","allMarginRaw":-1706,"allChanged":"122","newly":"8","gone":"0","newPremium":"$65,597","newCombined":"102.6%","gap":"-$1,706","share":"0%"},"take businesses trading one year|2.2":{"field":"min_years","from":"2","to":"1","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$4,319","allMarginRaw":4319,"allChanged":"27","newly":"8","gone":"0","newPremium":"$61,313","newCombined":"93.0%","gap":"$4,319","share":"0%"},"raise the radius limit to 750|2.2":{"field":"max_radius","from":"600","to":"750","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$28,480","allMarginRaw":28480,"allChanged":"133","newly":"57","gone":"0","newPremium":"$388,429","newCombined":"92.7%","gap":"$28,480","share":"0%"},"raise the radius limit to 900|2.2":{"field":"max_radius","from":"600","to":"900","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$19,886","allMarginRaw":19886,"allChanged":"261","newly":"96","gone":"0","newPremium":"$655,270","newCombined":"97.0%","gap":"$19,886","share":"0%"},"raise the fleet limit to 55|2.2":{"field":"max_vehicles","from":"45","to":"55","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"-$4,390","allMarginRaw":-4390,"allChanged":"66","newly":"51","gone":"0","newPremium":"$269,969","newCombined":"101.6%","gap":"-$4,390","share":"0%"},"start writing hazardous cargo|2.2":{"field":"allow_hazardous","from":"False","to":"True","direction":"loosens","bookMargin":"$0","bookMarginRaw":0,"bookChanged":"0","allMargin":"$12,797","allMarginRaw":12797,"allChanged":"121","newly":"11","gone":"0","newPremium":"$93,647","newCombined":"86.3%","gap":"$12,797","share":"0%"},"cut the margin to 1.16|2.2":{"field":"margin","from":"1.22","to":"1.16","direction":"loosens","bookMargin":"-$59,893","bookMarginRaw":-59893,"bookChanged":"278","allMargin":"-$42,549","allMarginRaw":-42549,"allChanged":"480","newly":"27","gone":"0","newPremium":"$171,713","newCombined":"89.9%","gap":"$17,343","share":"141%"},"raise the margin to 1.30|2.2":{"field":"margin","from":"1.22","to":"1.3","direction":"tightens","bookMargin":"$29,804","bookMarginRaw":29804,"bookChanged":"278","allMargin":"$29,804","allMarginRaw":29804,"allChanged":"480","newly":"0","gone":"44","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge more for claims|2.2":{"field":"claim_load","from":"0.16","to":"0.22","direction":"tightens","bookMargin":"$1,913","bookMarginRaw":1913,"bookChanged":"74","allMargin":"$1,913","allMarginRaw":1913,"allChanged":"184","newly":"0","gone":"20","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"},"charge less for claims|2.2":{"field":"claim_load","from":"0.16","to":"0.1","direction":"loosens","bookMargin":"-$23,431","bookMarginRaw":-23431,"bookChanged":"74","allMargin":"-$17,544","allMarginRaw":-17544,"allChanged":"184","newly":"22","gone":"0","newPremium":"$145,753","newCombined":"96.0%","gap":"$5,887","share":"134%"},"drop the coastal factor|2.2":{"field":"coastal_factor","from":"1.1","to":"1.0","direction":"loosens","bookMargin":"-$33,198","bookMarginRaw":-33198,"bookChanged":"80","allMargin":"-$26,073","allMarginRaw":-26073,"allChanged":"156","newly":"20","gone":"0","newPremium":"$126,375","newCombined":"94.4%","gap":"$7,125","share":"127%"},"deepen the fleet discount|2.2":{"field":"fleet_discount","from":"0.004","to":"0.007","direction":"loosens","bookMargin":"-$76,913","bookMarginRaw":-76913,"bookChanged":"278","allMargin":"-$67,793","allMarginRaw":-67793,"allChanged":"480","newly":"29","gone":"0","newPremium":"$174,684","newCombined":"94.8%","gap":"$9,120","share":"113%"},"charge less for distance|2.2":{"field":"radius_load","from":"0.0005","to":"0.00035","direction":"loosens","bookMargin":"-$47,659","bookMarginRaw":-47659,"bookChanged":"278","allMargin":"-$31,783","allMarginRaw":-31783,"allChanged":"480","newly":"24","gone":"0","newPremium":"$156,232","newCombined":"89.8%","gap":"$15,877","share":"150%"},"soften the new-business load|2.2":{"field":"new_business_load","from":"0.3","to":"0.15","direction":"loosens","bookMargin":"-$2,657","bookMarginRaw":-2657,"bookChanged":"4","allMargin":"-$2,533","allMarginRaw":-2533,"allChanged":"23","newly":"4","gone":"0","newPremium":"$29,324","newCombined":"99.6%","gap":"$124","share":"105%"},"tighten the radius limit to 450|2.2":{"field":"max_radius","from":"600","to":"450","direction":"tightens","bookMargin":"-$45,386","bookMarginRaw":-45386,"bookChanged":"62","allMargin":"-$45,386","allMarginRaw":-45386,"allChanged":"130","newly":"0","gone":"62","newPremium":"$0","newCombined":"\u2014","gap":"$0","share":"100%"}},"worlds":{"0.0":{"quoted":"480","written":"283","declined":"1,320","notTaken":"197","premium":"$1,681,789","lossRatio":"52.6%","combined":"86.7%","loosensThatLose":6,"loosens":13},"0.4":{"quoted":"480","written":"285","declined":"1,320","notTaken":"195","premium":"$1,694,857","lossRatio":"53.1%","combined":"87.1%","loosensThatLose":6,"loosens":13},"1.1":{"quoted":"480","written":"287","declined":"1,320","notTaken":"193","premium":"$1,711,323","lossRatio":"54.0%","combined":"88.0%","loosensThatLose":8,"loosens":13},"1.6":{"quoted":"480","written":"282","declined":"1,320","notTaken":"198","premium":"$1,689,396","lossRatio":"54.7%","combined":"88.7%","loosensThatLose":8,"loosens":13},"2.2":{"quoted":"480","written":"278","declined":"1,320","notTaken":"202","premium":"$1,668,240","lossRatio":"55.4%","combined":"89.4%","loosensThatLose":9,"loosens":13}},"proposals":["take accounts with three claims","take accounts with four claims","take businesses trading one year","raise the radius limit to 750","raise the radius limit to 900","raise the fleet limit to 55","start writing hazardous cargo","cut the margin to 1.16","raise the margin to 1.30","charge more for claims","charge less for claims","drop the coastal factor","deepen the fleet discount","charge less for distance","soften the new-business load","tighten the radius limit to 450"],"selections":["0.0","0.4","1.1","1.6","2.2"],"base":"1.1","constants":{"count":1800,"years":6,"expenseRatio":"27%","expensePerPolicy":"$420","marketPremium":"$6,300"}};
+const state = {prop:"raise the radius limit to 750", sel:DATA.base};
+function el(id){ return document.getElementById(id); }
+
+function buildOpts(node, items, labels, pick){
+  node.innerHTML = "";
+  items.forEach(function(v, i){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt" + (labels === null ? " num" : "");
+    b.textContent = labels === null ? v : labels[i];
+    b.dataset.value = v;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function(){ pick(v); });
+    node.appendChild(b);
+  });
+}
+function press(node, value){
+  Array.prototype.forEach.call(node.children, function(b){
+    b.setAttribute("aria-pressed", b.dataset.value === value ? "true" : "false");
+  });
+}
+const SEL_WORDS = {"0.0":"not at all", "0.4":"a little", "1.1":"as set",
+                   "1.6":"more", "2.2":"a lot more"};
+
+function render(){
+  const s = DATA.settings[state.prop + "|" + state.sel];
+  const w = DATA.worlds[state.sel];
+  press(el("props"), state.prop);
+  press(el("sels"), state.sel);
+
+  el("diff").innerHTML = s.field + "   <span class='was'>" + s["from"] +
+    "</span>   &rarr;   <span class='now'>" + s.to + "</span>";
+  el("dirline").textContent = "One field. This change " + s.direction + ": " +
+    s.newly + " accounts are newly written and " + s.gone + " are no longer written.";
+
+  el("a2").textContent = s.bookMargin;
+  el("s2").textContent = s.bookChanged + " of the book's policies change";
+  el("c2").className = "check" + (s.bookMarginRaw === 0 ? " blind" :
+    (s.bookMargin === s.allMargin ? " exact" : ""));
+  el("a3").textContent = s.allMargin;
+  el("s3").textContent = s.allChanged + " of the year's submissions change";
+
+  if(s.direction === "tightens"){
+    el("verdict").innerHTML = "<p>Nothing is newly written, so the two replays agree <b>exactly</b>. " +
+      "A replay on the book you wrote is a complete check for a change that only tightens.</p>";
+  } else if(s.bookMarginRaw === 0){
+    el("verdict").innerHTML = "<p>The book replay reports <b>no change at all</b>, because not one policy in the book is affected. " +
+      "The change is in fact worth <b>" + s.allMargin + "</b> a year: " + s.newly +
+      " accounts newly written, " + s.newPremium + " of premium at a " + s.newCombined +
+      " combined ratio against the book's " + w.combined + ".</p>";
+  } else {
+    el("verdict").innerHTML = "<p>The book replay reports <b>" + s.bookMargin +
+      "</b>, counting the discount given to policies you already have. It does not count the " +
+      s.newly + " accounts the discount brings in, " + s.newPremium + " of premium at a " +
+      s.newCombined + " combined ratio. The change is in fact worth <b>" + s.allMargin +
+      "</b>, " + s.gap + " better than it looks.</p>";
+  }
+
+  el("w-count").textContent = DATA.constants.count.toLocaleString("en-US");
+  el("w-dec").textContent = w.declined;
+  el("w-quoted").textContent = w.quoted;
+  el("w-nt").textContent = w.notTaken;
+  el("w-written").textContent = w.written;
+  el("w-prem").textContent = w.premium;
+  el("w-comb").textContent = w.combined;
+
+  const num = function(t){ return parseFloat(String(t).replace(/,/g, "")); };
+  const dec = num(w.declined), nt = num(w.notTaken), wr = num(w.written);
+  const nw = num(s.newly);
+  const tot = dec + nt + wr;
+  const pc = function(v){ return (v / tot * 100).toFixed(2) + "%"; };
+  el("f-dec").style.width = pc(dec); el("f-dec").textContent = dec;
+  el("f-nt").style.width = pc(nt); el("f-nt").textContent = nt;
+  el("f-wr").style.width = pc(wr - Math.min(wr, 0)); el("f-wr").textContent = wr;
+  el("f-new").style.width = pc(nw); el("f-new").textContent = nw > 0 ? "+" + nw : "";
+
+  el("table").innerHTML = DATA.proposals.map(function(p){
+    const d = DATA.settings[p + "|" + state.sel];
+    const blind = d.bookMarginRaw === 0 && d.direction === "loosens";
+    const exact = d.direction === "tightens";
+    const here = p === state.prop ? " here" : "";
+    return '<tr class="pick' + here + '" data-prop="' + p + '"><td>' + p +
+      "</td><td>" + d.direction + '</td><td class="n' + (blind ? " blind" : "") +
+      '">' + d.bookMargin + '</td><td class="n">' + d.allMargin +
+      '</td><td class="n' + (blind ? " blind" : (exact ? " exact" : "")) + '">' +
+      d.share + "</td></tr>";
+  }).join("");
+  Array.prototype.forEach.call(el("table").children, function(tr){
+    tr.addEventListener("click", function(){ state.prop = tr.dataset.prop; render(); });
+  });
+
+  const all = DATA.proposals.map(function(p){ return DATA.settings[p + "|" + state.sel]; });
+  const loose = all.filter(function(d){ return d.direction === "loosens"; });
+  const tight = all.filter(function(d){ return d.direction === "tightens"; });
+  const blind = loose.filter(function(d){ return d.bookMarginRaw === 0; });
+  const sorted = blind.slice().sort(function(a, b){ return a.allMarginRaw - b.allMarginRaw; });
+  const lose = sorted.filter(function(d){ return d.allMarginRaw < 0; });
+  el("pattern").innerHTML = "All " + tight.length +
+    " tightening changes are seen to the cent. <b>" + blind.length + " of " +
+    loose.length + "</b> loosening changes show up as no change at all" +
+    (sorted.length ? ", and those in fact run from <b>" + sorted[0].allMargin +
+      "</b> to <b>" + sorted[sorted.length - 1].allMargin + "</b> a year, " +
+      lose.length + " of them losing money. The check reports the same number for every one of them, and the number is zero." : ".");
+
+  el("sel-note").innerHTML = "With none of it, " +
+    DATA.worlds["0.0"].loosensThatLose + " of " + DATA.worlds["0.0"].loosens +
+    " loosening changes lose money; at the setting you have picked, " +
+    w.loosensThatLose + " of " + w.loosens + "; at the most, " +
+    DATA.worlds["2.2"].loosensThatLose + " of " + DATA.worlds["2.2"].loosens +
+    ". The direction of the finding does not depend on it; how expensive loosening is does.";
+}
+
+buildOpts(el("props"), DATA.proposals, DATA.proposals,
+  function(v){ state.prop = v; render(); });
+buildOpts(el("sels"), DATA.selections,
+  DATA.selections.map(function(s){ return SEL_WORDS[s]; }),
+  function(v){ state.sel = v; render(); });
+render();
+</script>
+</body>
+</html>
