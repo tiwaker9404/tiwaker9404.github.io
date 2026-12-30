@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>onhold — where to put the approval points</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gantari:wght@300;400;500;600;700&family=Oxygen+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#e6e8e3; --panel:#f3f4f1; --ink:#14181a; --muted:#5e6662;
+    --line:#c7ccc4; --accent:#7a1f3d; --accent-soft:#c9a3b1;
+    --wait:#b9a98a;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:Gantari,system-ui,sans-serif; font-weight:400;
+    font-size:17px; line-height:1.55;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px}
+  mono,.mono,td.n,th.n{font-family:'Oxygen Mono',ui-monospace,monospace}
+
+  header{padding:56px 0 28px}
+  h1{
+    font-size:clamp(34px,6vw,58px); font-weight:700; letter-spacing:-.02em;
+    margin:0 0 6px; line-height:1.02;
+  }
+  header p{margin:0; color:var(--muted); max-width:62ch; font-size:19px}
+
+  .lede{
+    font-size:clamp(21px,2.6vw,29px); line-height:1.32; font-weight:500;
+    letter-spacing:-.01em; margin:34px 0 22px; max-width:30ch;
+  }
+  .lede b{font-weight:700; color:var(--accent)}
+
+  /* hero band */
+  .band{
+    background:var(--panel); border:1px solid var(--line);
+    padding:22px 22px 16px; margin-bottom:10px;
+  }
+  .band h2{
+    font-size:15px; font-weight:600; margin:0 0 2px; letter-spacing:0;
+  }
+  .band .sub{color:var(--muted); font-size:14px; margin:0 0 18px}
+  .bars{
+    display:flex; align-items:flex-end; gap:2px; height:150px;
+    border-bottom:1px solid var(--line);
+  }
+  .bars div{flex:1; background:var(--wait); min-height:1px}
+  .bars div.surge{background:var(--accent)}
+  .bandfoot{
+    display:flex; justify-content:space-between; color:var(--muted);
+    font-size:13px; padding-top:7px;
+  }
+
+  /* controls */
+  .controls{
+    display:grid; grid-template-columns:1fr; gap:22px;
+    border:1px solid var(--line); border-top:none;
+    background:var(--panel); padding:22px;
+  }
+  @media(min-width:760px){.controls{grid-template-columns:1.15fr .85fr}}
+  fieldset{border:0; margin:0; padding:0; min-width:0}
+  legend{
+    font-size:14px; font-weight:600; padding:0; margin-bottom:9px;
+  }
+  legend span{font-weight:400; color:var(--muted); overflow-wrap:anywhere}
+  .keys{display:flex; flex-wrap:wrap; gap:6px}
+  .keys button{
+    font:inherit; font-size:14px; padding:7px 11px; cursor:pointer;
+    background:transparent; color:var(--ink);
+    border:1px solid var(--line); border-radius:0;
+  }
+  .keys button:hover{border-color:var(--ink)}
+  .keys button[aria-pressed=true]{
+    background:var(--ink); color:var(--ground); border-color:var(--ink);
+  }
+  .keys button:focus-visible,input:focus-visible,label:focus-within{
+    outline:2px solid var(--accent); outline-offset:2px;
+  }
+  input[type=range]{width:100%; accent-color:var(--accent)}
+  .rangerow{display:flex; justify-content:space-between; font-size:13px;
+    color:var(--muted); margin-top:3px}
+  .shed{display:flex; align-items:baseline; gap:9px; font-size:14px;
+    margin-top:14px; cursor:pointer}
+  .shed input{accent-color:var(--accent); width:16px; height:16px}
+
+  /* readout */
+  .readout{
+    border:1px solid var(--line); border-top:none; background:var(--panel);
+    padding:22px;
+  }
+  .billrow{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+  .bill{
+    font-family:'Oxygen Mono',monospace; font-size:clamp(30px,5vw,46px);
+    letter-spacing:-.03em; line-height:1;
+  }
+  .billnote{color:var(--muted); font-size:15px}
+  .split{display:flex; height:13px; margin:18px 0 8px; gap:2px}
+  .split span{display:block}
+  .split .s-late{background:var(--wait)}
+  .split .s-dmg{background:var(--accent)}
+  .split .s-stop{background:var(--accent-soft)}
+  .legend{display:flex; gap:20px; flex-wrap:wrap; font-size:13.5px;
+    color:var(--muted)}
+  .legend i{display:inline-block; width:9px; height:9px; margin-right:6px;
+    font-style:normal}
+  .facts{
+    display:grid; gap:1px; background:var(--line); margin-top:22px;
+    grid-template-columns:repeat(2,1fr);
+  }
+  @media(min-width:680px){.facts{grid-template-columns:repeat(4,1fr)}}
+  .facts div{background:var(--panel); padding:13px 14px}
+  .facts dt{font-size:13px; color:var(--muted); margin:0 0 3px}
+  .facts dd{margin:0; font-family:'Oxygen Mono',monospace; font-size:19px}
+
+  section{margin:54px 0}
+  h3{font-size:23px; font-weight:600; letter-spacing:-.01em; margin:0 0 6px}
+  section > p{color:var(--muted); max-width:66ch; margin:0 0 20px}
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse; width:100%; font-size:15px;
+    min-width:min(100%,560px)}
+  th,td{text-align:left; padding:8px 12px 8px 0; border-bottom:1px solid var(--line)}
+  th{font-weight:600; font-size:13.5px; color:var(--muted)}
+  td.n,th.n{text-align:right; padding-right:0}
+  tr.win td{color:var(--accent); font-weight:500}
+  #best-rows td:last-child{width:34%; min-width:120px}
+  .barcmp{display:flex; align-items:center; gap:10px}
+  .barcmp i{display:block; height:11px; background:var(--accent);
+    font-style:normal}
+  .barcmp i.dim{background:var(--wait)}
+  .note{
+    border-left:3px solid var(--accent); padding:2px 0 2px 16px;
+    max-width:66ch; color:var(--ink);
+  }
+  footer{padding:30px 0 70px; color:var(--muted); font-size:14.5px;
+    max-width:70ch}
+  footer p{margin:0 0 12px}
+  @media(prefers-reduced-motion:no-preference){
+    .bars div,.split span,.barcmp i{transition:height .18s ease,
+      flex-basis .18s ease, width .18s ease}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>onhold</h1>
+  <p>An agent handles supply&#8209;chain exceptions on its own: it files the
+  carrier claim, starts the reshipment, answers the customer. The team
+  decides which of those actions wait for a person first. Here is a
+  made&#8209;up year of that decision.</p>
+</header>
+
+<p class="lede">The money at stake is the wrong thing to approve on, and it
+is what nearly everyone approves on. The agent is <b>no likelier to be
+wrong about a $40,000 invoice than a $40 one</b>.</p>
+
+<div class="band">
+  <h2 id="band-title">The backlog, week by week</h2>
+  <p class="sub" id="band-sub">How many actions were still waiting for an
+  approval at the deepest point of each week.</p>
+  <div class="bars" id="bars" role="img" aria-label="Weekly backlog of actions waiting for approval"></div>
+  <div class="bandfoot">
+    <span>week 1</span>
+    <span id="band-peak"></span>
+    <span>week 52</span>
+  </div>
+</div>
+
+<form class="controls" id="controls" onsubmit="return false">
+  <fieldset>
+    <legend>Choose what waits for a person <span>— on what basis</span></legend>
+    <div class="keys" id="keys"></div>
+  </fieldset>
+  <fieldset>
+    <legend>How much of the agent's work to send <span id="share-label"></span></legend>
+    <input type="range" id="share" min="0" max="13" step="1" value="7"
+           aria-label="Share of actions sent for approval">
+    <div class="rangerow"><span>none</span><span>everything</span></div>
+    <label class="shed">
+      <input type="checkbox" id="shed">
+      <span>Let approvals through once more than 100 are waiting</span>
+    </label>
+  </fieldset>
+</form>
+
+<div class="readout">
+  <div class="billrow">
+    <span class="bill" id="bill"></span>
+    <span class="billnote" id="billnote"></span>
+  </div>
+  <div class="split" id="split">
+    <span class="s-late" id="s-late"></span>
+    <span class="s-dmg" id="s-dmg"></span>
+    <span class="s-stop" id="s-stop"></span>
+  </div>
+  <div class="legend">
+    <span><i class="s-late" style="background:var(--wait)"></i>late: <mono id="l-late"></mono></span>
+    <span><i class="s-dmg" style="background:var(--accent)"></i>wrong actions taken: <mono id="l-dmg"></mono></span>
+    <span><i class="s-stop" style="background:var(--accent-soft)"></i>right actions stopped: <mono id="l-stop"></mono></span>
+  </div>
+  <dl class="facts">
+    <div><dt>a person actually looked</dt><dd id="f-reviewed"></dd></div>
+    <div><dt>went through on the deadline, unseen</dt><dd id="f-deadline"></dd></div>
+    <div><dt>wrong actions that went through</dt><dd id="f-through"></dd></div>
+    <div><dt>reviewers busy</dt><dd id="f-use"></dd></div>
+  </dl>
+</div>
+
+<section>
+  <h3>Every basis, each sent the share that suits it best</h3>
+  <p>Each rule is tuned to its own best share, because comparing them at one
+  fixed share measures how much reviewing each happens to do rather than how
+  well it chooses.</p>
+  <div class="scroll">
+    <table>
+    <thead><tr><th>chosen by</th><th class="n">sends</th><th class="n">bill</th><th></th></tr></thead>
+    <tbody id="best-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h3>The rule a team actually writes</h3>
+  <p>“Send anything over a dollar figure for approval.” Every version of it
+  is beaten, and the best version is beaten by the most, because the
+  threshold that catches the expensive cases is the one that spends the most
+  attention on cases the agent already handles correctly.</p>
+  <div class="scroll">
+    <table>
+    <thead><tr><th>rule</th><th class="n">sends</th><th class="n">bill</th><th class="n">wrong actions taken</th></tr></thead>
+    <tbody id="dollar-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h3>More approval is not more safety</h3>
+  <p class="note">Past the bottom of the curve, raising the share sent for
+  approval lets <em>more</em> wrong actions through, not fewer. An approval
+  nobody reaches before the deadline is not an approval: the truck leaves,
+  the claim window closes, the customer stops waiting, and the action goes
+  ahead with nobody having looked at it.</p>
+  <div class="scroll">
+    <table style="margin-top:22px">
+    <thead><tr><th>sent for approval</th><th class="n">wrong actions through</th><th class="n">went ahead on the deadline</th><th class="n">of those, wrong</th></tr></thead>
+    <tbody id="safety-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h3>Which error signal is better is not a finding here</h3>
+  <p>Two things in this world say something about whether an action is
+  wrong: what the agent reports about its own confidence, and how unlike its
+  usual work the case is. Both of those strengths are invented, so the order
+  between them is set by a number I chose. Turn either one down and that
+  rule becomes worse than the dollar rule. What holds across every setting
+  is that whichever signal carries information beats the money at stake —
+  and that the money at stake does not move, because it carries no
+  information about error at all.</p>
+  <div class="scroll">
+    <table>
+    <thead><tr><th>how much “unusual” says about being wrong</th><th class="n">how unusual</th><th class="n">agent's confidence</th><th class="n">expected loss</th><th class="n">money at stake</th></tr></thead>
+    <tbody id="sig-nov"></tbody>
+  </table>
+  </div>
+  <div class="scroll">
+    <table style="margin-top:26px">
+    <thead><tr><th>how much the agent's confidence says</th><th class="n">how unusual</th><th class="n">agent's confidence</th><th class="n">expected loss</th><th class="n">money at stake</th></tr></thead>
+    <tbody id="sig-conf"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h3>Buying another reviewer</h3>
+  <p>At $88,000 a year each, against the best rule at its best share.</p>
+  <div class="scroll">
+    <table>
+    <thead><tr><th>reviewers</th><th class="n">best share</th><th class="n">bill</th><th class="n">pay</th><th class="n">together</th></tr></thead>
+    <tbody id="team-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h3>The seven kinds of exception</h3>
+  <p>All invented. The deadline is the point at which the action goes ahead
+  whether or not anyone approved it.</p>
+  <div class="scroll">
+    <table>
+    <thead><tr><th>exception</th><th class="n">share</th><th class="n">typical value</th><th class="n">agent wrong</th><th class="n">review</th><th class="n">a day late costs</th><th class="n">deadline</th></tr></thead>
+    <tbody id="kind-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <p><strong>What this is.</strong> A simulation I wrote to think about one
+  operational decision: where the approval points go on an agent that can
+  act by itself. Four made-up shippers, <mono id="foot-n"></mono> exceptions
+  over a year, two reviewers, and six ways of choosing what waits.</p>
+  <p><strong>What it is not.</strong> Nothing here is real. No real shipper,
+  carrier, shipment, claim, customer, exception, price or rate, and no real
+  product's behaviour. Every figure on this page is an invented setting or
+  something computed from one. It is not advice about supply chains,
+  logistics, claims or insurance, and it is not a view about anyone's
+  software.</p>
+  <p><strong>Worth doubting.</strong> Exceptions arrive independently inside
+  a week, which is the least realistic thing in it — a real bad week is one
+  event hitting four hundred shipments at once, and that would make the
+  queue argument stronger rather than weaker. The deadlines, the 86% a
+  reviewer catches, the 55% of value it takes to unwind a wrong action and
+  both error-signal strengths are all guesses.</p>
+</footer>
+
+</div>
+
+<script>
+const D = {"arrived":33100,"weeks":52,"reviewers":2,"minutes":780,"catches":0.86,"keys":["value","kind","confidence","novelty","expected loss","expected loss by kind"],"nice":{"value":"the money at stake","kind":"the kind of exception","confidence":"what the agent says about itself","novelty":"how unusual the case is","expected loss":"money at stake times chance of being wrong","expected loss by kind":"money at stake times the kind's error rate"},"short":{"value":"money at stake","kind":"kind of exception","confidence":"agent's confidence","novelty":"how unusual","expected loss":"expected loss","expected loss by kind":"expected loss by kind"},"shares":[0.0,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.5,0.6,0.75,0.9,1.0],"sheds":[0,100],"floor":808862,"cells":{"value|0|0":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"value|0|100":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"value|5|0":{"bill":2814530,"late":0,"damage":2805920,"stops":8610,"gated":1590,"share":0.048,"reviewed":1590,"shed":0,"deadline":0,"deadline_wrong":0,"through":2180,"stopped":98,"use":0.1136,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":2005668},"value|5|100":{"bill":2814530,"late":0,"damage":2805920,"stops":8610,"gated":1590,"share":0.048,"reviewed":1590,"shed":0,"deadline":0,"deadline_wrong":0,"through":2180,"stopped":98,"use":0.1136,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":2005668},"value|10|0":{"bill":2238320,"late":0,"damage":2221345,"stops":16975,"gated":3182,"share":0.0961,"reviewed":3182,"shed":0,"deadline":0,"deadline_wrong":0,"through":2065,"stopped":212,"use":0.2185,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1429458},"value|10|100":{"bill":2238320,"late":0,"damage":2221345,"stops":16975,"gated":3182,"share":0.0961,"reviewed":3182,"shed":0,"deadline":0,"deadline_wrong":0,"through":2065,"stopped":212,"use":0.2185,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1429458},"value|15|0":{"bill":1872125,"late":288,"damage":1846918,"stops":24920,"gated":4872,"share":0.1472,"reviewed":4872,"shed":0,"deadline":0,"deadline_wrong":0,"through":1938,"stopped":339,"use":0.3225,"wait":0.0,"worst":1,"peak":4,"weekly":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1063263},"value|15|100":{"bill":1872125,"late":288,"damage":1846918,"stops":24920,"gated":4872,"share":0.1472,"reviewed":4872,"shed":0,"deadline":0,"deadline_wrong":0,"through":1938,"stopped":339,"use":0.3225,"wait":0.0,"worst":1,"peak":4,"weekly":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1063263},"value|20|0":{"bill":1601138,"late":16998,"damage":1550961,"stops":33180,"gated":6522,"share":0.197,"reviewed":6522,"shed":0,"deadline":0,"deadline_wrong":0,"through":1816,"stopped":462,"use":0.418,"wait":0.02,"worst":2,"peak":61,"weekly":[0,0,0,3,0,0,0,15,3,0,0,0,0,0,0,4,0,0,3,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1,0,1,4,0,10,0,3,0],"over_floor":792276},"value|20|100":{"bill":1600099,"late":15340,"damage":1551544,"stops":33215,"gated":6517,"share":0.1969,"reviewed":6517,"shed":5,"deadline":0,"deadline_wrong":0,"through":1816,"stopped":461,"use":0.4177,"wait":0.02,"worst":1,"peak":42,"weekly":[0,0,0,3,0,0,0,10,0,0,0,0,0,0,0,4,0,0,3,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1,0,1,4,0,10,0,3,0],"over_floor":791237},"value|25|0":{"bill":1461380,"late":108910,"damage":1310225,"stops":42245,"gated":8257,"share":0.2495,"reviewed":8246,"shed":0,"deadline":11,"deadline_wrong":1,"through":1690,"stopped":587,"use":0.5131,"wait":0.08,"worst":2,"peak":131,"weekly":[3,2,0,8,6,7,0,35,23,0,0,0,0,0,0,18,6,0,15,6,0,0,0,0,0,2,4,12,4,0,0,0,0,0,1,0,3,4,0,6,0,14,6,10,4,6,16,5,30,15,12,4],"over_floor":652518},"value|25|100":{"bill":1478458,"late":69993,"damage":1366325,"stops":42140,"gated":8183,"share":0.2472,"reviewed":8183,"shed":74,"deadline":0,"deadline_wrong":0,"through":1698,"stopped":580,"use":0.5092,"wait":0.05,"worst":1,"peak":43,"weekly":[3,2,0,8,6,7,0,13,4,0,0,0,0,0,0,10,0,0,11,2,0,0,0,0,0,2,4,10,2,0,0,0,0,0,1,0,3,4,0,6,0,12,4,10,4,6,10,0,10,1,10,2],"over_floor":669596},"value|30|0":{"bill":1547242,"late":422091,"damage":1073036,"stops":52115,"gated":10020,"share":0.3027,"reviewed":9934,"shed":0,"deadline":84,"deadline_wrong":10,"through":1557,"stopped":720,"use":0.6005,"wait":0.24,"worst":3,"peak":197,"weekly":[15,22,12,24,27,42,12,52,49,13,0,2,0,0,0,32,20,7,32,21,0,0,0,4,7,13,28,45,13,0,0,0,0,0,6,0,13,27,18,22,12,40,24,22,16,20,45,18,49,36,30,22],"over_floor":738380},"value|30|100":{"bill":1389236,"late":172336,"damage":1167130,"stops":49770,"gated":9663,"share":0.2919,"reviewed":9663,"shed":358,"deadline":0,"deadline_wrong":0,"through":1575,"stopped":702,"use":0.5838,"wait":0.11,"worst":1,"peak":42,"weekly":[10,10,0,10,10,17,1,16,10,4,0,2,0,0,0,10,1,7,11,2,0,0,0,4,7,10,10,16,2,0,0,0,0,0,6,0,10,10,2,10,0,19,4,10,5,10,12,0,10,5,10,3],"over_floor":580374},"value|35|0":{"bill":1912002,"late":820072,"damage":1032466,"stops":59465,"gated":11585,"share":0.35,"reviewed":11306,"shed":0,"deadline":264,"deadline_wrong":32,"through":1468,"stopped":809,"use":0.6681,"wait":0.38,"worst":3,"peak":239,"weekly":[28,36,25,31,37,66,32,72,72,22,0,6,0,0,0,47,34,23,62,33,0,0,1,14,25,44,47,73,32,0,0,0,2,0,16,8,24,43,34,36,26,64,45,36,29,32,72,29,60,56,46,36],"over_floor":1103140},"value|35|100":{"bill":1445153,"late":213250,"damage":1176638,"stops":55265,"gated":10880,"share":0.3287,"reviewed":10880,"shed":705,"deadline":0,"deadline_wrong":0,"through":1489,"stopped":789,"use":0.6416,"wait":0.12,"worst":1,"peak":41,"weekly":[10,10,0,10,10,18,1,20,11,4,0,6,0,0,0,10,1,10,14,2,0,0,1,10,10,12,9,17,3,0,0,0,2,0,10,1,9,10,4,10,0,19,4,10,6,9,17,1,10,10,10,4],"over_floor":636291},"value|40|0":{"bill":2442234,"late":1325119,"damage":1051175,"stops":65940,"gated":13271,"share":0.4009,"reviewed":12634,"shed":0,"deadline":614,"deadline_wrong":63,"through":1379,"stopped":897,"use":0.7322,"wait":0.51,"worst":4,"peak":319,"weekly":[38,48,35,42,50,90,56,105,112,32,4,15,7,0,0,61,45,40,89,48,3,0,2,25,41,68,58,95,55,5,0,0,8,5,27,23,37,55,54,64,42,90,66,52,42,58,108,52,72,78,59,47],"over_floor":1633372},"value|40|100":{"bill":1493956,"late":240413,"damage":1192467,"stops":61075,"gated":12137,"share":0.3667,"reviewed":12137,"shed":1134,"deadline":0,"deadline_wrong":0,"through":1411,"stopped":866,"use":0.6985,"wait":0.12,"worst":1,"peak":40,"weekly":[10,9,0,10,10,19,2,19,12,6,0,9,0,0,0,10,3,9,14,2,0,0,2,10,9,12,9,17,4,0,0,0,8,5,10,7,9,9,9,12,0,20,4,10,7,9,19,3,9,9,9,6],"over_floor":685094},"value|50|0":{"bill":3644040,"late":2527450,"damage":1040640,"stops":75950,"gated":16504,"share":0.4986,"reviewed":14812,"shed":0,"deadline":1653,"deadline_wrong":144,"through":1230,"stopped":1046,"use":0.8312,"wait":0.74,"worst":5,"peak":441,"weekly":[57,67,52,68,79,148,99,178,187,79,31,52,24,0,2,87,65,64,137,86,22,3,13,59,64,122,89,132,84,26,0,5,22,24,64,72,74,76,96,109,68,149,112,78,64,99,171,105,120,127,104,66],"over_floor":2835178},"value|50|100":{"bill":1519966,"late":311599,"damage":1136092,"stops":72275,"gated":14439,"share":0.4362,"reviewed":14432,"shed":2065,"deadline":0,"deadline_wrong":0,"through":1254,"stopped":1023,"use":0.7914,"wait":0.12,"worst":1,"peak":39,"weekly":[9,8,0,10,14,25,6,23,16,9,7,9,0,0,2,12,5,10,16,2,0,3,10,16,10,19,13,16,7,0,0,5,9,8,10,16,9,8,15,12,1,25,10,10,9,11,18,6,13,9,11,8],"over_floor":711104},"value|60|0":{"bill":5182085,"late":4044496,"damage":1052435,"stops":85155,"gated":19849,"share":0.5997,"reviewed":16734,"shed":0,"deadline":3048,"deadline_wrong":248,"through":1101,"stopped":1172,"use":0.9038,"wait":0.99,"worst":6,"peak":538,"weekly":[79,91,72,98,116,212,154,246,256,136,76,102,67,16,7,133,104,86,174,125,41,20,30,99,106,169,138,181,116,52,4,20,50,45,109,126,117,100,150,168,107,208,164,118,86,140,228,158,184,189,148,115],"over_floor":4373223},"value|60|100":{"bill":1684449,"late":403785,"damage":1195580,"stops":85085,"gated":16574,"share":0.5007,"reviewed":16567,"shed":3274,"deadline":0,"deadline_wrong":0,"through":1109,"stopped":1168,"use":0.8597,"wait":0.14,"worst":1,"peak":35,"weekly":[8,8,0,13,17,24,10,24,19,14,16,11,8,3,7,20,13,13,16,5,0,8,9,24,22,17,13,16,11,1,0,8,8,9,15,15,8,7,18,18,1,22,11,8,9,16,17,12,17,8,16,14],"over_floor":875587},"value|75|0":{"bill":7166521,"late":5880012,"damage":1181719,"stops":104790,"gated":24706,"share":0.7464,"reviewed":19564,"shed":0,"deadline":5019,"deadline_wrong":389,"through":1004,"stopped":1265,"use":0.9518,"wait":1.32,"worst":6,"peak":708,"weekly":[103,126,98,139,171,289,218,336,360,217,148,160,134,72,47,213,184,170,260,197,91,62,72,162,180,266,223,269,190,104,36,69,91,63,160,200,179,159,226,234,160,298,240,183,154,201,315,226,251,267,212,175],"over_floor":6357659},"value|75|100":{"bill":1836183,"late":343318,"damage":1393745,"stops":99120,"gated":19609,"share":0.5924,"reviewed":19602,"shed":5097,"deadline":0,"deadline_wrong":0,"through":1002,"stopped":1275,"use":0.9041,"wait":0.11,"worst":1,"peak":30,"weekly":[4,10,0,18,17,18,9,22,13,10,13,11,12,3,11,20,13,10,17,8,3,12,11,23,23,17,13,12,11,0,2,12,8,8,18,11,7,14,12,14,4,20,9,6,12,16,11,10,12,6,16,11],"over_floor":1027321},"value|90|0":{"bill":8678130,"late":7289886,"damage":1269419,"stops":118825,"gated":29718,"share":0.8978,"reviewed":22344,"shed":0,"deadline":7200,"deadline_wrong":532,"through":908,"stopped":1358,"use":0.9718,"wait":1.62,"worst":6,"peak":865,"weekly":[135,171,136,194,232,368,279,426,463,287,219,220,192,128,109,300,260,237,354,286,159,128,135,245,268,365,309,370,269,147,82,139,179,126,242,278,252,238,309,318,222,406,336,252,206,276,408,285,322,344,296,243],"over_floor":7869268},"value|90|100":{"bill":1720880,"late":162355,"damage":1444635,"stops":113890,"gated":22526,"share":0.6805,"reviewed":22522,"shed":7192,"deadline":0,"deadline_wrong":0,"through":894,"stopped":1383,"use":0.9228,"wait":0.05,"worst":1,"peak":23,"weekly":[2,11,3,12,10,12,4,16,10,6,10,8,8,4,6,14,8,6,10,6,4,6,8,16,15,10,13,8,7,0,6,11,7,7,10,6,6,12,10,7,6,12,5,7,8,8,7,7,8,5,13,8],"over_floor":912018},"value|100|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"value|100|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811},"kind|0|0":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"kind|0|100":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"kind|5|0":{"bill":3516354,"late":0,"damage":3506659,"stops":9695,"gated":1993,"share":0.0602,"reviewed":1993,"shed":0,"deadline":0,"deadline_wrong":0,"through":2044,"stopped":234,"use":0.1179,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":2707492},"kind|5|100":{"bill":3516354,"late":0,"damage":3506659,"stops":9695,"gated":1993,"share":0.0602,"reviewed":1993,"shed":0,"deadline":0,"deadline_wrong":0,"through":2044,"stopped":234,"use":0.1179,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":2707492},"kind|10|0":{"bill":3215064,"late":0,"damage":3190809,"stops":24255,"gated":4997,"share":0.151,"reviewed":4997,"shed":0,"deadline":0,"deadline_wrong":0,"through":1744,"stopped":534,"use":0.2809,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":2406202},"kind|10|100":{"bill":3215064,"late":0,"damage":3190809,"stops":24255,"gated":4997,"share":0.151,"reviewed":4997,"shed":0,"deadline":0,"deadline_wrong":0,"through":1744,"stopped":534,"use":0.2809,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":2406202},"kind|15|0":{"bill":3010165,"late":78327,"damage":2901843,"stops":29995,"gated":6078,"share":0.1836,"reviewed":6064,"shed":0,"deadline":14,"deadline_wrong":1,"through":1663,"stopped":614,"use":0.3547,"wait":0.06,"worst":2,"peak":118,"weekly":[0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,30,20,4,0,0,0,0,0,5,6,0,0,11,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,24,15],"over_floor":2201303},"kind|15|100":{"bill":2990733,"late":43400,"damage":2917862,"stops":29470,"gated":6037,"share":0.1824,"reviewed":6037,"shed":41,"deadline":0,"deadline_wrong":0,"through":1666,"stopped":611,"use":0.353,"wait":0.03,"worst":1,"peak":40,"weekly":[0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,10,4,4,0,0,0,0,0,5,6,0,0,10,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,10,4],"over_floor":2181871},"kind|20|0":{"bill":2322398,"late":346793,"damage":1928144,"stops":47460,"gated":9272,"share":0.2801,"reviewed":9216,"shed":0,"deadline":57,"deadline_wrong":8,"through":1428,"stopped":850,"use":0.5727,"wait":0.18,"worst":3,"peak":174,"weekly":[6,10,0,16,18,20,2,49,39,4,0,0,0,0,0,30,20,4,29,15,0,0,0,5,6,7,19,25,4,0,0,0,0,0,2,0,10,19,7,24,12,32,13,20,12,17,32,10,32,20,24,15],"over_floor":1513536},"kind|20|100":{"bill":2217079,"late":190051,"damage":1981038,"stops":45990,"gated":9052,"share":0.2735,"reviewed":9052,"shed":220,"deadline":0,"deadline_wrong":0,"through":1441,"stopped":836,"use":0.5624,"wait":0.11,"worst":1,"peak":41,"weekly":[6,10,0,10,10,12,2,16,10,2,0,0,0,0,0,10,4,4,10,0,0,0,0,5,6,7,10,16,2,0,0,0,0,0,2,0,10,10,0,10,0,20,2,10,3,10,12,0,10,4,10,4],"over_floor":1408217},"kind|25|0":{"bill":2322398,"late":346793,"damage":1928144,"stops":47460,"gated":9272,"share":0.2801,"reviewed":9216,"shed":0,"deadline":57,"deadline_wrong":8,"through":1428,"stopped":850,"use":0.5727,"wait":0.18,"worst":3,"peak":174,"weekly":[6,10,0,16,18,20,2,49,39,4,0,0,0,0,0,30,20,4,29,15,0,0,0,5,6,7,19,25,4,0,0,0,0,0,2,0,10,19,7,24,12,32,13,20,12,17,32,10,32,20,24,15],"over_floor":1513536},"kind|25|100":{"bill":2217079,"late":190051,"damage":1981038,"stops":45990,"gated":9052,"share":0.2735,"reviewed":9052,"shed":220,"deadline":0,"deadline_wrong":0,"through":1441,"stopped":836,"use":0.5624,"wait":0.11,"worst":1,"peak":41,"weekly":[6,10,0,10,10,12,2,16,10,2,0,0,0,0,0,10,4,4,10,0,0,0,0,5,6,7,10,16,2,0,0,0,0,0,2,0,10,10,0,10,0,20,2,10,3,10,12,0,10,4,10,4],"over_floor":1408217},"kind|30|0":{"bill":3063260,"late":1392178,"damage":1607452,"stops":63630,"gated":12948,"share":0.3912,"reviewed":12437,"shed":0,"deadline":490,"deadline_wrong":56,"through":1229,"stopped":1047,"use":0.7109,"wait":0.45,"worst":4,"peak":306,"weekly":[31,44,28,43,48,74,37,102,102,26,0,10,0,0,0,62,48,37,89,43,0,0,1,26,40,61,48,76,37,0,0,0,2,0,23,26,36,48,48,60,34,84,58,45,35,48,97,45,60,62,53,41],"over_floor":2254398},"kind|30|100":{"bill":2047888,"late":282078,"damage":1706171,"stops":59640,"gated":11903,"share":0.3596,"reviewed":11903,"shed":1044,"deadline":0,"deadline_wrong":0,"through":1268,"stopped":1009,"use":0.6796,"wait":0.12,"worst":1,"peak":38,"weekly":[9,9,0,9,10,16,1,19,10,3,0,9,0,0,0,9,4,9,14,0,0,0,1,9,9,12,9,16,2,0,0,0,2,0,9,8,9,9,8,14,0,18,4,9,3,9,19,3,9,9,9,6],"over_floor":1239026},"kind|35|0":{"bill":3063260,"late":1392178,"damage":1607452,"stops":63630,"gated":12948,"share":0.3912,"reviewed":12437,"shed":0,"deadline":490,"deadline_wrong":56,"through":1229,"stopped":1047,"use":0.7109,"wait":0.45,"worst":4,"peak":306,"weekly":[31,44,28,43,48,74,37,102,102,26,0,10,0,0,0,62,48,37,89,43,0,0,1,26,40,61,48,76,37,0,0,0,2,0,23,26,36,48,48,60,34,84,58,45,35,48,97,45,60,62,53,41],"over_floor":2254398},"kind|35|100":{"bill":2047888,"late":282078,"damage":1706171,"stops":59640,"gated":11903,"share":0.3596,"reviewed":11903,"shed":1044,"deadline":0,"deadline_wrong":0,"through":1268,"stopped":1009,"use":0.6796,"wait":0.12,"worst":1,"peak":38,"weekly":[9,9,0,9,10,16,1,19,10,3,0,9,0,0,0,9,4,9,14,0,0,0,1,9,9,12,9,16,2,0,0,0,2,0,9,8,9,9,8,14,0,18,4,9,3,9,19,3,9,9,9,6],"over_floor":1239026},"kind|40|0":{"bill":4742282,"late":3080081,"damage":1573686,"stops":88515,"gated":19232,"share":0.581,"reviewed":17363,"shed":0,"deadline":1830,"deadline_wrong":149,"through":1009,"stopped":1266,"use":0.8181,"wait":0.63,"worst":5,"peak":474,"weekly":[66,74,52,76,83,153,100,201,199,68,29,56,26,0,2,101,75,71,153,93,10,0,14,64,72,129,91,138,84,16,0,4,16,24,62,89,96,80,102,122,61,165,114,76,58,102,188,108,115,124,92,63],"over_floor":3933420},"kind|40|100":{"bill":1952131,"late":213451,"damage":1655170,"stops":83510,"gated":16700,"share":0.5045,"reviewed":16695,"shed":2532,"deadline":0,"deadline_wrong":0,"through":1060,"stopped":1216,"use":0.7752,"wait":0.06,"worst":1,"peak":25,"weekly":[5,6,0,6,10,16,0,16,5,1,5,6,1,0,2,7,2,8,10,1,0,0,6,6,6,10,6,12,0,0,0,4,6,6,6,11,6,5,11,8,0,16,0,6,2,9,12,2,8,6,8,6],"over_floor":1143269},"kind|50|0":{"bill":4742282,"late":3080081,"damage":1573686,"stops":88515,"gated":19232,"share":0.581,"reviewed":17363,"shed":0,"deadline":1830,"deadline_wrong":149,"through":1009,"stopped":1266,"use":0.8181,"wait":0.63,"worst":5,"peak":474,"weekly":[66,74,52,76,83,153,100,201,199,68,29,56,26,0,2,101,75,71,153,93,10,0,14,64,72,129,91,138,84,16,0,4,16,24,62,89,96,80,102,122,61,165,114,76,58,102,188,108,115,124,92,63],"over_floor":3933420},"kind|50|100":{"bill":1952131,"late":213451,"damage":1655170,"stops":83510,"gated":16700,"share":0.5045,"reviewed":16695,"shed":2532,"deadline":0,"deadline_wrong":0,"through":1060,"stopped":1216,"use":0.7752,"wait":0.06,"worst":1,"peak":25,"weekly":[5,6,0,6,10,16,0,16,5,1,5,6,1,0,2,7,2,8,10,1,0,0,6,6,6,10,6,12,0,0,0,4,6,6,6,11,6,5,11,8,0,16,0,6,2,9,12,2,8,6,8,6],"over_floor":1143269},"kind|60|0":{"bill":6517949,"late":5302988,"damage":1124591,"stops":90370,"gated":21875,"share":0.6609,"reviewed":17625,"shed":0,"deadline":4156,"deadline_wrong":327,"through":1051,"stopped":1219,"use":0.9366,"wait":1.16,"worst":6,"peak":603,"weekly":[87,103,81,116,144,250,182,284,301,172,110,123,102,50,25,164,139,124,208,156,65,38,50,127,138,207,173,221,150,74,22,37,67,54,131,161,147,126,187,197,130,242,189,150,120,167,260,187,212,220,172,140],"over_floor":5709087},"kind|60|100":{"bill":1820829,"late":465608,"damage":1264116,"stops":91105,"gated":17718,"share":0.5353,"reviewed":17710,"shed":4157,"deadline":0,"deadline_wrong":0,"through":1044,"stopped":1233,"use":0.8919,"wait":0.15,"worst":1,"peak":33,"weekly":[7,9,0,18,20,22,12,23,18,13,16,15,15,4,14,23,19,16,17,9,1,13,10,28,26,19,14,15,12,1,0,12,8,10,19,14,8,10,16,18,2,23,10,8,13,20,16,14,16,9,17,14],"over_floor":1011967},"kind|75|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"kind|75|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811},"kind|90|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"kind|90|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811},"kind|100|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"kind|100|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811},"confidence|0|0":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"confidence|0|100":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"confidence|5|0":{"bill":2280971,"late":0,"damage":2278346,"stops":2625,"gated":1600,"share":0.0483,"reviewed":1600,"shed":0,"deadline":0,"deadline_wrong":0,"through":1324,"stopped":953,"use":0.0684,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1472109},"confidence|5|100":{"bill":2280971,"late":0,"damage":2278346,"stops":2625,"gated":1600,"share":0.0483,"reviewed":1600,"shed":0,"deadline":0,"deadline_wrong":0,"through":1324,"stopped":953,"use":0.0684,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1472109},"confidence|10|0":{"bill":1649647,"late":0,"damage":1640687,"stops":8960,"gated":3267,"share":0.0987,"reviewed":3267,"shed":0,"deadline":0,"deadline_wrong":0,"through":910,"stopped":1367,"use":0.1349,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":840785},"confidence|10|100":{"bill":1649647,"late":0,"damage":1640687,"stops":8960,"gated":3267,"share":0.0987,"reviewed":3267,"shed":0,"deadline":0,"deadline_wrong":0,"through":910,"stopped":1367,"use":0.1349,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":840785},"confidence|15|0":{"bill":1238174,"late":0,"damage":1221409,"stops":16765,"gated":4898,"share":0.148,"reviewed":4898,"shed":0,"deadline":0,"deadline_wrong":0,"through":710,"stopped":1567,"use":0.1972,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":429312},"confidence|15|100":{"bill":1238174,"late":0,"damage":1221409,"stops":16765,"gated":4898,"share":0.148,"reviewed":4898,"shed":0,"deadline":0,"deadline_wrong":0,"through":710,"stopped":1567,"use":0.1972,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":429312},"confidence|20|0":{"bill":1072685,"late":0,"damage":1045875,"stops":26810,"gated":6641,"share":0.2006,"reviewed":6641,"shed":0,"deadline":0,"deadline_wrong":0,"through":590,"stopped":1688,"use":0.2641,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":263823},"confidence|20|100":{"bill":1072685,"late":0,"damage":1045875,"stops":26810,"gated":6641,"share":0.2006,"reviewed":6641,"shed":0,"deadline":0,"deadline_wrong":0,"through":590,"stopped":1688,"use":0.2641,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":263823},"confidence|25|0":{"bill":949172,"late":276,"damage":914036,"stops":34860,"gated":8324,"share":0.2515,"reviewed":8324,"shed":0,"deadline":0,"deadline_wrong":0,"through":518,"stopped":1759,"use":0.3284,"wait":0.0,"worst":1,"peak":10,"weekly":[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":140310},"confidence|25|100":{"bill":949600,"late":270,"damage":914540,"stops":34790,"gated":8323,"share":0.2515,"reviewed":8323,"shed":0,"deadline":0,"deadline_wrong":0,"through":519,"stopped":1758,"use":0.3284,"wait":0.0,"worst":1,"peak":9,"weekly":[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":140738},"confidence|30|0":{"bill":858497,"late":5398,"damage":809350,"stops":43750,"gated":9950,"share":0.3006,"reviewed":9950,"shed":0,"deadline":0,"deadline_wrong":0,"through":458,"stopped":1820,"use":0.3909,"wait":0.0,"worst":1,"peak":36,"weekly":[0,0,0,1,0,0,0,9,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,2,0,2,0,0,0],"over_floor":49635},"confidence|30|100":{"bill":865250,"late":2566,"damage":819073,"stops":43610,"gated":9938,"share":0.3003,"reviewed":9938,"shed":11,"deadline":0,"deadline_wrong":0,"through":460,"stopped":1817,"use":0.3905,"wait":0.0,"worst":1,"peak":14,"weekly":[0,0,0,1,0,0,0,4,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,2,0,1,0,0,0],"over_floor":56388},"confidence|35|0":{"bill":808862,"late":29886,"damage":727246,"stops":51730,"gated":11587,"share":0.3501,"reviewed":11587,"shed":0,"deadline":0,"deadline_wrong":0,"through":416,"stopped":1861,"use":0.4537,"wait":0.02,"worst":2,"peak":110,"weekly":[0,0,0,5,1,4,0,28,9,0,0,0,0,0,0,8,0,0,13,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,6,0,0,0,3,9,0,15,0,2,0],"over_floor":0},"confidence|35|100":{"bill":828599,"late":6671,"damage":770373,"stops":51555,"gated":11504,"share":0.3476,"reviewed":11504,"shed":82,"deadline":0,"deadline_wrong":0,"through":430,"stopped":1848,"use":0.4503,"wait":0.0,"worst":1,"peak":16,"weekly":[0,0,0,2,0,0,0,4,0,0,0,0,0,0,0,2,0,0,2,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,2,0,0,0,2,4,0,4,0,2,0],"over_floor":19737},"confidence|40|0":{"bill":909409,"late":125088,"damage":722861,"stops":61460,"gated":13220,"share":0.3994,"reviewed":13213,"shed":0,"deadline":6,"deadline_wrong":2,"through":387,"stopped":1890,"use":0.5152,"wait":0.07,"worst":2,"peak":187,"weekly":[0,0,0,12,12,14,2,47,31,0,0,0,0,0,0,25,13,2,25,10,0,0,0,3,2,0,2,9,0,0,0,0,0,0,4,0,6,5,0,11,0,24,14,7,0,10,29,8,41,21,12,2],"over_floor":100547},"confidence|40|100":{"bill":906709,"late":13588,"damage":833796,"stops":59325,"gated":12934,"share":0.3908,"reviewed":12934,"shed":285,"deadline":0,"deadline_wrong":0,"through":430,"stopped":1847,"use":0.5043,"wait":0.01,"worst":1,"peak":18,"weekly":[0,0,0,1,1,2,0,4,2,0,0,0,0,0,0,2,0,2,2,0,0,0,0,2,2,0,0,4,0,0,0,0,0,0,2,0,3,2,0,4,0,6,0,2,0,2,2,0,3,0,4,0],"over_floor":97847},"confidence|50|0":{"bill":1406499,"late":642516,"damage":685303,"stops":78680,"gated":16381,"share":0.4949,"reviewed":16255,"shed":0,"deadline":114,"deadline_wrong":22,"through":360,"stopped":1916,"use":0.6291,"wait":0.29,"worst":3,"peak":356,"weekly":[20,30,12,40,42,78,35,104,87,12,0,1,0,0,0,62,48,29,78,44,0,0,0,25,44,50,50,83,28,0,0,0,0,0,21,3,26,48,40,40,25,68,42,36,26,39,85,35,72,62,50,42],"over_floor":597637},"confidence|50|100":{"bill":957124,"late":19932,"damage":863622,"stops":73570,"gated":15330,"share":0.4631,"reviewed":15330,"shed":1051,"deadline":0,"deadline_wrong":0,"through":479,"stopped":1798,"use":0.5946,"wait":0.01,"worst":1,"peak":20,"weekly":[2,0,0,2,2,1,0,6,1,0,0,1,0,0,0,3,0,3,2,0,0,0,0,2,3,2,2,3,0,0,0,0,0,0,2,0,2,2,2,3,0,5,0,2,0,2,4,0,3,2,5,0],"over_floor":148262},"confidence|60|0":{"bill":2374647,"late":1504096,"damage":778501,"stops":92050,"gated":19786,"share":0.5978,"reviewed":19037,"shed":0,"deadline":708,"deadline_wrong":98,"through":418,"stopped":1856,"use":0.7334,"wait":0.53,"worst":4,"peak":517,"weekly":[47,83,57,69,77,149,89,169,178,44,2,13,0,0,0,95,74,71,151,89,0,0,0,48,79,109,87,142,84,11,0,0,5,2,47,46,58,86,90,105,63,131,102,78,61,81,167,78,106,118,96,82],"over_floor":1565785},"confidence|60|100":{"bill":1051002,"late":19303,"damage":946404,"stops":85295,"gated":17696,"share":0.5346,"reviewed":17696,"shed":2090,"deadline":0,"deadline_wrong":0,"through":553,"stopped":1724,"use":0.6839,"wait":0.01,"worst":1,"peak":16,"weekly":[1,0,0,2,2,3,0,6,1,0,0,4,0,0,0,4,0,2,2,0,0,0,0,2,2,4,2,4,0,0,0,0,1,0,2,4,2,1,2,2,0,3,0,4,0,2,3,0,3,3,4,0],"over_floor":242140},"confidence|75|0":{"bill":4112473,"late":3056647,"damage":943896,"stops":111930,"gated":24791,"share":0.749,"reviewed":22162,"shed":0,"deadline":2559,"deadline_wrong":246,"through":533,"stopped":1740,"use":0.8619,"wait":0.82,"worst":5,"peak":727,"weekly":[86,118,89,119,131,246,178,296,306,137,48,82,36,0,6,154,121,113,236,157,37,2,26,100,112,206,171,219,148,60,0,14,34,34,103,130,138,125,164,182,115,240,191,130,97,153,285,192,203,208,160,114],"over_floor":3303611},"confidence|75|100":{"bill":1273605,"late":29600,"damage":1140615,"stops":103390,"gated":20892,"share":0.6312,"reviewed":20892,"shed":3899,"deadline":0,"deadline_wrong":0,"through":635,"stopped":1642,"use":0.8033,"wait":0.01,"worst":1,"peak":16,"weekly":[2,0,0,3,4,4,0,8,3,2,2,3,2,0,4,6,0,2,4,2,0,2,2,4,2,6,1,5,0,0,0,2,0,2,3,4,3,1,4,1,0,5,0,2,1,4,4,4,4,2,8,2],"over_floor":464743},"confidence|90|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"confidence|90|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811},"confidence|100|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"confidence|100|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811},"novelty|0|0":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"novelty|0|100":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"novelty|5|0":{"bill":1965503,"late":0,"damage":1963823,"stops":1680,"gated":1619,"share":0.0489,"reviewed":1619,"shed":0,"deadline":0,"deadline_wrong":0,"through":1097,"stopped":1180,"use":0.0697,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1156641},"novelty|5|100":{"bill":1965503,"late":0,"damage":1963823,"stops":1680,"gated":1619,"share":0.0489,"reviewed":1619,"shed":0,"deadline":0,"deadline_wrong":0,"through":1097,"stopped":1180,"use":0.0697,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1156641},"novelty|10|0":{"bill":1813968,"late":0,"damage":1803398,"stops":10570,"gated":3259,"share":0.0985,"reviewed":3259,"shed":0,"deadline":0,"deadline_wrong":0,"through":998,"stopped":1279,"use":0.1327,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1005106},"novelty|10|100":{"bill":1813968,"late":0,"damage":1803398,"stops":10570,"gated":3259,"share":0.0985,"reviewed":3259,"shed":0,"deadline":0,"deadline_wrong":0,"through":998,"stopped":1279,"use":0.1327,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1005106},"novelty|15|0":{"bill":1589149,"late":0,"damage":1571054,"stops":18095,"gated":4950,"share":0.1496,"reviewed":4950,"shed":0,"deadline":0,"deadline_wrong":0,"through":885,"stopped":1392,"use":0.198,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":780287},"novelty|15|100":{"bill":1589149,"late":0,"damage":1571054,"stops":18095,"gated":4950,"share":0.1496,"reviewed":4950,"shed":0,"deadline":0,"deadline_wrong":0,"through":885,"stopped":1392,"use":0.198,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":780287},"novelty|20|0":{"bill":1404756,"late":0,"damage":1378716,"stops":26040,"gated":6590,"share":0.1991,"reviewed":6590,"shed":0,"deadline":0,"deadline_wrong":0,"through":801,"stopped":1476,"use":0.2609,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":595894},"novelty|20|100":{"bill":1404756,"late":0,"damage":1378716,"stops":26040,"gated":6590,"share":0.1991,"reviewed":6590,"shed":0,"deadline":0,"deadline_wrong":0,"through":801,"stopped":1476,"use":0.2609,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":595894},"novelty|25|0":{"bill":1279121,"late":0,"damage":1242301,"stops":36820,"gated":8321,"share":0.2514,"reviewed":8321,"shed":0,"deadline":0,"deadline_wrong":0,"through":700,"stopped":1578,"use":0.3276,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":470259},"novelty|25|100":{"bill":1279121,"late":0,"damage":1242301,"stops":36820,"gated":8321,"share":0.2514,"reviewed":8321,"shed":0,"deadline":0,"deadline_wrong":0,"through":700,"stopped":1578,"use":0.3276,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":470259},"novelty|30|0":{"bill":1096787,"late":6343,"damage":1045224,"stops":45220,"gated":9975,"share":0.3014,"reviewed":9975,"shed":0,"deadline":0,"deadline_wrong":0,"through":584,"stopped":1693,"use":0.3901,"wait":0.01,"worst":1,"peak":25,"weekly":[0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,1,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,5,0,0,0],"over_floor":287925},"novelty|30|100":{"bill":1091263,"late":2087,"damage":1044166,"stops":45010,"gated":9963,"share":0.301,"reviewed":9963,"shed":12,"deadline":0,"deadline_wrong":0,"through":587,"stopped":1691,"use":0.3896,"wait":0.0,"worst":1,"peak":10,"weekly":[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,2,0,0,0],"over_floor":282401},"novelty|35|0":{"bill":983685,"late":40140,"damage":890695,"stops":52850,"gated":11631,"share":0.3514,"reviewed":11631,"shed":0,"deadline":0,"deadline_wrong":0,"through":490,"stopped":1788,"use":0.4532,"wait":0.03,"worst":1,"peak":96,"weekly":[0,0,0,2,0,0,0,24,8,0,0,0,0,0,0,8,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,10,0,2,0,2,10,0,19,0,1,0],"over_floor":174823},"novelty|35|100":{"bill":986582,"late":6756,"damage":927605,"stops":52220,"gated":11534,"share":0.3484,"reviewed":11534,"shed":98,"deadline":0,"deadline_wrong":0,"through":506,"stopped":1771,"use":0.4493,"wait":0.0,"worst":1,"peak":16,"weekly":[0,0,0,2,0,0,0,2,2,0,0,0,0,0,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,2,0,1,0,2,3,0,3,0,0,0],"over_floor":177720},"novelty|40|0":{"bill":889958,"late":132663,"damage":695730,"stops":61565,"gated":13277,"share":0.4011,"reviewed":13269,"shed":0,"deadline":8,"deadline_wrong":2,"through":403,"stopped":1874,"use":0.5161,"wait":0.07,"worst":2,"peak":174,"weekly":[2,5,0,7,6,2,0,44,31,0,0,0,0,0,0,30,13,0,36,18,0,0,0,0,2,0,0,9,0,0,0,0,0,0,2,0,4,3,0,9,0,26,13,10,0,16,34,8,37,17,18,10],"over_floor":81096},"novelty|40|100":{"bill":834434,"late":11028,"damage":763417,"stops":59990,"gated":12984,"share":0.3923,"reviewed":12984,"shed":293,"deadline":0,"deadline_wrong":0,"through":438,"stopped":1840,"use":0.5049,"wait":0.01,"worst":1,"peak":18,"weekly":[0,0,0,1,0,0,0,3,2,0,0,0,0,0,0,2,0,0,2,0,0,0,0,0,2,0,0,2,0,0,0,0,0,0,1,0,4,2,0,3,0,4,0,2,0,4,3,0,3,3,3,0],"over_floor":25572},"novelty|50|0":{"bill":1298372,"late":641146,"damage":578651,"stops":78575,"gated":16403,"share":0.4956,"reviewed":16272,"shed":0,"deadline":110,"deadline_wrong":23,"through":332,"stopped":1943,"use":0.6287,"wait":0.29,"worst":3,"peak":300,"weekly":[29,47,28,35,37,60,24,92,81,15,0,2,0,0,0,60,44,17,88,52,0,0,0,16,34,31,42,76,32,0,0,0,0,0,17,2,27,49,36,40,27,83,53,41,31,40,90,36,70,66,62,52],"over_floor":489510},"novelty|50|100":{"bill":880840,"late":14905,"damage":793170,"stops":72765,"gated":15362,"share":0.4641,"reviewed":15362,"shed":1040,"deadline":0,"deadline_wrong":0,"through":441,"stopped":1837,"use":0.5944,"wait":0.01,"worst":1,"peak":19,"weekly":[1,1,0,1,2,4,0,6,2,0,0,1,0,0,0,2,0,1,2,0,0,0,0,1,1,2,0,2,0,0,0,0,0,0,1,0,2,1,2,4,0,5,0,2,0,5,3,0,4,2,4,0],"over_floor":71978},"novelty|60|0":{"bill":2279522,"late":1469443,"damage":717154,"stops":92925,"gated":19777,"share":0.5975,"reviewed":19069,"shed":0,"deadline":660,"deadline_wrong":97,"through":390,"stopped":1884,"use":0.7335,"wait":0.53,"worst":4,"peak":462,"weekly":[55,84,60,63,68,127,80,152,167,45,8,16,4,0,0,90,70,68,159,93,8,0,2,38,72,99,84,144,91,14,0,0,2,0,44,43,56,88,88,94,58,142,110,82,64,87,172,84,100,117,95,82],"over_floor":1470660},"novelty|60|100":{"bill":1036554,"late":15564,"damage":935066,"stops":85925,"gated":17753,"share":0.5363,"reviewed":17753,"shed":2024,"deadline":0,"deadline_wrong":0,"through":531,"stopped":1746,"use":0.6847,"wait":0.01,"worst":1,"peak":13,"weekly":[1,0,0,1,2,4,0,6,1,0,0,3,0,0,0,2,0,2,2,0,0,0,0,2,2,4,1,4,0,0,0,0,1,0,2,2,2,2,1,3,0,4,0,2,0,4,4,0,3,2,3,2],"over_floor":227692},"novelty|75|0":{"bill":4065008,"late":3024255,"damage":928928,"stops":111825,"gated":24696,"share":0.7461,"reviewed":22114,"shed":0,"deadline":2506,"deadline_wrong":246,"through":516,"stopped":1756,"use":0.8603,"wait":0.82,"worst":5,"peak":668,"weekly":[97,121,93,112,116,219,154,278,295,126,56,94,44,0,2,141,111,109,237,158,38,3,31,99,110,196,166,214,143,51,0,20,42,40,109,129,132,123,166,179,109,248,200,139,104,162,288,188,193,206,162,120],"over_floor":3256146},"novelty|75|100":{"bill":1207916,"late":30067,"damage":1074284,"stops":103565,"gated":20861,"share":0.6302,"reviewed":20861,"shed":3835,"deadline":0,"deadline_wrong":0,"through":612,"stopped":1666,"use":0.8024,"wait":0.01,"worst":1,"peak":19,"weekly":[1,0,0,1,4,6,0,6,5,0,3,3,0,0,2,2,0,4,2,0,0,1,2,7,2,6,0,5,0,0,0,2,2,2,2,4,2,1,2,4,0,7,0,3,2,4,3,3,6,2,8,2],"over_floor":399054},"novelty|90|0":{"bill":6912554,"late":5640055,"damage":1146079,"stops":126420,"gated":29702,"share":0.8973,"reviewed":23749,"shed":0,"deadline":5796,"deadline_wrong":454,"through":712,"stopped":1555,"use":0.9514,"wait":1.3,"worst":6,"peak":864,"weekly":[135,157,122,171,206,349,267,410,438,250,179,192,172,100,55,254,214,211,320,244,111,73,99,199,222,333,269,328,234,128,42,84,112,78,196,242,223,191,268,288,201,374,309,226,184,245,390,275,303,315,265,221],"over_floor":6103692},"novelty|90|100":{"bill":1516617,"late":48401,"damage":1350896,"stops":117320,"gated":23179,"share":0.7003,"reviewed":23179,"shed":6523,"deadline":0,"deadline_wrong":0,"through":749,"stopped":1528,"use":0.8888,"wait":0.02,"worst":1,"peak":19,"weekly":[1,2,1,8,6,4,1,8,5,2,4,6,4,2,4,6,2,4,5,2,2,4,4,9,11,5,4,4,2,0,2,4,2,3,4,3,4,7,3,6,2,8,2,2,4,6,4,4,5,3,10,3],"over_floor":707755},"novelty|100|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"novelty|100|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811},"expected loss|0|0":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"expected loss|0|100":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"expected loss|5|0":{"bill":1931142,"late":0,"damage":1924177,"stops":6965,"gated":1569,"share":0.0474,"reviewed":1569,"shed":0,"deadline":0,"deadline_wrong":0,"through":1963,"stopped":314,"use":0.1079,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1122280},"expected loss|5|100":{"bill":1931142,"late":0,"damage":1924177,"stops":6965,"gated":1569,"share":0.0474,"reviewed":1569,"shed":0,"deadline":0,"deadline_wrong":0,"through":1963,"stopped":314,"use":0.1079,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1122280},"expected loss|10|0":{"bill":1373072,"late":0,"damage":1359282,"stops":13790,"gated":3190,"share":0.0964,"reviewed":3190,"shed":0,"deadline":0,"deadline_wrong":0,"through":1709,"stopped":568,"use":0.2092,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":564210},"expected loss|10|100":{"bill":1373072,"late":0,"damage":1359282,"stops":13790,"gated":3190,"share":0.0964,"reviewed":3190,"shed":0,"deadline":0,"deadline_wrong":0,"through":1709,"stopped":568,"use":0.2092,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":564210},"expected loss|15|0":{"bill":1053432,"late":314,"damage":1031033,"stops":22085,"gated":4925,"share":0.1488,"reviewed":4925,"shed":0,"deadline":0,"deadline_wrong":0,"through":1475,"stopped":802,"use":0.31,"wait":0.0,"worst":1,"peak":6,"weekly":[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":244570},"expected loss|15|100":{"bill":1053432,"late":314,"damage":1031033,"stops":22085,"gated":4925,"share":0.1488,"reviewed":4925,"shed":0,"deadline":0,"deadline_wrong":0,"through":1475,"stopped":802,"use":0.31,"wait":0.0,"worst":1,"peak":6,"weekly":[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":244570},"expected loss|20|0":{"bill":933380,"late":14290,"damage":889164,"stops":29925,"gated":6588,"share":0.199,"reviewed":6588,"shed":0,"deadline":0,"deadline_wrong":0,"through":1296,"stopped":981,"use":0.4005,"wait":0.01,"worst":1,"peak":60,"weekly":[0,0,0,0,0,2,0,15,2,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,7,0,1,0],"over_floor":124518},"expected loss|20|100":{"bill":931709,"late":12218,"damage":889637,"stops":29855,"gated":6583,"share":0.1989,"reviewed":6583,"shed":5,"deadline":0,"deadline_wrong":0,"through":1296,"stopped":981,"use":0.4002,"wait":0.01,"worst":1,"peak":39,"weekly":[0,0,0,0,0,2,0,10,0,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,7,0,1,0],"over_floor":122847},"expected loss|25|0":{"bill":886735,"late":75695,"damage":772261,"stops":38780,"gated":8204,"share":0.2479,"reviewed":8198,"shed":0,"deadline":6,"deadline_wrong":1,"through":1154,"stopped":1124,"use":0.4849,"wait":0.05,"worst":2,"peak":117,"weekly":[0,0,0,5,3,8,0,30,15,0,0,0,0,0,0,13,4,0,11,2,0,0,0,1,2,1,4,4,0,0,0,0,0,0,2,0,0,1,0,3,0,11,0,4,0,2,16,2,26,13,8,0],"over_floor":77873},"expected loss|25|100":{"bill":887080,"late":50372,"damage":798102,"stops":38605,"gated":8154,"share":0.2463,"reviewed":8154,"shed":50,"deadline":0,"deadline_wrong":0,"through":1159,"stopped":1119,"use":0.4823,"wait":0.04,"worst":1,"peak":42,"weekly":[0,0,0,5,3,8,0,11,0,0,0,0,0,0,0,10,0,0,9,0,0,0,0,1,2,1,4,4,0,0,0,0,0,0,2,0,0,1,0,3,0,10,0,4,0,2,10,0,10,0,8,0],"over_floor":78218},"expected loss|30|0":{"bill":1052899,"late":267936,"damage":738938,"stops":46025,"gated":9825,"share":0.2968,"reviewed":9784,"shed":0,"deadline":40,"deadline_wrong":6,"through":1021,"stopped":1257,"use":0.5633,"wait":0.15,"worst":3,"peak":195,"weekly":[3,3,0,13,14,26,11,55,38,0,0,0,0,0,0,29,18,6,30,17,0,0,0,3,7,5,16,32,10,0,0,0,0,0,3,0,7,14,4,12,0,30,15,13,7,16,32,11,41,29,22,15],"over_floor":244037},"expected loss|30|100":{"bill":966593,"late":127681,"damage":794006,"stops":44905,"gated":9600,"share":0.29,"reviewed":9600,"shed":225,"deadline":0,"deadline_wrong":0,"through":1041,"stopped":1236,"use":0.5526,"wait":0.08,"worst":1,"peak":39,"weekly":[3,3,0,10,9,9,0,16,5,0,0,0,0,0,0,10,2,6,10,0,0,0,0,3,7,5,10,17,2,0,0,0,0,0,3,0,7,9,0,9,0,16,1,9,2,8,10,0,10,2,10,2],"over_floor":157731},"expected loss|35|0":{"bill":1444241,"late":630566,"damage":758096,"stops":55580,"gated":11476,"share":0.3467,"reviewed":11318,"shed":0,"deadline":148,"deadline_wrong":24,"through":948,"stopped":1328,"use":0.6358,"wait":0.29,"worst":3,"peak":250,"weekly":[8,19,8,25,30,50,22,78,68,12,0,0,0,0,0,45,34,22,61,31,0,0,0,12,24,31,38,66,26,0,0,0,0,0,12,2,18,34,25,24,13,58,36,25,18,29,64,26,57,47,40,30],"over_floor":635379},"expected loss|35|100":{"bill":1089850,"late":181118,"damage":856792,"stops":51940,"gated":10907,"share":0.3295,"reviewed":10907,"shed":569,"deadline":0,"deadline_wrong":0,"through":994,"stopped":1283,"use":0.6121,"wait":0.1,"worst":1,"peak":39,"weekly":[8,9,0,10,9,14,1,18,9,3,0,0,0,0,0,9,1,9,10,0,0,0,0,8,8,9,8,16,2,0,0,0,0,0,10,0,9,9,2,9,0,17,2,9,3,8,13,0,9,9,9,2],"over_floor":280988},"expected loss|40|0":{"bill":1894800,"late":1076588,"damage":754337,"stops":63875,"gated":13158,"share":0.3975,"reviewed":12757,"shed":0,"deadline":379,"deadline_wrong":60,"through":886,"stopped":1389,"use":0.6996,"wait":0.43,"worst":4,"peak":318,"weekly":[22,39,26,37,44,78,42,103,100,24,0,5,0,0,0,58,44,36,84,42,0,0,0,22,40,56,53,91,50,0,0,0,2,0,24,16,31,51,44,48,31,79,56,42,34,42,96,44,67,68,58,47],"over_floor":1085938},"expected loss|40|100":{"bill":1124288,"late":199432,"damage":865635,"stops":59220,"gated":12206,"share":0.3688,"reviewed":12206,"shed":952,"deadline":0,"deadline_wrong":0,"through":936,"stopped":1342,"use":0.6671,"wait":0.1,"worst":1,"peak":37,"weekly":[8,9,0,9,8,16,1,16,8,4,0,5,0,0,0,9,2,8,10,0,0,0,0,8,8,10,8,16,2,0,0,0,2,0,9,4,8,8,7,13,0,16,4,9,4,8,18,2,9,8,9,4],"over_floor":315426},"expected loss|50|0":{"bill":3015203,"late":2094996,"damage":844852,"stops":75355,"gated":16503,"share":0.4986,"reviewed":15196,"shed":0,"deadline":1269,"deadline_wrong":144,"through":793,"stopped":1482,"use":0.7964,"wait":0.63,"worst":5,"peak":442,"weekly":[48,65,45,62,71,134,86,163,174,66,19,36,15,0,0,82,63,62,131,79,15,0,3,48,62,109,82,129,80,17,0,4,11,9,46,63,69,75,88,99,56,131,98,70,58,88,166,98,98,109,93,66],"over_floor":2206341},"expected loss|50|100":{"bill":1227003,"late":221711,"damage":934417,"stops":70875,"gated":14631,"share":0.442,"reviewed":14626,"shed":1872,"deadline":0,"deadline_wrong":0,"through":848,"stopped":1429,"use":0.7545,"wait":0.09,"worst":1,"peak":35,"weekly":[8,8,0,8,13,22,1,17,10,4,2,7,0,0,0,9,4,8,10,0,0,0,3,8,7,16,9,15,4,0,0,4,7,5,7,14,8,8,8,12,0,21,4,9,6,8,16,4,9,8,10,7],"over_floor":418141},"expected loss|60|0":{"bill":4121415,"late":3084188,"damage":951652,"stops":85575,"gated":19662,"share":0.594,"reviewed":17330,"shed":0,"deadline":2277,"deadline_wrong":240,"through":729,"stopped":1544,"use":0.8624,"wait":0.82,"worst":5,"peak":548,"weekly":[72,85,66,90,100,195,138,229,241,113,44,74,31,0,2,113,85,82,169,115,32,4,19,80,81,150,124,164,108,47,0,12,32,32,85,104,107,96,130,142,88,191,149,101,77,124,218,144,161,170,130,90],"over_floor":3312553},"expected loss|60|100":{"bill":1418843,"late":239606,"damage":1096671,"stops":82565,"gated":16832,"share":0.5085,"reviewed":16826,"shed":2830,"deadline":0,"deadline_wrong":0,"through":779,"stopped":1498,"use":0.8165,"wait":0.09,"worst":1,"peak":33,"weekly":[7,6,0,10,13,20,3,18,13,8,9,7,1,0,2,14,4,10,11,0,0,4,8,14,6,12,9,13,6,0,0,7,7,8,8,13,8,6,14,12,0,19,7,8,6,12,13,9,14,6,11,7],"over_floor":609981},"expected loss|75|0":{"bill":5910938,"late":4769075,"damage":1037843,"stops":104020,"gated":24664,"share":0.7451,"reviewed":20249,"shed":0,"deadline":4325,"deadline_wrong":393,"through":696,"stopped":1574,"use":0.932,"wait":1.13,"worst":6,"peak":714,"weekly":[106,123,97,141,160,284,212,329,352,204,125,140,112,53,20,186,156,146,246,180,72,36,57,146,155,239,206,264,177,92,24,38,70,56,141,174,174,139,210,225,148,279,225,167,122,188,306,220,249,250,189,155],"over_floor":5102076},"expected loss|75|100":{"bill":1545502,"late":214607,"damage":1230165,"stops":100730,"gated":19940,"share":0.6024,"reviewed":19936,"shed":4724,"deadline":0,"deadline_wrong":0,"through":737,"stopped":1540,"use":0.8797,"wait":0.07,"worst":1,"peak":30,"weekly":[4,4,0,14,13,14,4,15,12,9,10,9,12,1,10,17,9,10,12,5,0,7,10,20,16,9,9,10,6,0,0,8,4,8,11,9,6,8,9,9,3,16,6,6,9,14,10,9,10,4,14,8],"over_floor":736640},"expected loss|90|0":{"bill":8563786,"late":7148989,"damage":1295377,"stops":119420,"gated":29863,"share":0.9022,"reviewed":22547,"shed":0,"deadline":7146,"deadline_wrong":566,"through":806,"stopped":1460,"use":0.9705,"wait":1.61,"worst":6,"peak":891,"weekly":[134,178,137,196,237,373,285,434,465,281,220,222,197,128,108,298,258,242,354,276,152,124,136,245,269,370,309,372,268,150,77,135,183,129,240,278,252,240,314,322,225,402,333,255,204,273,412,290,325,343,292,243],"over_floor":7754924},"expected loss|90|100":{"bill":1748961,"late":146686,"damage":1488035,"stops":114240,"gated":22667,"share":0.6848,"reviewed":22663,"shed":7196,"deadline":0,"deadline_wrong":0,"through":789,"stopped":1488,"use":0.9204,"wait":0.05,"worst":1,"peak":25,"weekly":[2,10,2,11,8,10,6,14,11,6,8,8,8,4,6,12,7,6,12,6,4,6,8,16,14,8,12,8,8,0,6,8,6,8,10,6,5,12,9,6,6,14,4,6,7,9,7,8,6,5,12,8],"over_floor":940099},"expected loss|100|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"expected loss|100|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811},"expected loss by kind|0|0":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"expected loss by kind|0|100":{"bill":4179267,"late":0,"damage":4179267,"stops":0,"gated":0,"share":0.0,"reviewed":0,"shed":0,"deadline":0,"deadline_wrong":0,"through":2278,"stopped":0,"use":0.0,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":3370405},"expected loss by kind|5|0":{"bill":2719141,"late":0,"damage":2710566,"stops":8575,"gated":1629,"share":0.0492,"reviewed":1629,"shed":0,"deadline":0,"deadline_wrong":0,"through":2152,"stopped":126,"use":0.1114,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1910279},"expected loss by kind|5|100":{"bill":2719141,"late":0,"damage":2710566,"stops":8575,"gated":1629,"share":0.0492,"reviewed":1629,"shed":0,"deadline":0,"deadline_wrong":0,"through":2152,"stopped":126,"use":0.1114,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1910279},"expected loss by kind|10|0":{"bill":2168391,"late":0,"damage":2152291,"stops":16100,"gated":3206,"share":0.0969,"reviewed":3206,"shed":0,"deadline":0,"deadline_wrong":0,"through":2028,"stopped":249,"use":0.2144,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1359529},"expected loss by kind|10|100":{"bill":2168391,"late":0,"damage":2152291,"stops":16100,"gated":3206,"share":0.0969,"reviewed":3206,"shed":0,"deadline":0,"deadline_wrong":0,"through":2028,"stopped":249,"use":0.2144,"wait":0.0,"worst":0,"peak":0,"weekly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1359529},"expected loss by kind|15|0":{"bill":1827252,"late":604,"damage":1802323,"stops":24325,"gated":4839,"share":0.1462,"reviewed":4839,"shed":0,"deadline":0,"deadline_wrong":0,"through":1904,"stopped":374,"use":0.3173,"wait":0.0,"worst":1,"peak":8,"weekly":[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1018390},"expected loss by kind|15|100":{"bill":1827252,"late":604,"damage":1802323,"stops":24325,"gated":4839,"share":0.1462,"reviewed":4839,"shed":0,"deadline":0,"deadline_wrong":0,"through":1904,"stopped":374,"use":0.3173,"wait":0.0,"worst":1,"peak":8,"weekly":[0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"over_floor":1018390},"expected loss by kind|20|0":{"bill":1453315,"late":25860,"damage":1394100,"stops":33355,"gated":6552,"share":0.198,"reviewed":6552,"shed":0,"deadline":1,"deadline_wrong":0,"through":1754,"stopped":523,"use":0.4209,"wait":0.02,"worst":2,"peak":72,"weekly":[0,0,0,4,0,0,0,18,6,0,0,0,0,0,0,3,0,0,3,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,5,0,11,0,2,0],"over_floor":644453},"expected loss by kind|20|100":{"bill":1451472,"late":22050,"damage":1396032,"stops":33390,"gated":6544,"share":0.1977,"reviewed":6544,"shed":8,"deadline":0,"deadline_wrong":0,"through":1755,"stopped":522,"use":0.4204,"wait":0.02,"worst":1,"peak":42,"weekly":[0,0,0,4,0,0,0,11,0,0,0,0,0,0,0,3,0,0,3,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,5,0,10,0,2,0],"over_floor":642610},"expected loss by kind|25|0":{"bill":1453020,"late":135548,"damage":1275612,"stops":41860,"gated":8222,"share":0.2484,"reviewed":8202,"shed":0,"deadline":20,"deadline_wrong":2,"through":1642,"stopped":636,"use":0.5157,"wait":0.09,"worst":2,"peak":135,"weekly":[3,2,0,11,8,6,0,36,23,0,0,0,0,0,0,18,8,0,12,4,0,0,0,0,0,2,4,10,1,0,0,0,0,0,2,0,5,7,0,7,0,15,7,9,3,7,17,5,33,17,12,4],"over_floor":644158},"expected loss by kind|25|100":{"bill":1455361,"late":87483,"damage":1326438,"stops":41440,"gated":8146,"share":0.2461,"reviewed":8146,"shed":77,"deadline":0,"deadline_wrong":0,"through":1646,"stopped":632,"use":0.512,"wait":0.06,"worst":1,"peak":43,"weekly":[3,2,0,10,7,6,0,12,5,0,0,0,0,0,0,10,0,0,10,2,0,0,0,0,0,2,4,10,1,0,0,0,0,0,2,0,5,7,0,7,0,12,4,9,3,7,10,0,10,0,11,3],"over_floor":646499},"expected loss by kind|30|0":{"bill":1572565,"late":442528,"damage":1078658,"stops":51380,"gated":9881,"share":0.2985,"reviewed":9792,"shed":0,"deadline":86,"deadline_wrong":8,"through":1518,"stopped":759,"use":0.6034,"wait":0.24,"worst":3,"peak":181,"weekly":[14,20,9,19,23,38,12,51,46,11,0,2,0,0,0,36,23,8,30,18,0,0,0,8,12,16,27,46,15,0,0,0,1,0,5,0,15,27,16,24,13,34,19,23,17,22,43,16,44,33,31,22],"over_floor":763703},"expected loss by kind|30|100":{"bill":1436623,"late":197377,"damage":1190106,"stops":49140,"gated":9546,"share":0.2884,"reviewed":9546,"shed":335,"deadline":0,"deadline_wrong":0,"through":1540,"stopped":737,"use":0.5878,"wait":0.12,"worst":1,"peak":43,"weekly":[10,10,0,10,10,16,1,16,10,4,0,2,0,0,0,10,1,8,13,2,0,0,0,8,10,14,10,17,4,0,0,0,1,0,5,0,10,10,1,10,0,19,5,10,5,10,12,0,10,5,10,4],"over_floor":627761},"expected loss by kind|35|0":{"bill":1984629,"late":908905,"damage":1015594,"stops":60130,"gated":11590,"share":0.3501,"reviewed":11264,"shed":0,"deadline":309,"deadline_wrong":38,"through":1431,"stopped":846,"use":0.6798,"wait":0.4,"worst":4,"peak":246,"weekly":[28,35,22,30,36,66,29,78,80,21,0,8,0,0,0,50,36,26,62,29,0,0,1,16,26,43,46,72,33,0,0,0,4,0,16,9,27,42,32,42,29,66,45,40,34,34,78,33,58,56,47,38],"over_floor":1175767},"expected loss by kind|35|100":{"bill":1460593,"late":240331,"damage":1164402,"stops":55860,"gated":10842,"share":0.3275,"reviewed":10842,"shed":748,"deadline":0,"deadline_wrong":0,"through":1460,"stopped":818,"use":0.6527,"wait":0.12,"worst":1,"peak":42,"weekly":[10,10,0,10,10,18,1,20,13,4,0,8,0,0,0,10,2,10,15,2,0,0,1,10,10,14,10,18,4,0,0,0,4,0,10,3,10,10,3,10,0,20,4,10,7,10,21,3,10,10,10,4],"over_floor":651731},"expected loss by kind|40|0":{"bill":2509032,"late":1433534,"damage":1010887,"stops":64610,"gated":13274,"share":0.401,"reviewed":12581,"shed":0,"deadline":667,"deadline_wrong":69,"through":1343,"stopped":934,"use":0.7457,"wait":0.54,"worst":5,"peak":324,"weekly":[39,50,36,41,51,92,56,109,119,38,7,16,8,0,0,64,49,41,91,51,7,0,4,28,42,70,58,95,55,6,0,0,8,6,26,26,40,56,58,68,42,89,65,54,45,59,112,57,71,78,63,48],"over_floor":1700170},"expected loss by kind|40|100":{"bill":1453509,"late":267480,"damage":1124359,"stops":61670,"gated":12090,"share":0.3652,"reviewed":12090,"shed":1184,"deadline":0,"deadline_wrong":0,"through":1370,"stopped":908,"use":0.7114,"wait":0.13,"worst":1,"peak":41,"weekly":[10,9,0,10,11,20,2,20,14,6,1,9,1,0,0,10,4,9,15,2,0,0,4,10,10,16,9,18,4,0,0,0,8,6,10,9,10,9,10,14,0,20,4,10,7,9,20,5,10,10,10,7],"over_floor":644647},"expected loss by kind|50|0":{"bill":3943980,"late":2736613,"damage":1132152,"stops":75215,"gated":16574,"share":0.5007,"reviewed":14767,"shed":0,"deadline":1762,"deadline_wrong":160,"through":1215,"stopped":1060,"use":0.8455,"wait":0.81,"worst":5,"peak":450,"weekly":[60,71,55,74,82,160,108,188,192,86,35,58,25,0,2,87,67,64,138,92,24,4,15,64,67,127,98,132,88,28,0,8,25,27,66,76,79,80,106,120,76,154,119,84,68,105,178,117,129,135,114,77],"over_floor":3135118},"expected loss by kind|50|100":{"bill":1561535,"late":360297,"damage":1127983,"stops":73255,"gated":14420,"share":0.4357,"reviewed":14412,"shed":2154,"deadline":0,"deadline_wrong":0,"through":1223,"stopped":1054,"use":0.806,"wait":0.14,"worst":1,"peak":38,"weekly":[9,9,0,10,14,26,9,24,16,10,10,11,0,0,2,12,6,10,18,2,0,4,9,18,11,22,14,17,10,0,0,8,11,9,10,18,9,8,17,16,1,26,13,10,9,16,20,9,14,9,13,8],"over_floor":752673},"expected loss by kind|60|0":{"bill":5412549,"late":4213360,"damage":1114314,"stops":84875,"gated":19838,"share":0.5993,"reviewed":16608,"shed":0,"deadline":3161,"deadline_wrong":264,"through":1105,"stopped":1168,"use":0.9105,"wait":1.03,"worst":6,"peak":548,"weekly":[79,92,74,100,117,216,157,250,262,145,82,101,72,22,10,136,110,93,180,129,45,24,34,100,109,176,146,188,121,55,8,20,51,47,109,128,121,103,155,170,107,212,168,122,90,143,229,159,185,190,152,121],"over_floor":4603687},"expected loss by kind|60|100":{"bill":1740914,"late":442394,"damage":1213470,"stops":85050,"gated":16502,"share":0.4986,"reviewed":16495,"shed":3335,"deadline":0,"deadline_wrong":0,"through":1108,"stopped":1169,"use":0.8669,"wait":0.15,"worst":1,"peak":36,"weekly":[8,8,0,15,17,24,11,24,18,15,16,12,12,4,10,22,16,14,16,6,0,10,9,24,24,18,14,16,11,1,0,8,9,10,16,15,8,7,19,18,1,24,12,8,10,17,18,14,17,9,16,16],"over_floor":932052},"expected loss by kind|75|0":{"bill":7251377,"late":5962787,"damage":1183940,"stops":104650,"gated":24739,"share":0.7474,"reviewed":19538,"shed":0,"deadline":5076,"deadline_wrong":393,"through":997,"stopped":1272,"use":0.9526,"wait":1.33,"worst":6,"peak":705,"weekly":[103,126,98,140,172,290,218,336,360,216,148,159,136,74,48,214,185,172,262,199,92,63,74,164,182,268,227,272,190,104,38,71,94,64,162,202,179,160,226,236,163,299,241,185,154,202,316,226,252,268,214,176],"over_floor":6442515},"expected loss by kind|75|100":{"bill":1785469,"late":347597,"damage":1339453,"stops":98420,"gated":19609,"share":0.5924,"reviewed":19602,"shed":5130,"deadline":0,"deadline_wrong":0,"through":998,"stopped":1279,"use":0.9054,"wait":0.11,"worst":1,"peak":31,"weekly":[4,11,0,18,16,18,9,23,14,10,13,11,12,3,12,20,13,11,17,9,3,12,12,23,23,16,12,13,11,0,2,12,8,8,18,11,7,16,13,14,4,22,9,6,12,16,11,10,12,6,16,10],"over_floor":976607},"expected loss by kind|90|0":{"bill":8685503,"late":7290886,"damage":1275162,"stops":119455,"gated":29688,"share":0.8969,"reviewed":22320,"shed":0,"deadline":7194,"deadline_wrong":532,"through":907,"stopped":1360,"use":0.9718,"wait":1.62,"worst":6,"peak":866,"weekly":[135,170,134,192,232,368,278,425,463,288,219,220,192,128,108,300,260,236,354,284,158,128,135,244,268,364,309,368,269,148,82,139,180,127,242,277,252,238,308,317,221,405,335,251,204,275,408,285,321,344,295,243],"over_floor":7876641},"expected loss by kind|90|100":{"bill":1730728,"late":164483,"damage":1452810,"stops":113435,"gated":22507,"share":0.68,"reviewed":22503,"shed":7182,"deadline":0,"deadline_wrong":0,"through":900,"stopped":1377,"use":0.9228,"wait":0.05,"worst":1,"peak":23,"weekly":[2,11,3,12,10,13,4,16,10,6,10,8,8,5,6,14,8,6,10,6,4,7,8,16,15,10,13,8,7,0,6,11,7,7,10,6,6,12,10,7,6,12,6,7,9,8,7,6,8,5,13,8],"over_floor":921866},"expected loss by kind|100|0":{"bill":9664821,"late":8140277,"damage":1395989,"stops":128555,"gated":33100,"share":1.0,"reviewed":24036,"shed":0,"deadline":8857,"deadline_wrong":636,"through":864,"stopped":1402,"use":0.981,"wait":1.81,"worst":6,"peak":981,"weekly":[156,213,177,241,296,429,334,500,533,329,272,274,237,164,154,356,308,284,424,346,208,177,177,302,320,431,366,430,322,190,119,196,237,171,296,334,297,294,368,383,264,470,394,305,255,325,472,326,368,396,349,285],"over_floor":8855959},"expected loss by kind|100|100":{"bill":1741673,"late":66721,"damage":1551787,"stops":123165,"gated":24115,"share":0.7285,"reviewed":24114,"shed":8985,"deadline":0,"deadline_wrong":0,"through":859,"stopped":1418,"use":0.9241,"wait":0.02,"worst":1,"peak":20,"weekly":[1,6,2,8,5,6,3,10,9,4,4,4,4,3,4,8,5,4,6,4,4,5,7,8,10,4,10,4,4,0,6,4,4,4,6,4,7,6,8,5,6,7,3,4,6,6,4,5,4,4,10,6],"over_floor":932811}},"best":{"value":{"share":0.25,"bill":1461380},"kind":{"share":0.2,"bill":2322398},"confidence":{"share":0.35,"bill":808862},"novelty":{"share":0.4,"bill":889958},"expected loss":{"share":0.25,"bill":886735},"expected loss by kind":{"share":0.25,"bill":1453020}},"dollars":[{"cut":200,"share":0.7502,"bill":7175316,"damage":1151754},{"cut":500,"share":0.6022,"bill":5286198,"damage":1117111},{"cut":1000,"share":0.4868,"bill":3467186,"damage":1028209},{"cut":2500,"share":0.2879,"bill":1490729,"damage":1135450},{"cut":5000,"share":0.1539,"bill":1834413,"damage":1808110},{"cut":10000,"share":0.0666,"bill":2546902,"damage":2535107}],"team":[{"people":1,"share":0.2,"bill":1145800,"pay":88000,"total":1233800},{"people":2,"share":0.35,"bill":808862,"pay":176000,"total":984862},{"people":3,"share":0.5,"bill":731750,"pay":264000,"total":995750},{"people":4,"share":0.6,"bill":682996,"pay":352000,"total":1034996},{"people":6,"share":0.6,"bill":677371,"pay":528000,"total":1205371}],"signals":{"novelty":[{"at":0.0,"novelty":2952466,"confidence":808862,"expected loss":886735,"value":1461380},{"at":0.12,"novelty":2322268,"confidence":808862,"expected loss":886735,"value":1461380},{"at":0.25,"novelty":1741894,"confidence":808862,"expected loss":886735,"value":1461380},{"at":0.42,"novelty":889958,"confidence":808862,"expected loss":886735,"value":1461380},{"at":0.6,"novelty":588388,"confidence":808862,"expected loss":886735,"value":1461380}],"confidence":[{"at":0.0,"novelty":889958,"confidence":2809445,"expected loss":1815968,"value":1461380},{"at":0.21,"novelty":889958,"confidence":1541725,"expected loss":1116539,"value":1461380},{"at":0.42,"novelty":889958,"confidence":808862,"expected loss":886735,"value":1461380},{"at":0.63,"novelty":889958,"confidence":623336,"expected loss":788711,"value":1461380},{"at":0.8,"novelty":889958,"confidence":595528,"expected loss":743869,"value":1461380}]},"kinds":[{"label":"answer a customer","share":0.34,"value":140,"wrong":0.045,"minutes":3.0,"delay":22,"patience":3},{"label":"chase a late load","share":0.19,"value":900,"wrong":0.061,"minutes":5.0,"delay":185,"patience":2},{"label":"file a carrier claim","share":0.13,"value":4100,"wrong":0.094,"minutes":14.0,"delay":31,"patience":10},{"label":"reship an order","share":0.11,"value":2300,"wrong":0.072,"minutes":9.0,"delay":240,"patience":2},{"label":"fix a wrong item","share":0.09,"value":1450,"wrong":0.118,"minutes":11.0,"delay":160,"patience":4},{"label":"dispute an invoice","share":0.08,"value":6800,"wrong":0.052,"minutes":16.0,"delay":12,"patience":15},{"label":"release a held shipment","share":0.06,"value":3400,"wrong":0.136,"minutes":12.0,"delay":610,"patience":1}]};
+const $ = id => document.getElementById(id);
+const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+const num = n => Math.round(n).toLocaleString('en-US');
+const pct = (x, d) => (x * 100).toFixed(d === undefined ? 0 : d) + '%';
+
+let key = 'value';
+let shareIdx = 10;
+let shed = false;
+
+function current() {
+  const share = D.shares[shareIdx];
+  const name = key + '|' + Math.round(share * 100) + '|' + (shed ? 100 : 0);
+  return D.cells[name];
+}
+
+function drawBand(c) {
+  const host = $('bars');
+  const top = Math.max(1, ...c.weekly);
+  host.innerHTML = '';
+  c.weekly.forEach(v => {
+    const b = document.createElement('div');
+    b.style.height = Math.max(1, Math.round(v / top * 100)) + '%';
+    if (v >= top * 0.75 && top > 20) b.className = 'surge';
+    b.title = num(v) + ' waiting';
+    host.appendChild(b);
+  });
+  $('band-peak').textContent = c.peak > 0
+    ? 'deepest: ' + num(c.peak) + ' actions waiting'
+    : 'nothing ever waited';
+}
+
+function render() {
+  const c = current();
+  const share = D.shares[shareIdx];
+
+  $('share-label').textContent = '— ' + pct(c.share) + ' of '
+    + num(D.arrived) + ' exceptions';
+  drawBand(c);
+
+  $('bill').textContent = usd(c.bill);
+  $('billnote').textContent = c.over_floor === 0
+    ? 'the cheapest this page can get'
+    : usd(c.over_floor) + ' more than the cheapest this page can get';
+
+  const total = Math.max(1, c.late + c.damage + c.stops);
+  $('s-late').style.flexBasis = (c.late / total * 100) + '%';
+  $('s-dmg').style.flexBasis = (c.damage / total * 100) + '%';
+  $('s-stop').style.flexBasis = (c.stops / total * 100) + '%';
+  $('l-late').textContent = usd(c.late);
+  $('l-dmg').textContent = usd(c.damage);
+  $('l-stop').textContent = usd(c.stops);
+
+  $('f-reviewed').textContent = num(c.reviewed);
+  $('f-deadline').textContent = num(c.deadline);
+  $('f-through').textContent = num(c.through);
+  $('f-use').textContent = pct(c.use);
+
+  document.querySelectorAll('#keys button').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.key === key));
+  });
+}
+
+function build() {
+  const ks = $('keys');
+  D.keys.forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.key = k;
+    b.textContent = D.short[k];
+    b.title = D.nice[k];
+    b.setAttribute('aria-pressed', String(k === key));
+    b.addEventListener('click', () => { key = k; render(); });
+    ks.appendChild(b);
+  });
+  $('share').addEventListener('input', e => {
+    shareIdx = Number(e.target.value); render();
+  });
+  $('shed').addEventListener('change', e => {
+    shed = e.target.checked; render();
+  });
+
+  const bestRows = D.keys.map(k => [D.best[k].bill, k]).sort((a, b) => a[0] - b[0]);
+  const worst = bestRows[bestRows.length - 1][0];
+  $('best-rows').innerHTML = bestRows.map(([bill, k], i) => {
+    const w = Math.round(bill / worst * 100);
+    return '<tr' + (i === 0 ? ' class="win"' : '') + '><td>' + D.short[k]
+      + '</td><td class="n">' + pct(D.best[k].share)
+      + '</td><td class="n">' + usd(bill) + '</td><td><span class="barcmp">'
+      + '<i class="' + (i === 0 ? '' : 'dim') + '" style="width:'
+      + w + '%"></i></span></td></tr>';
+  }).join('');
+
+  const dBest = Math.min(...D.dollars.map(d => d.bill));
+  $('dollar-rows').innerHTML = D.dollars.map(d =>
+    '<tr' + (d.bill === dBest ? ' class="win"' : '') + '><td>over '
+    + usd(d.cut) + '</td><td class="n">' + pct(d.share)
+    + '</td><td class="n">' + usd(d.bill) + '</td><td class="n">'
+    + usd(d.damage) + '</td></tr>').join('');
+
+  const safety = [0.0, 0.15, 0.30, 0.50, 0.60, 0.75, 0.90];
+  $('safety-rows').innerHTML = safety.map(s => {
+    const c = D.cells['confidence|' + Math.round(s * 100) + '|0'];
+    return '<tr><td>' + pct(s) + '</td><td class="n">' + num(c.through)
+      + '</td><td class="n">' + num(c.deadline) + '</td><td class="n">'
+      + num(c.deadline_wrong) + '</td></tr>';
+  }).join('');
+
+  const sigRow = r => '<tr><td class="n" style="text-align:left">'
+    + r.at.toFixed(2) + '</td><td class="n">' + usd(r.novelty)
+    + '</td><td class="n">' + usd(r.confidence) + '</td><td class="n">'
+    + usd(r['expected loss']) + '</td><td class="n">' + usd(r.value)
+    + '</td></tr>';
+  $('sig-nov').innerHTML = D.signals.novelty.map(sigRow).join('');
+  $('sig-conf').innerHTML = D.signals.confidence.map(sigRow).join('');
+
+  $('team-rows').innerHTML = D.team.map(t =>
+    '<tr><td>' + t.people + '</td><td class="n">' + pct(t.share)
+    + '</td><td class="n">' + usd(t.bill) + '</td><td class="n">'
+    + usd(t.pay) + '</td><td class="n">' + usd(t.total) + '</td></tr>'
+  ).join('');
+
+  $('kind-rows').innerHTML = D.kinds.map(k =>
+    '<tr><td>' + k.label + '</td><td class="n">' + pct(k.share)
+    + '</td><td class="n">' + usd(k.value) + '</td><td class="n">'
+    + pct(k.wrong, 1) + '</td><td class="n">' + k.minutes + ' min'
+    + '</td><td class="n">' + usd(k.delay) + '</td><td class="n">'
+    + k.patience + (k.patience === 1 ? ' day' : ' days') + '</td></tr>'
+  ).join('');
+
+  $('foot-n').textContent = num(D.arrived);
+  render();
+}
+build();
+</script>
+</body>
+</html>
