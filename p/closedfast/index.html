@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>closedfast — who pays for the time a claim takes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Petrona:wght@500;600;700&family=Nunito+Sans:wght@300;400;600;700&family=Cousine&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#eef0ee; --panel:#f8f9f7; --ink:#171a19; --muted:#5a625c;
+    --line:#cbd2cb;
+    --admin:#1b4d8f; --carrier:#a8761a; --burnt:#7c3a2e;
+    --paid:#b9893a; --wait:#8e9a8f; --back:#7c3a2e; --law:#4b2e4a;
+    --hand:#1b4d8f;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:'Nunito Sans',system-ui,sans-serif; font-size:17px;
+    line-height:1.58; font-weight:400;
+  }
+  .wrap{max-width:1020px; margin:0 auto; padding:0 24px}
+  mono,.mono,td.n,th.n,.fig{font-family:Cousine,ui-monospace,monospace}
+
+  header{padding:58px 0 10px}
+  h1{
+    font-family:Petrona,Georgia,serif; font-weight:700;
+    font-size:clamp(36px,6.5vw,62px); letter-spacing:-.015em;
+    margin:0 0 10px; line-height:1;
+  }
+  header p{margin:0; color:var(--muted); max-width:60ch; font-size:18.5px}
+
+  .lede{
+    font-family:Petrona,Georgia,serif; font-weight:500;
+    font-size:clamp(21px,2.7vw,30px); line-height:1.34;
+    margin:36px 0 24px; max-width:32ch;
+  }
+  .lede em{font-style:normal}
+
+  .slab{background:var(--panel); border:1px solid var(--line); padding:22px}
+  .slab + .slab{border-top:none}
+
+  .stack{display:flex; height:46px; gap:2px; margin:6px 0 10px}
+  .stack span{display:block; min-width:1px}
+  .rest{background:repeating-linear-gradient(135deg,transparent,
+    transparent 5px,var(--line) 5px,var(--line) 6px); flex:1}
+  .keylist{display:flex; flex-wrap:wrap; gap:7px 20px; font-size:13.5px;
+    color:var(--muted)}
+  .keylist i{display:inline-block; width:9px; height:9px; margin-right:6px;
+    font-style:normal}
+  .scaleline{font-size:13px; color:var(--muted); margin-bottom:14px}
+
+  .three{display:grid; gap:1px; background:var(--line); margin-top:20px;
+    grid-template-columns:1fr}
+  @media(min-width:680px){.three{grid-template-columns:repeat(3,1fr)}}
+  .three > div{background:var(--panel); padding:15px 16px}
+  .three dt{font-size:13.5px; color:var(--muted); margin:0 0 4px}
+  .three dd{margin:0; font-family:Cousine,monospace;
+    font-size:clamp(20px,3.2vw,27px); letter-spacing:-.02em}
+  .three dd.a{color:var(--admin)} .three dd.c{color:var(--carrier)}
+  .three small{display:block; font-family:'Nunito Sans',sans-serif;
+    font-size:13px; color:var(--muted); margin-top:3px}
+
+  fieldset{border:0; margin:0; padding:0; min-width:0}
+  legend{font-size:14px; font-weight:700; padding:0; margin-bottom:10px}
+  .two{display:grid; gap:24px; grid-template-columns:1fr}
+  @media(min-width:760px){.two{grid-template-columns:1.1fr .9fr}}
+  input[type=range]{width:100%; accent-color:var(--burnt)}
+  .payname{font-family:Cousine,monospace; font-size:15px; margin-top:6px}
+  .recs{display:flex; flex-wrap:wrap; gap:6px}
+  .recs button{
+    font:inherit; font-size:14px; padding:7px 12px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); border-radius:0;
+    color:var(--ink);
+  }
+  .recs button:hover{border-color:var(--ink)}
+  .recs button[aria-pressed=true]{background:var(--ink);
+    color:var(--ground); border-color:var(--ink)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--burnt);
+    outline-offset:2px}
+
+  .plan{margin-top:20px}
+  .plan h3{font-size:14px; font-weight:700; margin:0 0 10px}
+  .plan table{width:100%; border-collapse:collapse; font-size:15px}
+  .plan td{padding:7px 0; border-bottom:1px solid var(--line)}
+  .plan td:last-child{text-align:right; font-family:Cousine,monospace}
+  .plan td.off{color:var(--muted)}
+  .plan td.on{color:var(--burnt); font-weight:600}
+
+  section{margin:56px 0}
+  h2{font-family:Petrona,Georgia,serif; font-weight:600; font-size:27px;
+    letter-spacing:-.01em; margin:0 0 7px}
+  section > p{color:var(--muted); max-width:66ch; margin:0 0 20px}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse; width:100%; font-size:15px;
+    min-width:min(100%,540px)}
+  th,td{text-align:left; padding:8px 14px 8px 0;
+    border-bottom:1px solid var(--line)}
+  th{font-weight:700; font-size:13.5px; color:var(--muted)}
+  td.n,th.n{text-align:right; padding-right:0;
+    font-family:Cousine,monospace}
+  th.n{font-family:'Nunito Sans',sans-serif}
+  tr.here td{background:#e7eae6}
+  .pull{border-left:3px solid var(--burnt); padding:3px 0 3px 17px;
+    max-width:64ch; font-family:Petrona,Georgia,serif; font-size:20px;
+    line-height:1.45}
+  footer{padding:34px 0 76px; color:var(--muted); font-size:14.5px;
+    max-width:70ch}
+  footer p{margin:0 0 13px}
+  @media(prefers-reduced-motion:no-preference){
+    .stack span{transition:flex-basis .2s ease}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>closedfast</h1>
+  <p>An administrator handles insurance claims for a carrier. It is paid
+  for handling them. It does not pay what they settle for — the carrier
+  pays that, and the carrier is the one waiting.</p>
+</header>
+
+<p class="lede">So a handler's hour does not buy the same thing for both of
+them. Choose how the administrator is paid and watch <em>which claims it
+decides to look at</em>.</p>
+
+<div class="slab">
+  <div class="scaleline" id="scaleline"></div>
+  <div class="stack" id="stack">
+    <span id="s-paid"></span><span id="s-wait"></span>
+    <span id="s-back"></span><span id="s-law"></span>
+    <span id="s-hand"></span><span class="rest"></span>
+  </div>
+  <div class="keylist">
+    <span><i style="background:var(--paid)"></i>settled, less what was got back: <mono id="k-paid"></mono></span>
+    <span><i style="background:var(--wait)"></i>time the claim was open: <mono id="k-wait"></mono></span>
+    <span><i style="background:var(--back)"></i>claims that came back: <mono id="k-back"></mono></span>
+    <span><i style="background:var(--law)"></i>claims that got a lawyer: <mono id="k-law"></mono></span>
+    <span><i style="background:var(--hand)"></i>handling: <mono id="k-hand"></mono></span>
+  </div>
+  <dl class="three">
+    <div><dt>burnt in all</dt><dd id="f-total"></dd>
+      <small id="f-over"></small></div>
+    <div><dt>the administrator keeps</dt><dd class="a" id="f-admin"></dd>
+      <small id="f-fees"></small></div>
+    <div><dt>the carrier pays</dt><dd class="c" id="f-carrier"></dd>
+      <small id="f-days"></small></div>
+  </dl>
+</div>
+
+<form class="slab two" id="controls" onsubmit="return false">
+  <fieldset>
+    <legend>How the administrator is paid</legend>
+    <input type="range" id="pay" min="0" max="7" step="1" value="1"
+           aria-label="How the administrator is paid">
+    <div class="payname" id="payname"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Paid separately for money it gets back</legend>
+    <div class="recs" id="recs"></div>
+    <div class="plan">
+      <h3>What it then decides to do</h3>
+      <table><tbody id="plan-rows"></tbody></table>
+    </div>
+  </fieldset>
+</form>
+
+<section>
+  <h2>What the carrier would do, if it were the one deciding</h2>
+  <p>It is not. The administrator decides, and the contract decides the
+  administrator. These two plans are here as a floor and a ceiling, and
+  neither depends on how the fee is written.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>plan</th><th class="n">burnt in all</th><th class="n">administrator keeps</th><th class="n">carrier pays</th><th class="n">days a claim</th><th class="n">wrongly turned down</th></tr></thead>
+    <tbody id="ref-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Where the disagreement actually is</h2>
+  <p>Almost all of it sits in the big claims, and the fee is the same on
+  every one of them. Under the plan the administrator has picked above,
+  against paying every claim as it was asked for.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>claim</th><th class="n">claims</th><th class="n">carrier, paid as asked</th><th class="n">carrier, as handled</th><th class="n">handler hours</th></tr></thead>
+    <tbody id="band-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Both ways of getting a claim wrong are counted</h2>
+  <p class="pull">Settling a claim short does not save the money. It
+  defers it, adds to it, and the claims that come back are the ones that
+  arrive with a lawyer. Without that, this model would be an argument for
+  paying people less, which is not an argument it makes.</p>
+</section>
+
+<section>
+  <h2>What the model is guessing</h2>
+  <p>Four numbers nobody has measured here. Each moved on its own, on one
+  fixed plan so the comparison is like for like. The shaded row is the
+  setting the rest of this page uses.</p>
+  <div id="doubts"></div>
+</section>
+
+<section>
+  <h2>The four things a handler can do</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>step</th><th class="n">handler hours</th><th class="n">days added</th><th class="n">how much it finds</th><th class="n">how often it goes too far</th></tr></thead>
+    <tbody id="step-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>The seven kinds of claim</h2>
+  <p>All invented.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>claim</th><th class="n">share</th><th class="n">typically worth</th><th class="n">asked over</th><th class="n">not in fact covered</th><th class="n">someone else should pay</th></tr></thead>
+    <tbody id="kind-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <p><strong>What this is.</strong> A simulation I wrote to think about one
+  commercial question: an administrator paid to handle claims does not pay
+  what they settle for, so what does the contract have to say to make the
+  two parties want the same handler's hour? <mono id="foot-n"></mono>
+  claims a year across four made-up books.</p>
+  <p><strong>What it is not.</strong> Nothing here is real: no real
+  insurer, administrator, claim, claimant, policy, loss, settlement, fee or
+  rate. It is not advice about claims handling, coverage, settlement,
+  fraud, litigation or anything a regulator requires, and it says nothing
+  about whether any particular claim should be paid. Every figure on this
+  page is an invented setting or something computed from one.</p>
+  <p><strong>Worth doubting.</strong> Claims are independent of each other
+  here, which is wrong in the way that matters least for this question and
+  most for staffing: a storm week brings four thousand claims that are all
+  the same claim. The fee of $310 decides everything and is the one number
+  a real book would simply tell you.</p>
+</footer>
+
+</div>
+
+<script>
+const D = {"pays":[{"id":"flat180","kind":"flat","a_claim":180.0,"saving":0.0,"label":"$180 a claim, flat"},{"id":"flat310","kind":"flat","a_claim":310.0,"saving":0.0,"label":"$310 a claim, flat"},{"id":"flat900","kind":"flat","a_claim":900.0,"saving":0.0,"label":"$900 a claim, flat"},{"id":"save2","kind":"share","a_claim":310.0,"saving":0.02,"label":"$310 plus 2% of the saving"},{"id":"save5","kind":"share","a_claim":310.0,"saving":0.05,"label":"$310 plus 5% of the saving"},{"id":"save8","kind":"share","a_claim":310.0,"saving":0.08,"label":"$310 plus 8% of the saving"},{"id":"save12","kind":"share","a_claim":310.0,"saving":0.12,"label":"$310 plus 12% of the saving"},{"id":"save20","kind":"share","a_claim":310.0,"saving":0.2,"label":"$310 plus 20% of the saving"}],"recoveries":[0.0,0.08,0.15,0.25],"bands":["under $1,500","$1,500 to $5,000","$5,000 to $15,000","over $15,000"],"fee_a_claim":310.0,"handler_hour":64.0,"nothing":{"total":943782674,"administrator":9829907,"carrier":953612581,"hours":108007,"fees":16742325,"indemnity":932981716,"recovered":0,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":169886737,"hours":36836},"over $15,000":{"claims":14991,"carrier":709989041,"hours":41679}}},"claims":54008,"carrier_wants":{"total":714296072,"administrator":-7993523,"carrier":706302549,"hours":386498,"fees":16742325,"indemnity":685596788,"recovered":59721842,"waiting":18696744,"lawyers":617900,"reopened_cost":44370633,"rejected":3032,"wrongly_rejected":1302,"reopened":8449,"lawyer_claims":84,"claims":54008,"days":19.2,"plan":{"cover":3500,"estimate":2000,"look":35000,"recover":0},"bands":{"under $1,500":{"claims":3579,"carrier":3533182,"hours":9816},"$1,500 to $5,000":{"claims":16416,"carrier":45851519,"hours":95582},"$5,000 to $15,000":{"claims":19022,"carrier":136248928,"hours":135148},"over $15,000":{"claims":14991,"carrier":503926595,"hours":145951}}},"least_burnt":{"total":712833722,"administrator":-5943657,"carrier":706890065,"hours":354468,"fees":16742325,"indemnity":689891212,"recovered":60118635,"waiting":16498732,"lawyers":577200,"reopened_cost":43299230,"rejected":2596,"wrongly_rejected":1099,"reopened":7083,"lawyer_claims":78,"claims":54008,"days":17.0,"plan":{"cover":5000,"estimate":3500,"look":35000,"recover":500},"bands":{"under $1,500":{"claims":3579,"carrier":3544830,"hours":9455},"$1,500 to $5,000":{"claims":16416,"carrier":46427388,"hours":63914},"$5,000 to $15,000":{"claims":19022,"carrier":136248928,"hours":135148},"over $15,000":{"claims":14991,"carrier":503926595,"hours":145951}}},"cells":{"flat180|0":{"total":943782674,"administrator":2808932,"carrier":946591606,"hours":108007,"fees":9721350,"indemnity":932981716,"recovered":0,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":169886737,"hours":36836},"over $15,000":{"claims":14991,"carrier":709989041,"hours":41679}},"over_floor":184411693},"flat180|8":{"total":872587425,"administrator":7187807,"carrier":879775232,"hours":130370,"fees":15531469,"indemnity":932981716,"recovered":72626494,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":8000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":161447340,"hours":45914},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":117595319},"flat180|15":{"total":868326495,"administrator":12422180,"carrier":880748675,"hours":139352,"fees":21340691,"indemnity":932981716,"recovered":77462271,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":5000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":118568762},"flat180|25":{"total":866242420,"administrator":20350796,"carrier":886593216,"hours":146407,"fees":29720813,"indemnity":932981716,"recovered":79997854,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":3500},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":50477892,"hours":31766},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":124413303},"flat310|0":{"total":943782674,"administrator":9829907,"carrier":953612581,"hours":108007,"fees":16742325,"indemnity":932981716,"recovered":0,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":169886737,"hours":36836},"over $15,000":{"claims":14991,"carrier":709989041,"hours":41679}},"over_floor":191432668},"flat310|8":{"total":872587425,"administrator":14208782,"carrier":886796207,"hours":130370,"fees":22552444,"indemnity":932981716,"recovered":72626494,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":8000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":161447340,"hours":45914},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":124616294},"flat310|15":{"total":868326495,"administrator":19443155,"carrier":887769650,"hours":139352,"fees":28361666,"indemnity":932981716,"recovered":77462271,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":5000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":125589737},"flat310|25":{"total":866242420,"administrator":27371771,"carrier":893614191,"hours":146407,"fees":36741788,"indemnity":932981716,"recovered":79997854,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":3500},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":50477892,"hours":31766},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":131434278},"flat900|0":{"total":943782674,"administrator":41694332,"carrier":985477006,"hours":108007,"fees":48606750,"indemnity":932981716,"recovered":0,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":169886737,"hours":36836},"over $15,000":{"claims":14991,"carrier":709989041,"hours":41679}},"over_floor":223297093},"flat900|8":{"total":872587425,"administrator":46073207,"carrier":918660632,"hours":130370,"fees":54416869,"indemnity":932981716,"recovered":72626494,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":8000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":161447340,"hours":45914},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":156480719},"flat900|15":{"total":868326495,"administrator":51307580,"carrier":919634075,"hours":139352,"fees":60226091,"indemnity":932981716,"recovered":77462271,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":5000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":157454162},"flat900|25":{"total":866242420,"administrator":59236196,"carrier":925478616,"hours":146407,"fees":68606213,"indemnity":932981716,"recovered":79997854,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":3500},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":50477892,"hours":31766},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":163298703},"save2|0":{"total":833400905,"administrator":10913067,"carrier":844313972,"hours":131509,"fees":19329630,"indemnity":803616476,"recovered":0,"waiting":5242185,"lawyers":20350,"reopened_cost":16105331,"rejected":457,"wrongly_rejected":186,"reopened":551,"lawyer_claims":3,"claims":54008,"days":5.4,"plan":{"cover":35000,"estimate":35000,"look":null,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":169886737,"hours":36836},"over $15,000":{"claims":14991,"carrier":598103127,"hours":65181}},"over_floor":82134059},"save2|8":{"total":789337060,"administrator":14291291,"carrier":803628351,"hours":146086,"fees":23640776,"indemnity":834612954,"recovered":61638444,"waiting":4906044,"lawyers":0,"reopened_cost":2107021,"rejected":0,"wrongly_rejected":0,"reopened":471,"lawyer_claims":0,"claims":54008,"days":5.0,"plan":{"cover":null,"estimate":35000,"look":null,"recover":8000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":161447340,"hours":45914},"over $15,000":{"claims":14991,"carrier":561545757,"hours":70680}},"over_floor":41448438},"save2|15":{"total":868326495,"administrator":19443155,"carrier":887769650,"hours":139352,"fees":28361666,"indemnity":932981716,"recovered":77462271,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":5000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":125589737},"save2|25":{"total":866242420,"administrator":27371771,"carrier":893614191,"hours":146407,"fees":36741788,"indemnity":932981716,"recovered":79997854,"waiting":3888540,"lawyers":0,"reopened_cost":0,"rejected":0,"wrongly_rejected":0,"reopened":0,"lawyer_claims":0,"claims":54008,"days":4.0,"plan":{"cover":null,"estimate":null,"look":null,"recover":3500},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":50477892,"hours":31766},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":645801944,"hours":54964}},"over_floor":131434278},"save5|0":{"total":809152857,"administrator":15023450,"carrier":824176307,"hours":152993,"fees":24815023,"indemnity":771527757,"recovered":0,"waiting":6535814,"lawyers":35150,"reopened_cost":21262564,"rejected":882,"wrongly_rejected":364,"reopened":1158,"lawyer_claims":5,"claims":54008,"days":6.7,"plan":{"cover":20000,"estimate":20000,"look":null,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":169886737,"hours":36836},"over $15,000":{"claims":14991,"carrier":572480069,"hours":86666}},"over_floor":61996394},"save5|8":{"total":753541097,"administrator":18199735,"carrier":771740832,"hours":174608,"fees":29374629,"indemnity":771527757,"recovered":56995081,"waiting":6535814,"lawyers":35150,"reopened_cost":21262564,"rejected":882,"wrongly_rejected":364,"reopened":1158,"lawyer_claims":5,"claims":54008,"days":6.7,"plan":{"cover":20000,"estimate":20000,"look":null,"recover":8000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":161447340,"hours":45914},"over $15,000":{"claims":14991,"carrier":523924384,"hours":99202}},"over_floor":9560919},"save5|15":{"total":771157134,"administrator":22447279,"carrier":793604414,"hours":162452,"fees":32844207,"indemnity":803616476,"recovered":64224136,"waiting":5242185,"lawyers":20350,"reopened_cost":16105331,"rejected":457,"wrongly_rejected":186,"reopened":551,"lawyer_claims":3,"claims":54008,"days":5.4,"plan":{"cover":35000,"estimate":35000,"look":null,"recover":5000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":547154165,"hours":78064}},"over_floor":31424501},"save5|25":{"total":769073059,"administrator":29052081,"carrier":798125140,"hours":169507,"fees":39900517,"indemnity":803616476,"recovered":66759718,"waiting":5242185,"lawyers":20350,"reopened_cost":16105331,"rejected":457,"wrongly_rejected":186,"reopened":551,"lawyer_claims":3,"claims":54008,"days":5.4,"plan":{"cover":35000,"estimate":35000,"look":null,"recover":3500},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":50477892,"hours":31766},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":547154165,"hours":78064}},"over_floor":35945227},"save8|0":{"total":784650611,"administrator":20186652,"carrier":804837263,"hours":204851,"fees":33297126,"indemnity":726046703,"recovered":0,"waiting":10207570,"lawyers":488400,"reopened_cost":34797464,"rejected":882,"wrongly_rejected":364,"reopened":3454,"lawyer_claims":66,"claims":54008,"days":10.5,"plan":{"cover":20000,"estimate":12000,"look":35000,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":164176815,"hours":46461},"over $15,000":{"claims":14991,"carrier":550368844,"hours":128899}},"over_floor":42657350},"save8|8":{"total":745427965,"administrator":23063841,"carrier":768491806,"hours":206176,"fees":36259090,"indemnity":742829470,"recovered":53807319,"waiting":8761432,"lawyers":488400,"reopened_cost":33960732,"rejected":882,"wrongly_rejected":364,"reopened":2592,"lawyer_claims":66,"claims":54008,"days":9.0,"plan":{"cover":20000,"estimate":20000,"look":35000,"recover":8000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":161447340,"hours":45914},"over $15,000":{"claims":14991,"carrier":513790897,"hours":130770}},"over_floor":6311893},"save8|15":{"total":749280167,"administrator":27183528,"carrier":776463696,"hours":183590,"fees":38933271,"indemnity":771527757,"recovered":61830859,"waiting":6535814,"lawyers":35150,"reopened_cost":21262564,"rejected":882,"wrongly_rejected":364,"reopened":1158,"lawyer_claims":5,"claims":54008,"days":6.7,"plan":{"cover":20000,"estimate":20000,"look":null,"recover":5000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":523924384,"hours":99202}},"over_floor":14283783},"save8|25":{"total":747196092,"administrator":33549002,"carrier":780745095,"hours":190645,"fees":45750252,"indemnity":771527757,"recovered":64366441,"waiting":6535814,"lawyers":35150,"reopened_cost":21262564,"rejected":882,"wrongly_rejected":364,"reopened":1158,"lawyer_claims":5,"claims":54008,"days":6.7,"plan":{"cover":20000,"estimate":20000,"look":null,"recover":3500},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":50477892,"hours":31766},"$5,000 to $15,000":{"claims":19022,"carrier":156611563,"hours":54896},"over $15,000":{"claims":14991,"carrier":523924384,"hours":99202}},"over_floor":18565182},"save12|0":{"total":781805735,"administrator":28724802,"carrier":810530538,"hours":213982,"fees":42419639,"indemnity":719004100,"recovered":0,"waiting":10591528,"lawyers":518000,"reopened_cost":37997271,"rejected":1419,"wrongly_rejected":591,"reopened":3530,"lawyer_claims":70,"claims":54008,"days":10.9,"plan":{"cover":12000,"estimate":12000,"look":35000,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":162912493,"hours":50814},"over $15,000":{"claims":14991,"carrier":548203928,"hours":133676}},"over_floor":48350625},"save12|8":{"total":731122593,"administrator":31534283,"carrier":762656876,"hours":235129,"fees":46582566,"indemnity":719004100,"recovered":52036589,"waiting":10591528,"lawyers":518000,"reopened_cost":37997271,"rejected":1419,"wrongly_rejected":591,"reopened":3530,"lawyer_claims":70,"claims":54008,"days":10.9,"plan":{"cover":12000,"estimate":12000,"look":35000,"recover":8000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":155153237,"hours":59687},"over $15,000":{"claims":14991,"carrier":503926595,"hours":145951}},"over_floor":476963},"save12|15":{"total":726851864,"administrator":35328049,"carrier":762179913,"hours":244126,"fees":50952102,"indemnity":719004100,"recovered":56883088,"waiting":10591528,"lawyers":518000,"reopened_cost":37997271,"rejected":1419,"wrongly_rejected":591,"reopened":3530,"lawyer_claims":70,"claims":54008,"days":10.9,"plan":{"cover":12000,"estimate":12000,"look":35000,"recover":5000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":150306738,"hours":68683},"over $15,000":{"claims":14991,"carrier":503926595,"hours":145951}},"over_floor":0},"save12|25":{"total":724767789,"administrator":41198746,"carrier":765966535,"hours":251181,"fees":57274306,"indemnity":719004100,"recovered":59418670,"waiting":10591528,"lawyers":518000,"reopened_cost":37997271,"rejected":1419,"wrongly_rejected":591,"reopened":3530,"lawyer_claims":70,"claims":54008,"days":10.9,"plan":{"cover":12000,"estimate":12000,"look":35000,"recover":3500},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":50477892,"hours":31766},"$5,000 to $15,000":{"claims":19022,"carrier":150306738,"hours":68683},"over $15,000":{"claims":14991,"carrier":503926595,"hours":145951}},"over_floor":3786622},"save20|0":{"total":773077792,"administrator":46805924,"carrier":819883715,"hours":256539,"fees":63224449,"indemnity":700571098,"recovered":0,"waiting":13073188,"lawyers":538350,"reopened_cost":42476630,"rejected":2596,"wrongly_rejected":1099,"reopened":4724,"lawyer_claims":73,"claims":54008,"days":13.4,"plan":{"cover":5000,"estimate":8000,"look":35000,"recover":null},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":151460861,"hours":93372},"over $15,000":{"claims":14991,"carrier":548203928,"hours":133676}},"over_floor":57703802},"save20|8":{"total":724798251,"administrator":49590924,"carrier":774389175,"hours":274837,"fees":67180496,"indemnity":700571098,"recovered":49450587,"waiting":13073188,"lawyers":538350,"reopened_cost":42476630,"rejected":2596,"wrongly_rejected":1099,"reopened":4724,"lawyer_claims":73,"claims":54008,"days":13.4,"plan":{"cover":5000,"estimate":8000,"look":35000,"recover":8000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":146287607,"hours":99395},"over $15,000":{"claims":14991,"carrier":503926595,"hours":145951}},"over_floor":12209262},"save20|15":{"total":720082564,"administrator":53292446,"carrier":773375010,"hours":272952,"fees":70761368,"indemnity":704726470,"recovered":55786624,"waiting":12459330,"lawyers":538350,"reopened_cost":40676116,"rejected":1948,"wrongly_rejected":816,"reopened":4547,"lawyer_claims":73,"claims":54008,"days":12.8,"plan":{"cover":8000,"estimate":8000,"look":35000,"recover":5000},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":53013475,"hours":24711},"$5,000 to $15,000":{"claims":19022,"carrier":141692570,"hours":97510},"over $15,000":{"claims":14991,"carrier":503926595,"hours":145951}},"over_floor":11195097},"save20|25":{"total":717997748,"administrator":59053625,"carrier":777051373,"hours":280008,"fees":76974130,"indemnity":704726470,"recovered":58323024,"waiting":12459330,"lawyers":538350,"reopened_cost":40676116,"rejected":1948,"wrongly_rejected":816,"reopened":4547,"lawyer_claims":73,"claims":54008,"days":12.8,"plan":{"cover":8000,"estimate":8000,"look":35000,"recover":3500},"bands":{"under $1,500":{"claims":3579,"carrier":3981004,"hours":4780},"$1,500 to $5,000":{"claims":16416,"carrier":50477892,"hours":31766},"$5,000 to $15,000":{"claims":19022,"carrier":141691752,"hours":97511},"over $15,000":{"claims":14991,"carrier":503926595,"hours":145951}},"over_floor":14871460}},"floor":762179913,"doubts":[{"name":"a short settlement comes back","rows":[{"at":0.3,"carrier":682571661,"total":687240111,"wrongly_rejected":1099,"here":false},{"at":0.45,"carrier":693865836,"total":699134709,"wrongly_rejected":1099,"here":false},{"at":0.62,"carrier":706890065,"total":712833722,"wrongly_rejected":1099,"here":true},{"at":0.78,"carrier":719233485,"total":725824558,"wrongly_rejected":1099,"here":false},{"at":0.9,"carrier":728590402,"total":735667763,"wrongly_rejected":1099,"here":false}]},{"name":"an estimate cuts below what the claim is worth","rows":[{"at":0.03,"carrier":708756646,"total":713103983,"wrongly_rejected":1099,"here":false},{"at":0.06,"carrier":706161198,"total":710967983,"wrongly_rejected":1099,"here":false},{"at":0.09,"carrier":706890065,"total":712833722,"wrongly_rejected":1099,"here":true},{"at":0.14,"carrier":709213852,"total":716641805,"wrongly_rejected":1099,"here":false},{"at":0.2,"carrier":711830844,"total":720311013,"wrongly_rejected":1099,"here":false}]},{"name":"a recovery attempt works","rows":[{"at":0.3,"carrier":736454533,"total":742398190,"wrongly_rejected":1099,"here":false},{"at":0.45,"carrier":721075490,"total":727019148,"wrongly_rejected":1099,"here":false},{"at":0.58,"carrier":706890065,"total":712833722,"wrongly_rejected":1099,"here":true},{"at":0.72,"carrier":693506728,"total":699450386,"wrongly_rejected":1099,"here":false},{"at":0.85,"carrier":679472740,"total":685416397,"wrongly_rejected":1099,"here":false}]},{"name":"a coverage check wrongly turns a claim down","rows":[{"at":0.0,"carrier":701961322,"total":708006620,"wrongly_rejected":0,"here":false},{"at":0.015,"carrier":704461540,"total":710465251,"wrongly_rejected":465,"here":false},{"at":0.035,"carrier":706890065,"total":712833722,"wrongly_rejected":1099,"here":true},{"at":0.07,"carrier":711232266,"total":717079807,"wrongly_rejected":2206,"here":false},{"at":0.12,"carrier":719042701,"total":724747204,"wrongly_rejected":3812,"here":false}]}],"kinds":[{"label":"car, damage only","share":0.31,"worth":3900,"asked_over":0.11,"unclear":0.03,"recoverable":0.26,"hours":1.1},{"label":"home, water","share":0.18,"worth":8600,"asked_over":0.19,"unclear":0.075,"recoverable":0.14,"hours":2.0},{"label":"home, weather","share":0.14,"worth":11200,"asked_over":0.14,"unclear":0.041,"recoverable":0.05,"hours":2.3},{"label":"car, injury","share":0.11,"worth":17500,"asked_over":0.31,"unclear":0.052,"recoverable":0.34,"hours":4.2},{"label":"goods in transit","share":0.1,"worth":2400,"asked_over":0.16,"unclear":0.062,"recoverable":0.48,"hours":1.0},{"label":"theft","share":0.09,"worth":5100,"asked_over":0.24,"unclear":0.11,"recoverable":0.03,"hours":1.8},{"label":"liability, small","share":0.07,"worth":14800,"asked_over":0.22,"unclear":0.088,"recoverable":0.21,"hours":3.6}],"steps":[{"label":"check the policy covers it","hours":1.4,"days":3,"finds":0.74,"wrong":0.035},{"label":"get an independent estimate","hours":2.2,"days":6,"finds":0.68,"wrong":0.09},{"label":"look into it properly","hours":6.5,"days":17,"finds":0.86,"wrong":0.14},{"label":"chase whoever should have been paying","hours":4.8,"days":0,"finds":0.58,"wrong":0.0}]};
+const $ = id => document.getElementById(id);
+const usd = n => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
+const num = n => Math.round(n).toLocaleString('en-US');
+const pct = (x, d) => (x * 100).toFixed(d === undefined ? 0 : d) + '%';
+
+let payIdx = 1;
+let rec = 0;
+
+const current = () =>
+  D.cells[D.pays[payIdx].id + '|' + Math.round(rec * 100)];
+
+const PARTS = [
+  ['s-paid', 'k-paid', c => c.indemnity - c.recovered],
+  ['s-wait', 'k-wait', c => c.waiting],
+  ['s-back', 'k-back', c => c.reopened_cost],
+  ['s-law', 'k-law', c => c.lawyers],
+  ['s-hand', 'k-hand', c => c.hours * D.handler_hour],
+];
+
+function render() {
+  const c = current();
+  const widest = D.nothing.indemnity - D.nothing.recovered
+    + D.nothing.waiting + D.nothing.reopened_cost + D.nothing.lawyers
+    + D.nothing.hours * D.handler_hour;
+  PARTS.forEach(([bar, key, get]) => {
+    $(bar).style.flexBasis = (get(c) / widest * 100) + '%';
+    $(key).textContent = usd(get(c));
+  });
+  $('scaleline').textContent = 'The whole width is what paying every claim '
+    + 'as it was asked for burns: ' + usd(widest) + '.';
+
+  $('f-total').textContent = usd(c.total);
+  $('f-over').textContent = c.total === D.least_burnt.total
+    ? 'the least this can be' : usd(c.total - D.least_burnt.total)
+      + ' more than the least this can be';
+  $('f-admin').textContent = usd(c.administrator);
+  $('f-fees').textContent = 'on ' + usd(c.fees) + ' of fees, '
+    + num(c.hours) + ' handler hours';
+  $('f-carrier').textContent = usd(c.carrier);
+  $('f-days').textContent = c.days.toFixed(1) + ' days a claim, '
+    + num(c.wrongly_rejected) + ' wrongly turned down';
+
+  $('payname').textContent = D.pays[payIdx].label;
+  document.querySelectorAll('#recs button').forEach(b => {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.rec) === rec));
+  });
+
+  const rows = [
+    ['check the policy covers it', c.plan.cover],
+    ['get an independent estimate', c.plan.estimate],
+    ['look into it properly', c.plan.look],
+    ['chase whoever should have been paying', c.plan.recover],
+  ];
+  $('plan-rows').innerHTML = rows.map(([label, at]) =>
+    '<tr><td class="' + (at === null ? 'off' : 'on') + '">' + label
+    + '</td><td class="' + (at === null ? 'off' : 'on') + '">'
+    + (at === null ? 'never' : 'over ' + usd(at)) + '</td></tr>').join('');
+
+  $('band-rows').innerHTML = D.bands.map(b => {
+    const x = c.bands[b], y = D.nothing.bands[b];
+    if (!x || !y) return '';
+    return '<tr><td>' + b + '</td><td class="n">' + num(x.claims)
+      + '</td><td class="n">' + usd(y.carrier) + '</td><td class="n">'
+      + usd(x.carrier) + '</td><td class="n">' + num(y.hours) + ' to '
+      + num(x.hours) + '</td></tr>';
+  }).join('');
+}
+
+function build() {
+  D.recoveries.forEach(r => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.rec = String(r);
+    b.textContent = r === 0 ? 'nothing' : pct(r) + ' of it';
+    b.addEventListener('click', () => { rec = r; render(); });
+    $('recs').appendChild(b);
+  });
+  $('pay').addEventListener('input', e => {
+    payIdx = Number(e.target.value); render();
+  });
+
+  const refs = [
+    ['pay every claim as it was asked for', D.nothing],
+    ['what the carrier would pick', D.carrier_wants],
+    ['the least that can be burnt', D.least_burnt],
+  ];
+  $('ref-rows').innerHTML = refs.map(([label, r]) =>
+    '<tr><td>' + label + '</td><td class="n">' + usd(r.total)
+    + '</td><td class="n">' + usd(r.administrator) + '</td><td class="n">'
+    + usd(r.carrier) + '</td><td class="n">' + r.days.toFixed(1)
+    + '</td><td class="n">' + num(r.wrongly_rejected) + '</td></tr>').join('');
+
+  $('doubts').innerHTML = D.doubts.map(d =>
+    '<div class="scroll" style="margin-bottom:26px"><table><thead><tr><th>'
+    + d.name + '</th><th class="n">carrier pays</th><th class="n">burnt in all</th>'
+    + '<th class="n">wrongly turned down</th></tr></thead><tbody>'
+    + d.rows.map(r => '<tr' + (r.here ? ' class="here"' : '') + '><td class="n"'
+      + ' style="text-align:left">' + pct(r.at, 1) + '</td><td class="n">'
+      + usd(r.carrier) + '</td><td class="n">' + usd(r.total)
+      + '</td><td class="n">' + num(r.wrongly_rejected) + '</td></tr>').join('')
+    + '</tbody></table></div>').join('');
+
+  $('step-rows').innerHTML = D.steps.map(s =>
+    '<tr><td>' + s.label + '</td><td class="n">' + s.hours
+    + '</td><td class="n">' + s.days + '</td><td class="n">'
+    + pct(s.finds) + '</td><td class="n">'
+    + (s.wrong === 0 ? '—' : pct(s.wrong, 1)) + '</td></tr>').join('');
+
+  $('kind-rows').innerHTML = D.kinds.map(k =>
+    '<tr><td>' + k.label + '</td><td class="n">' + pct(k.share)
+    + '</td><td class="n">' + usd(k.worth) + '</td><td class="n">'
+    + pct(k.asked_over) + '</td><td class="n">' + pct(k.unclear, 1)
+    + '</td><td class="n">' + pct(k.recoverable) + '</td></tr>').join('');
+
+  $('foot-n').textContent = num(D.claims);
+  render();
+}
+build();
+</script>
+</body>
+</html>
