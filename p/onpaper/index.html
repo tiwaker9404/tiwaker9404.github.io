@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>onpaper — negotiated savings, and the ones that arrive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@500;600;700&family=Assistant:wght@300;400;600&family=Fira+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#eceae5; --panel:#f6f5f1; --ink:#1b1a17; --muted:#625d53;
+    --line:#d0ccc2; --said:#49617d; --got:#3d6245; --leak:#9e4b43;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:Assistant,system-ui,sans-serif; font-size:17.5px;
+    line-height:1.6; font-weight:400;
+  }
+  .wrap{max-width:1020px; margin:0 auto; padding:0 24px}
+  mono,.mono,td.n{font-family:'Fira Mono',ui-monospace,monospace}
+
+  header{padding:56px 0 6px}
+  h1{
+    font-family:Vollkorn,Georgia,serif; font-weight:700;
+    font-size:clamp(36px,6.4vw,60px); letter-spacing:-.015em;
+    margin:0 0 11px; line-height:1;
+  }
+  header p{margin:0; color:var(--muted); max-width:60ch; font-size:18px}
+  .lede{
+    font-family:Vollkorn,Georgia,serif; font-weight:500;
+    font-size:clamp(20px,2.6vw,28px); line-height:1.38;
+    margin:34px 0 22px; max-width:33ch;
+  }
+
+  .slab{background:var(--panel); border:1px solid var(--line); padding:22px}
+  .slab + .slab{border-top:none}
+
+  /* the waterfall */
+  .falls{display:flex; gap:4px; height:250px; align-items:stretch;
+    border-bottom:1px solid var(--line)}
+  .fall{flex:1; position:relative; min-width:0}
+  .fall .blk{position:absolute; left:0; right:0; border-radius:1px}
+  .fall.said .blk{background:var(--said)}
+  .fall.got .blk{background:var(--got)}
+  .fall.leak .blk{background:var(--leak)}
+  .fall.gain .blk{background:var(--got); opacity:.5}
+  .fall .amt{position:absolute; left:0; right:0; text-align:center;
+    font-family:'Fira Mono',monospace; font-size:11.5px; color:var(--muted);
+    white-space:nowrap}
+  .fallnames{display:flex; gap:4px; margin-top:8px}
+  .fallnames span{flex:1; font-size:12.5px; color:var(--muted);
+    text-align:center; line-height:1.3; min-width:0; overflow-wrap:anywhere}
+  .fallnames span.big{color:var(--ink); font-weight:600}
+  .axisnote{font-size:13.5px; color:var(--muted); margin:16px 0 0}
+
+  .picker{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px}
+  .picker button{
+    font:inherit; font-size:14.5px; padding:7px 13px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); color:var(--ink);
+  }
+  .picker button:hover{border-color:var(--ink)}
+  .picker button[aria-pressed=true]{
+    background:var(--ink); color:var(--ground); border-color:var(--ink)}
+  button:focus-visible,input:focus-visible{
+    outline:2px solid var(--got); outline-offset:2px}
+  label.lab{display:block; font-size:14px; font-weight:600; margin-bottom:9px}
+  input[type=range]{width:100%; accent-color:var(--got)}
+  .subnote{font-size:13.5px; color:var(--muted); margin:7px 0 0}
+
+  .four{display:grid; gap:1px; background:var(--line); margin-top:20px;
+    grid-template-columns:1fr 1fr}
+  @media(min-width:760px){.four{grid-template-columns:repeat(4,1fr)}}
+  .four > div{background:var(--panel); padding:14px 16px}
+  .four dt{font-size:13.5px; color:var(--muted); margin:0 0 3px}
+  .four dd{margin:0; font-family:'Fira Mono',monospace;
+    font-size:clamp(16px,2.5vw,22px); letter-spacing:-.02em}
+  .four dd.said{color:var(--said)} .four dd.got{color:var(--got)}
+  .four small{display:block; font-family:Assistant,sans-serif; font-size:13px;
+    color:var(--muted); margin-top:3px}
+
+  section{margin:54px 0}
+  h2{font-family:Vollkorn,Georgia,serif; font-weight:600; font-size:27px;
+    letter-spacing:-.01em; margin:0 0 7px}
+  section > p{color:var(--muted); max-width:66ch; margin:0 0 18px}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse; width:100%; font-size:15px;
+    min-width:min(100%,540px)}
+  th,td{text-align:left; padding:8px 14px 8px 0;
+    border-bottom:1px solid var(--line)}
+  th{font-weight:600; font-size:13.5px; color:var(--muted)}
+  td.n,th.n{text-align:right; padding-right:0;
+    font-family:'Fira Mono',monospace}
+  th.n{font-family:Assistant,sans-serif}
+  tr.here td{background:#e2dfd7}
+  tr.ceiling td{color:var(--muted); font-style:italic}
+  .pull{border-left:3px solid var(--got); padding:3px 0 3px 17px;
+    max-width:64ch; font-family:Vollkorn,Georgia,serif; font-size:20px;
+    line-height:1.46}
+  footer{padding:32px 0 76px; color:var(--muted); font-size:14.5px;
+    max-width:70ch}
+  footer p{margin:0 0 13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>onpaper</h1>
+  <p>A sourcing event ends with a signed price and a number on a slide.
+  Twelve months later the accounts show something else. This is what
+  happens in between, on a made-up industrial company.</p>
+</header>
+
+<p class="lede">None of these are scandals. They are what happens. The
+question is what a team should do differently once they are priced.</p>
+
+<div class="slab">
+  <div class="falls" id="falls"></div>
+  <div class="fallnames" id="fallnames"></div>
+  <p class="axisnote" id="axisnote"></p>
+  <dl class="four">
+    <div><dt>reported</dt><dd class="said" id="f-said"></dd>
+      <small id="f-saidsub"></small></div>
+    <div><dt>reaches the accounts</dt><dd class="got" id="f-got"></dd>
+      <small id="f-gotsub"></small></div>
+    <div><dt>of every dollar reported</dt><dd id="f-kept"></dd>
+      <small>survives the year</small></div>
+    <div><dt>sourcing events run</dt><dd id="f-events"></dd>
+      <small id="f-eventsub"></small></div>
+  </dl>
+</div>
+
+<form class="slab" onsubmit="return false">
+  <label class="lab" for="chase">Share of the team's year spent making
+    existing contracts stick, rather than negotiating new ones</label>
+  <input type="range" id="chase" min="0" max="6" step="1" value="0">
+  <p class="subnote" id="chasenote"></p>
+  <label class="lab" style="margin-top:20px">How the year's categories are
+    chosen</label>
+  <div class="picker" id="rules"></div>
+  <p class="subnote" id="rulenote"></p>
+</form>
+
+<section>
+  <h2>Negotiating less and delivering more</h2>
+  <p class="pull">A team that spends nearly half its year chasing
+  compliance runs 56 events instead of 103, reports 15% less, and puts 25%
+  more into the accounts. The two numbers that go down are the two
+  procurement teams are usually measured on.</p>
+  <div class="scroll" style="margin-top:22px">
+  <table>
+    <thead><tr><th>time spent chasing</th><th class="n">events</th><th class="n">reported</th><th class="n">reaches the accounts</th><th class="n">kept</th></tr></thead>
+    <tbody id="chase-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Sorting by the number on the slide</h2>
+  <p>Every row is the same team and the same year, choosing which
+  categories to work on a different basis. The last row needs knowledge
+  nobody has before the year has happened; it is a ceiling, not a
+  recommendation.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ranked by</th><th class="n">events</th><th class="n">reported</th><th class="n">reaches the accounts</th><th class="n">kept</th></tr></thead>
+    <tbody id="rule-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>By what is being bought</h2>
+  <p>Under the choices made above.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>kind</th><th class="n">events</th><th class="n">spend</th><th class="n">reported</th><th class="n">reaches</th><th class="n">kept</th></tr></thead>
+    <tbody id="kind-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>How many category managers</h2>
+  <p>Ranked by the reported saving, with no time spent chasing. Each costs
+  $142,000. The team stops being able to use another one once there are no
+  categories left to work.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th class="n">managers</th><th class="n">events</th><th class="n">reaches the accounts</th><th class="n">after their cost</th></tr></thead>
+    <tbody id="man-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>What the model is guessing</h2>
+  <p>Four numbers nobody has measured here, each moved on its own with the
+  best amount of chasing re-chosen each time. The shaded row is the setting
+  the rest of this page uses. Chasing wins at every setting of every one.</p>
+  <div id="doubts"></div>
+</section>
+
+<footer>
+  <p><strong>What this is.</strong> A simulation I wrote to price one gap:
+  the difference between the saving a sourcing team reports and the saving
+  that reaches the accounts. <mono id="foot-n"></mono> categories and
+  <mono id="foot-s"></mono> of indirect spend a year, across four made-up
+  companies.</p>
+  <p><strong>What it is not.</strong> Nothing here is real: no real company,
+  supplier, category, contract, price, saving, buyer or budget. It is not
+  advice about procurement, sourcing, category management, contracts or
+  budgeting, and it says nothing about what anything should be bought for.</p>
+  <p><strong>Worth doubting.</strong> The biggest single leak — budget
+  holders spending the saving rather than handing it back — is not
+  procurement's to fix, and it is 40% of the gap, so a team could do
+  everything here right and still look bad. Categories are independent,
+  with no supplier who sells you three of them. And a sourcing event either
+  happens or does not; there is no half-done one, which is most of them.</p>
+</footer>
+
+</div>
+
+<script>
+const D = {"rules":["spend","reported saving","price reduction","spend on contract","what reaches the accounts","nothing, take them in order"],"chases":[0.0,0.1,0.2,0.3,0.45,0.6,0.75],"leaks":["never started","bought elsewhere","wrong volume","escalators","not the thing priced","spent anyway"],"kinds":["parts and components","maintenance and repair","logistics","packaging","energy and utilities","professional services","facilities and travel"],"categories":180,"spend":420000000.0,"books":4,"oracle":"what reaches the accounts","cells":{"spend|0":{"events":103,"possible_events":103,"spend_worked":376022270,"reported":38429099,"realised":10600326,"cost":852000,"net":9748326,"started_too_late":1,"kept":0.27513,"lost":{"never started":7451130,"bought elsewhere":3957917,"wrong volume":-351291,"escalators":257158,"not the thing priced":939514,"spent anyway":15574345},"by_kind":{"parts and components":{"events":27,"spend":103227240,"reported":9922728,"realised":3304453},"packaging":{"events":11,"spend":56052493,"reported":5755735,"realised":2203587},"maintenance and repair":{"events":20,"spend":69545803,"reported":6226962,"realised":1489538},"professional services":{"events":17,"spend":53118498,"reported":7360381,"realised":1398230},"logistics":{"events":11,"spend":37621505,"reported":4604645,"realised":1357946},"facilities and travel":{"events":14,"spend":43022779,"reported":4029478,"realised":711110},"energy and utilities":{"events":4,"spend":13433952,"reported":529170,"realised":135462}}},"spend|10":{"events":92,"possible_events":92,"spend_worked":363240094,"reported":37141226,"realised":11724999,"cost":852000,"net":10872999,"started_too_late":0,"kept":0.31473,"lost":{"never started":6800603,"bought elsewhere":2739952,"wrong volume":-372997,"escalators":283154,"not the thing priced":1028516,"spent anyway":14937000},"by_kind":{"parts and components":{"events":24,"spend":99961128,"reported":9507261,"realised":3593419},"packaging":{"events":10,"spend":55231696,"reported":5658850,"realised":2451813},"maintenance and repair":{"events":18,"spend":66917453,"reported":6021819,"realised":1656824},"professional services":{"events":15,"spend":50721115,"reported":7168357,"realised":1575465},"logistics":{"events":9,"spend":35900498,"reported":4366161,"realised":1533334},"facilities and travel":{"events":12,"spend":41361455,"reported":3894444,"realised":760396},"energy and utilities":{"events":4,"spend":13146749,"reported":524334,"realised":153749}}},"spend|20":{"events":82,"possible_events":82,"spend_worked":349807961,"reported":35925427,"realised":12627711,"cost":852000,"net":11775711,"started_too_late":0,"kept":0.35017,"lost":{"never started":6128339,"bought elsewhere":1689144,"wrong volume":-393641,"escalators":305181,"not the thing priced":1108927,"spent anyway":14459766},"by_kind":{"parts and components":{"events":21,"spend":96273969,"reported":9170726,"realised":3811124},"packaging":{"events":8,"spend":53109516,"reported":5440987,"realised":2669460},"maintenance and repair":{"events":16,"spend":64866270,"reported":5794361,"realised":1759339},"professional services":{"events":13,"spend":48436863,"reported":7001050,"realised":1734065},"logistics":{"events":8,"spend":34969644,"reported":4281045,"realised":1696032},"facilities and travel":{"events":10,"spend":39004949,"reported":3712924,"realised":792003},"energy and utilities":{"events":4,"spend":13146749,"reported":524334,"realised":165688}}},"spend|30":{"events":72,"possible_events":72,"spend_worked":333672680,"reported":34664300,"realised":13216113,"cost":852000,"net":12364113,"started_too_late":0,"kept":0.37978,"lost":{"never started":5448651,"bought elsewhere":873813,"wrong volume":-402811,"escalators":320855,"not the thing priced":1156561,"spent anyway":14051118},"by_kind":{"parts and components":{"events":19,"spend":92542902,"reported":8879376,"realised":3954052},"packaging":{"events":8,"spend":51935531,"reported":5278273,"realised":2794445},"maintenance and repair":{"events":14,"spend":61648910,"reported":5611501,"realised":1831566},"professional services":{"events":12,"spend":46051035,"reported":6773633,"realised":1827895},"logistics":{"events":8,"spend":33759481,"reported":4171587,"realised":1835147},"facilities and travel":{"events":8,"spend":35686670,"reported":3461878,"realised":800633},"energy and utilities":{"events":3,"spend":12048152,"reported":488053,"realised":172375}}},"spend|45":{"events":56,"possible_events":56,"spend_worked":301624565,"reported":31603846,"realised":13207627,"cost":852000,"net":12355627,"started_too_late":0,"kept":0.41626,"lost":{"never started":4279016,"bought elsewhere":369105,"wrong volume":-421559,"escalators":326675,"not the thing priced":1149171,"spent anyway":12693811},"by_kind":{"parts and components":{"events":14,"spend":82885720,"reported":8080718,"realised":3982527},"packaging":{"events":6,"spend":48480871,"reported":4827558,"realised":2767998},"maintenance and repair":{"events":12,"spend":56171081,"reported":5111559,"realised":1842510},"professional services":{"events":8,"spend":39627062,"reported":5841511,"realised":1767360},"logistics":{"events":6,"spend":31320472,"reported":4034019,"realised":1903801},"facilities and travel":{"events":6,"spend":31569439,"reported":3240407,"realised":766477},"energy and utilities":{"events":3,"spend":11569920,"reported":468075,"realised":176953}}},"spend|60":{"events":41,"possible_events":41,"spend_worked":262955852,"reported":27955898,"realised":12295201,"cost":852000,"net":11443201,"started_too_late":0,"kept":0.43796,"lost":{"never started":2976016,"bought elsewhere":142827,"wrong volume":-371033,"escalators":316163,"not the thing priced":1069666,"spent anyway":11527058},"by_kind":{"parts and components":{"events":10,"spend":71829823,"reported":6913099,"realised":3759208},"packaging":{"events":5,"spend":45761160,"reported":4491397,"realised":2632530},"maintenance and repair":{"events":9,"spend":49224776,"reported":4659895,"realised":1791886},"professional services":{"events":6,"spend":33961002,"reported":5280554,"realised":1600057},"logistics":{"events":5,"spend":26666647,"reported":3628556,"realised":1846646},"facilities and travel":{"events":4,"spend":25805234,"reported":2568169,"realised":493770},"energy and utilities":{"events":2,"spend":9707209,"reported":414228,"realised":171103}}},"spend|75":{"events":25,"possible_events":25,"spend_worked":207653891,"reported":23001261,"realised":10179291,"cost":852000,"net":9327291,"started_too_late":0,"kept":0.44013,"lost":{"never started":1715949,"bought elsewhere":21437,"wrong volume":-381692,"escalators":271658,"not the thing priced":960584,"spent anyway":10234034},"by_kind":{"parts and components":{"events":5,"spend":54749666,"reported":5275663,"realised":2877771},"packaging":{"events":4,"spend":42268706,"reported":4230962,"realised":2608844},"maintenance and repair":{"events":5,"spend":37646774,"reported":3882587,"realised":1420194},"professional services":{"events":4,"spend":24098238,"reported":3939206,"realised":1154103},"logistics":{"events":3,"spend":20338555,"reported":3210171,"realised":1687340},"facilities and travel":{"events":3,"spend":21639862,"reported":2174713,"realised":333926},"energy and utilities":{"events":1,"spend":6912090,"reported":287958,"realised":97114}}},"reported saving|0":{"events":103,"possible_events":103,"spend_worked":359767502,"reported":39566967,"realised":11545076,"cost":852000,"net":10693076,"started_too_late":1,"kept":0.29088,"lost":{"never started":6996843,"bought elsewhere":4218212,"wrong volume":-369057,"escalators":285674,"not the thing priced":959124,"spent anyway":15931096},"by_kind":{"parts and components":{"events":26,"spend":98687489,"reported":10137347,"realised":3489267},"packaging":{"events":11,"spend":55885720,"reported":5850917,"realised":2469310},"maintenance and repair":{"events":20,"spend":65912866,"reported":6447349,"realised":1523454},"professional services":{"events":19,"spend":52454997,"reported":7785893,"realised":1739829},"logistics":{"events":12,"spend":37837419,"reported":4840670,"realised":1462829},"facilities and travel":{"events":12,"spend":39652771,"reported":4063937,"realised":773102},"energy and utilities":{"events":2,"spend":9336241,"reported":440854,"realised":87285}}},"reported saving|10":{"events":92,"possible_events":92,"spend_worked":345999292,"reported":38545626,"realised":12750885,"cost":852000,"net":11898885,"started_too_late":0,"kept":0.32963,"lost":{"never started":6284661,"bought elsewhere":2917134,"wrong volume":-393767,"escalators":313931,"not the thing priced":1050846,"spent anyway":15621936},"by_kind":{"parts and components":{"events":24,"spend":96221398,"reported":9950912,"realised":3794972},"packaging":{"events":10,"spend":55219276,"reported":5784831,"realised":2736939},"maintenance and repair":{"events":17,"spend":62292937,"reported":6168149,"realised":1698034},"professional services":{"events":17,"spend":51286926,"reported":7649270,"realised":1944386},"logistics":{"events":10,"spend":34757563,"reported":4667367,"realised":1651279},"facilities and travel":{"events":11,"spend":37349661,"reported":3928897,"realised":826205},"energy and utilities":{"events":2,"spend":8871530,"reported":396200,"realised":99069}}},"reported saving|20":{"events":82,"possible_events":82,"spend_worked":332218417,"reported":37442638,"realised":13737105,"cost":852000,"net":12885105,"started_too_late":0,"kept":0.36544,"lost":{"never started":5551092,"bought elsewhere":1791610,"wrong volume":-416712,"escalators":337961,"not the thing priced":1133595,"spent anyway":15307988},"by_kind":{"parts and components":{"events":22,"spend":92993980,"reported":9637279,"realised":4027508},"packaging":{"events":10,"spend":54082502,"reported":5709360,"realised":2987975},"maintenance and repair":{"events":15,"spend":58046805,"reported":5911676,"realised":1796333},"professional services":{"events":16,"spend":50523440,"reported":7543613,"realised":2131946},"logistics":{"events":8,"spend":32015316,"reported":4473813,"realised":1820136},"facilities and travel":{"events":10,"spend":35684845,"reported":3770698,"realised":866523},"energy and utilities":{"events":2,"spend":8871530,"reported":396200,"realised":106685}}},"reported saving|30":{"events":72,"possible_events":72,"spend_worked":317012511,"reported":36144025,"realised":14444132,"cost":852000,"net":13592132,"started_too_late":0,"kept":0.39797,"lost":{"never started":5140213,"bought elsewhere":915963,"wrong volume":-428919,"escalators":356225,"not the thing priced":1191340,"spent anyway":14525071},"by_kind":{"parts and components":{"events":20,"spend":90111312,"reported":9362507,"realised":4182786},"packaging":{"events":9,"spend":53063563,"reported":5645000,"realised":3140582},"maintenance and repair":{"events":12,"spend":53259244,"reported":5565357,"realised":1890948},"professional services":{"events":14,"spend":47709800,"reported":7223541,"realised":2254818},"logistics":{"events":7,"spend":29582070,"reported":4311732,"realised":1971121},"facilities and travel":{"events":8,"spend":34414993,"reported":3639688,"realised":891893},"energy and utilities":{"events":2,"spend":8871530,"reported":396200,"realised":111983}}},"reported saving|45":{"events":56,"possible_events":56,"spend_worked":286032566,"reported":33535876,"realised":14465661,"cost":852000,"net":13613661,"started_too_late":0,"kept":0.42947,"lost":{"never started":4030885,"bought elsewhere":366846,"wrong volume":-429075,"escalators":364557,"not the thing priced":1189846,"spent anyway":13547155},"by_kind":{"parts and components":{"events":15,"spend":80422795,"reported":8580058,"realised":4176926},"packaging":{"events":8,"spend":51188368,"reported":5456621,"realised":3158606},"maintenance and repair":{"events":8,"spend":43827326,"reported":4972591,"realised":1893876},"professional services":{"events":11,"spend":42578097,"reported":6715085,"realised":2225683},"logistics":{"events":6,"spend":27304122,"reported":4056571,"realised":2031326},"facilities and travel":{"events":7,"spend":31840329,"reported":3358749,"realised":864545},"energy and utilities":{"events":2,"spend":8871530,"reported":396200,"realised":114698}}},"reported saving|60":{"events":41,"possible_events":41,"spend_worked":243955541,"reported":30234107,"realised":13671834,"cost":852000,"net":12819834,"started_too_late":0,"kept":0.44984,"lost":{"never started":2908940,"bought elsewhere":150942,"wrong volume":-436368,"escalators":354144,"not the thing priced":1141948,"spent anyway":12442666},"by_kind":{"parts and components":{"events":10,"spend":70536197,"reported":7544827,"realised":3991050},"packaging":{"events":6,"spend":47259956,"reported":5151326,"realised":3090582},"maintenance and repair":{"events":7,"spend":40702297,"reported":4748508,"realised":1873175},"professional services":{"events":7,"spend":33285385,"reported":5947730,"realised":1968866},"logistics":{"events":4,"spend":24151108,"reported":3801352,"realised":1959894},"facilities and travel":{"events":5,"spend":26536728,"reported":2967980,"realised":764452},"energy and utilities":{"events":0,"spend":1483869,"reported":72383,"realised":23816}}},"reported saving|75":{"events":25,"possible_events":25,"spend_worked":190524468,"reported":25308874,"realised":12133413,"cost":852000,"net":11281413,"started_too_late":0,"kept":0.47617,"lost":{"never started":1854553,"bought elsewhere":21437,"wrong volume":-430982,"escalators":319177,"not the thing priced":869502,"spent anyway":10541774},"by_kind":{"parts and components":{"events":6,"spend":57074403,"reported":6324390,"realised":3526217},"packaging":{"events":4,"spend":41556951,"reported":4483546,"realised":2789764},"maintenance and repair":{"events":4,"spend":27301983,"reported":3580117,"realised":1653351},"professional services":{"events":6,"spend":29166173,"reported":5505647,"realised":1799211},"logistics":{"events":3,"spend":18477040,"reported":3229937,"realised":1845553},"facilities and travel":{"events":2,"spend":16947918,"reported":2185237,"realised":519318}}},"price reduction|0":{"events":103,"possible_events":103,"spend_worked":239585700,"reported":33594201,"realised":7869035,"cost":852000,"net":7017035,"started_too_late":1,"kept":0.23127,"lost":{"never started":8342009,"bought elsewhere":3028694,"wrong volume":-246651,"escalators":163927,"not the thing priced":507671,"spent anyway":13929517},"by_kind":{"parts and components":{"events":30,"spend":66261960,"reported":8421202,"realised":1462226},"packaging":{"events":10,"spend":34631207,"reported":4613990,"realised":1690652},"maintenance and repair":{"events":17,"spend":38709248,"reported":5095624,"realised":1140098},"professional services":{"events":20,"spend":43214161,"reported":7406966,"realised":1600978},"logistics":{"events":12,"spend":28766619,"reported":4461216,"realised":1455035},"facilities and travel":{"events":13,"spend":27345363,"reported":3534621,"realised":520045},"energy and utilities":{"events":1,"spend":657142,"reported":60583,"realised":0}}},"price reduction|10":{"events":92,"possible_events":92,"spend_worked":212434028,"reported":31509724,"realised":8752455,"cost":852000,"net":7900455,"started_too_late":0,"kept":0.27465,"lost":{"never started":6635074,"bought elsewhere":2096967,"wrong volume":-275870,"escalators":182043,"not the thing priced":567080,"spent anyway":13551973},"by_kind":{"parts and components":{"events":26,"spend":51482951,"reported":7286867,"realised":1601575},"packaging":{"events":9,"spend":33981591,"reported":4563985,"realised":1880206},"maintenance and repair":{"events":14,"spend":35794819,"reported":4870154,"realised":1291863},"professional services":{"events":18,"spend":39778908,"reported":7134669,"realised":1783248},"logistics":{"events":11,"spend":26790270,"reported":4310048,"realised":1640798},"facilities and travel":{"events":12,"spend":24140779,"reported":3299347,"realised":554765},"energy and utilities":{"events":0,"spend":464711,"reported":44654,"realised":0}}},"price reduction|20":{"events":82,"possible_events":82,"spend_worked":191541816,"reported":29730505,"realised":9414835,"cost":852000,"net":8562835,"started_too_late":0,"kept":0.31243,"lost":{"never started":5580389,"bought elsewhere":1281804,"wrong volume":-304529,"escalators":197168,"not the thing priced":619356,"spent anyway":12941482},"by_kind":{"parts and components":{"events":23,"spend":43103595,"reported":6559498,"realised":1654023},"packaging":{"events":8,"spend":32425266,"reported":4435717,"realised":2059485},"maintenance and repair":{"events":12,"spend":32997820,"reported":4629591,"realised":1386416},"professional services":{"events":17,"spend":37182206,"reported":6912564,"realised":1928393},"logistics":{"events":10,"spend":22626882,"reported":3965456,"realised":1809211},"facilities and travel":{"events":11,"spend":22741334,"reported":3183027,"realised":577307},"energy and utilities":{"events":0,"spend":464711,"reported":44654,"realised":0}}},"price reduction|30":{"events":72,"possible_events":72,"spend_worked":173219272,"reported":28067941,"realised":9858323,"cost":852000,"net":9006323,"started_too_late":0,"kept":0.34656,"lost":{"never started":4848991,"bought elsewhere":629073,"wrong volume":-307504,"escalators":209380,"not the thing priced":625971,"spent anyway":12203708},"by_kind":{"parts and components":{"events":19,"spend":36699695,"reported":5974995,"realised":1696248},"packaging":{"events":8,"spend":31392521,"reported":4345860,"realised":2158136},"maintenance and repair":{"events":11,"spend":31051962,"reported":4452753,"realised":1481716},"professional services":{"events":16,"spend":35522697,"reported":6761576,"realised":2025449},"logistics":{"events":9,"spend":19902808,"reported":3713027,"realised":1939071},"facilities and travel":{"events":8,"spend":18439580,"reported":2798549,"realised":557704},"energy and utilities":{"events":0,"spend":210008,"reported":21182,"realised":0}}},"price reduction|45":{"events":56,"possible_events":56,"spend_worked":142386541,"reported":24964751,"realised":9844961,"cost":852000,"net":8992961,"started_too_late":0,"kept":0.38973,"lost":{"never started":3993692,"bought elsewhere":252036,"wrong volume":-298160,"escalators":215360,"not the thing priced":589138,"spent anyway":10367724},"by_kind":{"parts and components":{"events":13,"spend":26153524,"reported":4936188,"realised":1598178},"packaging":{"events":6,"spend":27598596,"reported":3975465,"realised":2159131},"maintenance and repair":{"events":8,"spend":19539151,"reported":3266852,"realised":1471174},"professional services":{"events":14,"spend":32807049,"reported":6482159,"realised":2041215},"logistics":{"events":8,"spend":18923955,"reported":3612446,"realised":2008897},"facilities and travel":{"events":8,"spend":17364265,"reported":2691641,"realised":566366}}},"price reduction|60":{"events":41,"possible_events":41,"spend_worked":106456296,"reported":20807923,"realised":8684363,"cost":852000,"net":7832363,"started_too_late":0,"kept":0.40685,"lost":{"never started":2439419,"bought elsewhere":84906,"wrong volume":-254968,"escalators":204596,"not the thing priced":473169,"spent anyway":9176437},"by_kind":{"parts and components":{"events":8,"spend":17572369,"reported":3920641,"realised":1288186},"packaging":{"events":5,"spend":20898154,"reported":3221402,"realised":1897221},"maintenance and repair":{"events":6,"spend":15493227,"reported":2814823,"realised":1432856},"professional services":{"events":11,"spend":23881011,"reported":5430248,"realised":1779349},"logistics":{"events":6,"spend":17178430,"reported":3410981,"realised":1941232},"facilities and travel":{"events":4,"spend":11433105,"reported":2009827,"realised":345520}}},"price reduction|75":{"events":25,"possible_events":25,"spend_worked":61554861,"reported":14696577,"realised":6995824,"cost":852000,"net":6143824,"started_too_late":0,"kept":0.4702,"lost":{"never started":1309254,"bought elsewhere":24569,"wrong volume":-245791,"escalators":175308,"not the thing priced":340082,"spent anyway":6097331},"by_kind":{"parts and components":{"events":6,"spend":11952352,"reported":3147392,"realised":1134715},"packaging":{"events":2,"spend":4597100,"reported":1075562,"realised":879956},"maintenance and repair":{"events":4,"spend":14432065,"reported":2665672,"realised":1418359},"professional services":{"events":8,"spend":17234296,"reported":4534006,"realised":1619098},"logistics":{"events":3,"spend":7446316,"reported":2005062,"realised":1722705},"facilities and travel":{"events":2,"spend":5892732,"reported":1268882,"realised":220991}}},"spend on contract|0":{"events":103,"possible_events":103,"spend_worked":374140645,"reported":38155972,"realised":10753571,"cost":852000,"net":9901571,"started_too_late":1,"kept":0.28097,"lost":{"never started":7618566,"bought elsewhere":3684072,"wrong volume":-357779,"escalators":262396,"not the thing priced":958176,"spent anyway":15236970},"by_kind":{"parts and components":{"events":27,"spend":103376663,"reported":9870527,"realised":3356771},"packaging":{"events":11,"spend":56493512,"reported":5800044,"realised":2298574},"maintenance and repair":{"events":20,"spend":68702598,"reported":6061631,"realised":1455363},"professional services":{"events":16,"spend":52130603,"reported":7334148,"realised":1390199},"logistics":{"events":10,"spend":37286178,"reported":4590429,"realised":1359853},"facilities and travel":{"events":14,"spend":42494237,"reported":3965871,"realised":759957},"energy and utilities":{"events":4,"spend":13656852,"reported":533322,"realised":132853}}},"spend on contract|10":{"events":92,"possible_events":92,"spend_worked":361454565,"reported":37012234,"realised":11804300,"cost":852000,"net":10952300,"started_too_late":0,"kept":0.31787,"lost":{"never started":6789477,"bought elsewhere":2541958,"wrong volume":-386595,"escalators":286337,"not the thing priced":1046044,"spent anyway":14930714},"by_kind":{"parts and components":{"events":24,"spend":99783400,"reported":9565923,"realised":3649615},"packaging":{"events":10,"spend":54987227,"reported":5619661,"realised":2509559},"maintenance and repair":{"events":17,"spend":65883654,"reported":5868691,"realised":1627222},"professional services":{"events":15,"spend":50735094,"reported":7130639,"realised":1542688},"logistics":{"events":10,"spend":36178015,"reported":4468845,"realised":1530039},"facilities and travel":{"events":12,"spend":40808071,"reported":3841022,"realised":792021},"energy and utilities":{"events":4,"spend":13079104,"reported":517453,"realised":153156}}},"spend on contract|20":{"events":82,"possible_events":82,"spend_worked":348593501,"reported":35697564,"realised":12759054,"cost":852000,"net":11907054,"started_too_late":0,"kept":0.35609,"lost":{"never started":6025301,"bought elsewhere":1558378,"wrong volume":-398417,"escalators":309863,"not the thing priced":1125808,"spent anyway":14317577},"by_kind":{"parts and components":{"events":22,"spend":96453259,"reported":9098261,"realised":3875566},"packaging":{"events":8,"spend":52951383,"reported":5448571,"realised":2736600},"maintenance and repair":{"events":16,"spend":63872982,"reported":5697923,"realised":1755865},"professional services":{"events":14,"spend":48598638,"reported":6961835,"realised":1708665},"logistics":{"events":9,"spend":35307722,"reported":4313471,"realised":1687952},"facilities and travel":{"events":10,"spend":38617616,"reported":3664886,"realised":831567},"energy and utilities":{"events":4,"spend":12791902,"reported":512617,"realised":162839}}},"spend on contract|30":{"events":72,"possible_events":72,"spend_worked":332904583,"reported":34514245,"realised":13369577,"cost":852000,"net":12517577,"started_too_late":0,"kept":0.38583,"lost":{"never started":5407388,"bought elsewhere":799036,"wrong volume":-408426,"escalators":325614,"not the thing priced":1163888,"spent anyway":13857168},"by_kind":{"parts and components":{"events":19,"spend":91904139,"reported":8833187,"realised":4056826},"packaging":{"events":8,"spend":51449106,"reported":5229645,"realised":2827749},"maintenance and repair":{"events":14,"spend":60668550,"reported":5466485,"realised":1810441},"professional services":{"events":12,"spend":46395367,"reported":6782947,"realised":1830127},"logistics":{"events":8,"spend":34170947,"reported":4195834,"realised":1837612},"facilities and travel":{"events":9,"spend":36268322,"reported":3518094,"realised":837600},"energy and utilities":{"events":3,"spend":12048152,"reported":488053,"realised":169223}}},"spend on contract|45":{"events":56,"possible_events":56,"spend_worked":301083401,"reported":31676982,"realised":13299168,"cost":852000,"net":12447168,"started_too_late":0,"kept":0.41802,"lost":{"never started":4225470,"bought elsewhere":340035,"wrong volume":-416236,"escalators":330236,"not the thing priced":1145557,"spent anyway":12752752},"by_kind":{"parts and components":{"events":14,"spend":83326514,"reported":8164753,"realised":4047467},"packaging":{"events":6,"spend":48480871,"reported":4827558,"realised":2767998},"maintenance and repair":{"events":11,"spend":55434504,"reported":5076065,"realised":1836877},"professional services":{"events":8,"spend":39627062,"reported":5841511,"realised":1770657},"logistics":{"events":6,"spend":30602018,"reported":3999520,"realised":1880853},"facilities and travel":{"events":7,"spend":32669039,"reported":3322641,"realised":818363},"energy and utilities":{"events":2,"spend":10943392,"reported":444933,"realised":176953}}},"spend on contract|60":{"events":41,"possible_events":41,"spend_worked":262684669,"reported":27967617,"realised":12330558,"cost":852000,"net":11478558,"started_too_late":0,"kept":0.43893,"lost":{"never started":2911782,"bought elsewhere":135805,"wrong volume":-381528,"escalators":318784,"not the thing priced":1069666,"spent anyway":11582550},"by_kind":{"parts and components":{"events":10,"spend":71787081,"reported":6904820,"realised":3800328},"packaging":{"events":5,"spend":45761160,"reported":4491397,"realised":2632530},"maintenance and repair":{"events":8,"spend":48488199,"reported":4624401,"realised":1777821},"professional services":{"events":6,"spend":33783642,"reported":5249485,"realised":1608359},"logistics":{"events":5,"spend":27352145,"reported":3715118,"realised":1846646},"facilities and travel":{"events":4,"spend":25805234,"reported":2568169,"realised":493770},"energy and utilities":{"events":2,"spend":9707209,"reported":414228,"realised":171103}}},"spend on contract|75":{"events":25,"possible_events":25,"spend_worked":207653891,"reported":23001261,"realised":10187593,"cost":852000,"net":9335593,"started_too_late":0,"kept":0.44052,"lost":{"never started":1703273,"bought elsewhere":21437,"wrong volume":-377897,"escalators":272237,"not the thing priced":960584,"spent anyway":10234034},"by_kind":{"parts and components":{"events":5,"spend":54749666,"reported":5275663,"realised":2877771},"packaging":{"events":4,"spend":42268706,"reported":4230962,"realised":2608844},"maintenance and repair":{"events":5,"spend":37646774,"reported":3882587,"realised":1420194},"professional services":{"events":4,"spend":24098238,"reported":3939206,"realised":1162405},"logistics":{"events":3,"spend":20338555,"reported":3210171,"realised":1687340},"facilities and travel":{"events":3,"spend":21639862,"reported":2174713,"realised":333926},"energy and utilities":{"events":1,"spend":6912090,"reported":287958,"realised":97114}}},"what reaches the accounts|0":{"events":103,"possible_events":103,"spend_worked":256520456,"reported":25494961,"realised":13402428,"cost":852000,"net":12550428,"started_too_late":1,"kept":0.52446,"lost":{"never started":6420201,"bought elsewhere":4733893,"wrong volume":-430654,"escalators":336427,"not the thing priced":1032667,"spent anyway":0},"by_kind":{"parts and components":{"events":30,"spend":86948576,"reported":7472258,"realised":4108599},"packaging":{"events":9,"spend":40463521,"reported":4484653,"realised":2673213},"maintenance and repair":{"events":19,"spend":41437890,"reported":3825226,"realised":1774015},"professional services":{"events":18,"spend":34314995,"reported":4030339,"realised":2067739},"logistics":{"events":11,"spend":21529923,"reported":3186518,"realised":1630149},"facilities and travel":{"events":13,"spend":24146255,"reported":2144068,"realised":1025373},"energy and utilities":{"events":3,"spend":7679296,"reported":351899,"realised":123340}}},"what reaches the accounts|10":{"events":92,"possible_events":92,"spend_worked":249961617,"reported":25182419,"realised":14787674,"cost":852000,"net":13935674,"started_too_late":0,"kept":0.58583,"lost":{"never started":6084563,"bought elsewhere":3268504,"wrong volume":-456152,"escalators":369012,"not the thing priced":1128818,"spent anyway":0},"by_kind":{"parts and components":{"events":28,"spend":85897230,"reported":7405401,"realised":4455683},"packaging":{"events":9,"spend":40380835,"reported":4477579,"realised":2960988},"maintenance and repair":{"events":16,"spend":38946461,"reported":3730614,"realised":1988607},"professional services":{"events":16,"spend":33334549,"reported":3974983,"realised":2311624},"logistics":{"events":10,"spend":20895651,"reported":3147094,"realised":1832980},"facilities and travel":{"events":12,"spend":23398272,"reported":2107400,"realised":1097663},"energy and utilities":{"events":2,"spend":7108620,"reported":339349,"realised":140131}}},"what reaches the accounts|20":{"events":82,"possible_events":82,"spend_worked":242144677,"reported":24733404,"realised":15932801,"cost":852000,"net":15080801,"started_too_late":0,"kept":0.64236,"lost":{"never started":5653984,"bought elsewhere":2020172,"wrong volume":-483102,"escalators":395637,"not the thing priced":1213912,"spent anyway":0},"by_kind":{"parts and components":{"events":26,"spend":84770871,"reported":7329227,"realised":4734410},"packaging":{"events":8,"spend":40061697,"reported":4455243,"realised":3235173},"maintenance and repair":{"events":14,"spend":37611815,"reported":3660083,"realised":2124025},"professional services":{"events":14,"spend":32481688,"reported":3890916,"realised":2523384},"logistics":{"events":8,"spend":18761395,"reported":3033389,"realised":2016601},"facilities and travel":{"events":10,"spend":21854938,"reported":2044583,"realised":1147684},"energy and utilities":{"events":2,"spend":6602274,"reported":319962,"realised":151523}}},"what reaches the accounts|30":{"events":72,"possible_events":72,"spend_worked":232611873,"reported":24169964,"realised":16739520,"cost":852000,"net":15887520,"started_too_late":0,"kept":0.69039,"lost":{"never started":5200599,"bought elsewhere":1052052,"wrong volume":-503401,"escalators":416496,"not the thing priced":1264698,"spent anyway":0},"by_kind":{"parts and components":{"events":22,"spend":80955207,"reported":7126061,"realised":4921750},"packaging":{"events":8,"spend":40061697,"reported":4455243,"realised":3400599},"maintenance and repair":{"events":13,"spend":36542750,"reported":3585360,"realised":2235993},"professional services":{"events":13,"spend":31436955,"reported":3824749,"realised":2662322},"logistics":{"events":6,"spend":18045493,"reported":2965784,"realised":2191209},"facilities and travel":{"events":8,"spend":19819795,"reported":1917117,"realised":1173542},"energy and utilities":{"events":1,"spend":5749976,"reported":295650,"realised":154105}}},"what reaches the accounts|45":{"events":56,"possible_events":56,"spend_worked":212311381,"reported":22767003,"realised":16945345,"cost":852000,"net":16093345,"started_too_late":0,"kept":0.74223,"lost":{"never started":4243279,"bought elsewhere":424549,"wrong volume":-526476,"escalators":427423,"not the thing priced":1252882,"spent anyway":0},"by_kind":{"parts and components":{"events":16,"spend":74806247,"reported":6680627,"realised":4975871},"packaging":{"events":7,"spend":38057791,"reported":4313910,"realised":3396904},"maintenance and repair":{"events":9,"spend":28999261,"reported":3214123,"realised":2237388},"professional services":{"events":11,"spend":29032262,"reported":3577508,"realised":2719062},"logistics":{"events":5,"spend":16683750,"reported":2825841,"realised":2271066},"facilities and travel":{"events":7,"spend":18982094,"reported":1859345,"realised":1187319},"energy and utilities":{"events":1,"spend":5749976,"reported":295650,"realised":157734}}},"what reaches the accounts|60":{"events":41,"possible_events":41,"spend_worked":189399323,"reported":20998819,"realised":16385282,"cost":852000,"net":15533282,"started_too_late":0,"kept":0.77787,"lost":{"never started":3329171,"bought elsewhere":164399,"wrong volume":-497693,"escalators":423409,"not the thing priced":1194250,"spent anyway":0},"by_kind":{"parts and components":{"events":13,"spend":69652291,"reported":6262193,"realised":4859463},"packaging":{"events":5,"spend":35875182,"reported":4142493,"realised":3330716},"maintenance and repair":{"events":6,"spend":23443669,"reported":2852711,"realised":2151926},"professional services":{"events":8,"spend":25546038,"reported":3236796,"realised":2621258},"logistics":{"events":4,"spend":14201190,"reported":2660123,"realised":2205485},"facilities and travel":{"events":4,"spend":14930976,"reported":1548854,"realised":1058266},"energy and utilities":{"events":1,"spend":5749976,"reported":295650,"realised":158169}}},"what reaches the accounts|75":{"events":25,"possible_events":25,"spend_worked":149031237,"reported":17672532,"realised":14665610,"cost":852000,"net":13813610,"started_too_late":0,"kept":0.82762,"lost":{"never started":2187562,"bought elsewhere":23353,"wrong volume":-576277,"escalators":388393,"not the thing priced":983891,"spent anyway":0},"by_kind":{"parts and components":{"events":8,"spend":59145965,"reported":5370611,"realised":4383013},"packaging":{"events":4,"spend":34826247,"reported":4003468,"realised":3270012},"maintenance and repair":{"events":3,"spend":16454382,"reported":2257821,"realised":1907951},"professional services":{"events":4,"spend":15557622,"reported":2382939,"realised":2152667},"logistics":{"events":2,"spend":12186889,"reported":2423691,"realised":2064110},"facilities and travel":{"events":3,"spend":10860132,"reported":1234002,"realised":887858}}},"nothing, take them in order|0":{"events":103,"possible_events":103,"spend_worked":247889426,"reported":24275556,"realised":4403826,"cost":852000,"net":3551826,"started_too_late":1,"kept":0.18225,"lost":{"never started":7120421,"bought elsewhere":1594210,"wrong volume":-89261,"escalators":81907,"not the thing priced":398533,"spent anyway":10765920},"by_kind":{"parts and components":{"events":28,"spend":59038640,"reported":5447235,"realised":1365365},"packaging":{"events":11,"spend":45526196,"reported":4462124,"realised":1132818},"maintenance and repair":{"events":20,"spend":52730500,"reported":4605013,"realised":495502},"professional services":{"events":15,"spend":35369030,"reported":5226131,"realised":685594},"logistics":{"events":10,"spend":20893706,"reported":2280883,"realised":307925},"facilities and travel":{"events":13,"spend":24850421,"reported":1821879,"realised":368660},"energy and utilities":{"events":4,"spend":9480933,"reported":432290,"realised":47962}}},"nothing, take them in order|10":{"events":92,"possible_events":92,"spend_worked":220104028,"reported":20451007,"realised":4890131,"cost":852000,"net":4038131,"started_too_late":0,"kept":0.23651,"lost":{"never started":5447511,"bought elsewhere":1070792,"wrong volume":-104022,"escalators":91057,"not the thing priced":441258,"spent anyway":8614281},"by_kind":{"parts and components":{"events":26,"spend":55274778,"reported":5116980,"realised":1507182},"packaging":{"events":10,"spend":39783239,"reported":3829588,"realised":1266835},"maintenance and repair":{"events":18,"spend":46728240,"reported":4106076,"realised":546663},"professional services":{"events":13,"spend":28567273,"reported":3433665,"realised":777557},"logistics":{"events":10,"spend":18110178,"reported":1859195,"realised":348065},"facilities and travel":{"events":13,"spend":24351643,"reported":1785915,"realised":389689},"energy and utilities":{"events":3,"spend":7288676,"reported":319588,"realised":54139}}},"nothing, take them in order|20":{"events":82,"possible_events":82,"spend_worked":201955517,"reported":18621977,"realised":5245986,"cost":852000,"net":4393986,"started_too_late":0,"kept":0.27855,"lost":{"never started":4657479,"bought elsewhere":618169,"wrong volume":-112959,"escalators":98631,"not the thing priced":475803,"spent anyway":7638867},"by_kind":{"parts and components":{"events":23,"spend":50636814,"reported":4815962,"realised":1602451},"packaging":{"events":9,"spend":37875583,"reported":3673122,"realised":1394955},"maintenance and repair":{"events":16,"spend":42515427,"reported":3506545,"realised":550599},"professional services":{"events":11,"spend":26166598,"reported":3071534,"realised":854885},"logistics":{"events":8,"spend":16180251,"reported":1621095,"realised":384263},"facilities and travel":{"events":11,"spend":21322087,"reported":1615767,"realised":402088},"energy and utilities":{"events":3,"spend":7258758,"reported":317951,"realised":56745}}},"nothing, take them in order|30":{"events":72,"possible_events":72,"spend_worked":182354206,"reported":16458280,"realised":5261008,"cost":852000,"net":4409008,"started_too_late":0,"kept":0.31734,"lost":{"never started":3702178,"bought elsewhere":307084,"wrong volume":-107491,"escalators":101483,"not the thing priced":493718,"spent anyway":6700300},"by_kind":{"parts and components":{"events":20,"spend":45506735,"reported":4085087,"realised":1540294},"packaging":{"events":8,"spend":34084407,"reported":3299821,"realised":1475405},"maintenance and repair":{"events":15,"spend":40528678,"reported":3359790,"realised":551007},"professional services":{"events":10,"spend":23311095,"reported":2698080,"realised":876702},"logistics":{"events":8,"spend":14829841,"reported":1330134,"realised":360350},"facilities and travel":{"events":10,"spend":16941264,"reported":1375695,"realised":401439},"energy and utilities":{"events":2,"spend":7152186,"reported":309673,"realised":55810}}},"nothing, take them in order|45":{"events":56,"possible_events":56,"spend_worked":142694088,"reported":13311257,"realised":4911277,"cost":852000,"net":4059277,"started_too_late":0,"kept":0.36466,"lost":{"never started":2363963,"bought elsewhere":130673,"wrong volume":-101333,"escalators":99042,"not the thing priced":442497,"spent anyway":5465138},"by_kind":{"parts and components":{"events":16,"spend":38774697,"reported":3226405,"realised":1473288},"packaging":{"events":6,"spend":29562578,"reported":2944572,"realised":1412407},"maintenance and repair":{"events":12,"spend":27381992,"reported":2581498,"realised":461353},"professional services":{"events":7,"spend":17685650,"reported":2146744,"realised":789718},"logistics":{"events":6,"spend":11617170,"reported":1110921,"realised":354781},"facilities and travel":{"events":7,"spend":13603161,"reported":1138984,"realised":373551},"energy and utilities":{"events":2,"spend":4068840,"reported":162134,"realised":46180}}},"nothing, take them in order|60":{"events":41,"possible_events":41,"spend_worked":109724342,"reported":10597227,"realised":4218907,"cost":852000,"net":3366907,"started_too_late":0,"kept":0.39456,"lost":{"never started":1459082,"bought elsewhere":43304,"wrong volume":-43950,"escalators":89035,"not the thing priced":347625,"spent anyway":4483223},"by_kind":{"parts and components":{"events":12,"spend":34012424,"reported":2914109,"realised":1357911},"packaging":{"events":4,"spend":20586142,"reported":2163630,"realised":1228896},"maintenance and repair":{"events":8,"spend":19270200,"reported":1848566,"realised":310325},"professional services":{"events":6,"spend":15685958,"reported":2009219,"realised":763573},"logistics":{"events":5,"spend":9285405,"reported":837400,"realised":278847},"facilities and travel":{"events":4,"spend":8592153,"reported":711033,"realised":233146},"energy and utilities":{"events":2,"spend":2292061,"reported":113269,"realised":46209}}},"nothing, take them in order|75":{"events":25,"possible_events":25,"spend_worked":68650680,"reported":6011359,"realised":2555451,"cost":852000,"net":1703451,"started_too_late":0,"kept":0.43368,"lost":{"never started":593838,"bought elsewhere":13284,"wrong volume":-102291,"escalators":56255,"not the thing priced":306901,"spent anyway":2587920},"by_kind":{"parts and components":{"events":8,"spend":25639247,"reported":2187842,"realised":1112211},"packaging":{"events":2,"spend":10046524,"reported":927878,"realised":412276},"maintenance and repair":{"events":5,"spend":12286536,"reported":1015037,"realised":185920},"professional services":{"events":4,"spend":9706279,"reported":996480,"realised":494107},"logistics":{"events":2,"spend":2627684,"reported":223193,"realised":136163},"facilities and travel":{"events":2,"spend":6452124,"reported":558769,"realised":173709},"energy and utilities":{"events":1,"spend":1892287,"reported":102160,"realised":41066}}}},"managers":[{"at":2,"events":34,"realised":7698370,"net":7414370,"here":false},{"at":4,"events":68,"realised":10090122,"net":9522122,"here":false},{"at":6,"events":103,"realised":11545076,"net":10693076,"here":true},{"at":9,"events":154,"realised":12966685,"net":11688685,"here":false},{"at":12,"events":180,"realised":13848091,"net":12144091,"here":false},{"at":16,"events":180,"realised":14495603,"net":12223603,"here":false},{"at":24,"events":180,"realised":15135340,"net":11727340,"here":false}],"doubts":[{"name":"share of savings the budget holder spends anyway","format":"pct","rows":[{"at":0.0,"chase":0.45,"realised":23212172,"flat":18735084,"here":false},{"at":0.15,"chase":0.45,"realised":19962270,"flat":16091104,"here":false},{"at":0.38,"chase":0.45,"realised":14465661,"flat":11545076,"here":true},{"at":0.6,"chase":0.3,"realised":9881943,"flat":7888763,"here":false}]},{"name":"share of spend that lands on the contract","format":"pct","rows":[{"at":0.55,"chase":0.6,"realised":12814810,"flat":8773534,"here":false},{"at":0.65,"chase":0.45,"realised":14042258,"flat":10302858,"here":false},{"at":0.74,"chase":0.45,"realised":14465661,"flat":11545076,"here":true},{"at":0.9,"chase":0.3,"realised":15022942,"flat":13389145,"here":false}]},{"name":"weeks from signature to the first invoice","format":"weeks","rows":[{"at":0.0,"chase":0.3,"realised":16204113,"flat":13054492,"here":false},{"at":2.0,"chase":0.3,"realised":15501299,"flat":12448849,"here":false},{"at":5.0,"chase":0.45,"realised":14465661,"flat":11545076,"here":true},{"at":10.0,"chase":0.45,"realised":12769874,"flat":10082663,"here":false}]},{"name":"hours a sourcing event takes","format":"hours","rows":[{"at":48.0,"chase":0.6,"realised":15202244,"flat":11545076,"here":false},{"at":72.0,"chase":0.45,"realised":14960432,"flat":11545076,"here":false},{"at":96.0,"chase":0.45,"realised":14465661,"flat":11545076,"here":true},{"at":140.0,"chase":0.3,"realised":13644227,"flat":11427094,"here":false}]}]};
+const $ = id => document.getElementById(id);
+const usd = n => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
+const num = n => Math.round(n).toLocaleString('en-US');
+const pct = (x, d) => (x * 100).toFixed(d === undefined ? 0 : d) + '%';
+const short = n => (n < 0 ? '-' : '') + '$'
+  + (Math.abs(n) >= 1e6 ? (Math.abs(n) / 1e6).toFixed(1) + 'M'
+     : Math.round(Math.abs(n) / 1e3) + 'k');
+
+let ruleIdx = D.rules.indexOf('reported saving');
+if (ruleIdx < 0) ruleIdx = 0;
+let chaseIdx = 0;
+
+const cell = (ri, ci) =>
+  D.cells[D.rules[ri] + '|' + Math.round(D.chases[ci] * 100)];
+
+function waterfall() {
+  const c = cell(ruleIdx, chaseIdx);
+  const steps = [{name: 'reported', v: c.reported, kind: 'said'}];
+  let run = c.reported;
+  D.leaks.forEach(k => {
+    steps.push({name: k, v: -c.lost[k], kind: c.lost[k] >= 0 ? 'leak' : 'gain',
+                from: run, to: run - c.lost[k]});
+    run -= c.lost[k];
+  });
+  steps.push({name: 'reaches the accounts', v: run, kind: 'got'});
+
+  const top = Math.max(c.reported, ...steps.map(s => s.from || 0)) * 1.06;
+  const y = v => (v / top) * 100;
+
+  $('falls').innerHTML = steps.map((s, i) => {
+    let bottom, height, amount;
+    if (s.kind === 'said') { bottom = 0; height = y(c.reported); amount = c.reported; }
+    else if (s.kind === 'got') { bottom = 0; height = y(run); amount = run; }
+    else {
+      const lo = Math.min(s.from, s.to), hi = Math.max(s.from, s.to);
+      bottom = y(lo); height = Math.max(0.6, y(hi) - y(lo)); amount = s.to - s.from;
+    }
+    return '<div class="fall ' + s.kind + '"><span class="blk" style="bottom:'
+      + bottom.toFixed(2) + '%;height:' + height.toFixed(2) + '%"></span>'
+      + '<span class="amt" style="bottom:' + (bottom + height).toFixed(2)
+      + '%;margin-bottom:3px">' + short(amount) + '</span></div>';
+  }).join('');
+
+  $('fallnames').innerHTML = steps.map(s =>
+    '<span class="' + (s.kind === 'said' || s.kind === 'got' ? 'big' : '')
+    + '">' + s.name + '</span>').join('');
+
+  $('axisnote').textContent = 'Of every dollar reported, '
+    + Math.round(c.kept * 100) + ' cents reaches the accounts within the '
+    + 'year. The bars left of the last one are what happened to the rest.';
+}
+
+function render() {
+  waterfall();
+  const c = cell(ruleIdx, chaseIdx);
+  $('f-said').textContent = usd(c.reported);
+  $('f-saidsub').textContent = 'price reduction times forecast volume';
+  $('f-got').textContent = usd(c.realised);
+  $('f-gotsub').textContent = 'twelve months of lower invoices';
+  $('f-kept').textContent = Math.round(c.kept * 100) + ' cents';
+  $('f-events').textContent = num(c.events);
+  $('f-eventsub').textContent = 'of ' + num(D.categories) + ' categories, '
+    + usd(c.spend_worked) + ' of spend';
+
+  $('chasenote').textContent = pct(D.chases[chaseIdx])
+    + ' of the year chasing. ' + (chaseIdx === 0
+      ? 'Every hour goes on new negotiations.'
+      : 'That buys compliance and costs ' + num(cell(ruleIdx, 0).events - c.events)
+        + ' sourcing events.');
+  document.querySelectorAll('#rules button').forEach((b, i) =>
+    b.setAttribute('aria-pressed', String(i === ruleIdx)));
+  $('rulenote').textContent = D.rules[ruleIdx] === D.oracle
+    ? 'This one cannot be done. It needs next year’s accounts, and it is '
+      + 'here to show how much is on the table.'
+    : 'A sort anyone could do on the first morning of the year.';
+
+  $('chase-rows').innerHTML = D.chases.map((ch, i) => {
+    const x = cell(ruleIdx, i);
+    return '<tr' + (i === chaseIdx ? ' class="here"' : '') + '><td>' + pct(ch)
+      + '</td><td class="n">' + num(x.events) + '</td><td class="n">'
+      + usd(x.reported) + '</td><td class="n">' + usd(x.realised)
+      + '</td><td class="n">' + pct(x.kept, 1) + '</td></tr>';
+  }).join('');
+
+  $('rule-rows').innerHTML = D.rules.map((r, i) => {
+    const x = cell(i, chaseIdx);
+    const cls = (i === ruleIdx ? 'here' : '') + (r === D.oracle ? ' ceiling' : '');
+    return '<tr' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + '><td>'
+      + r + '</td><td class="n">' + num(x.events) + '</td><td class="n">'
+      + usd(x.reported) + '</td><td class="n">' + usd(x.realised)
+      + '</td><td class="n">' + pct(x.kept, 1) + '</td></tr>';
+  }).join('');
+
+  $('kind-rows').innerHTML = D.kinds.map(k => {
+    const x = c.by_kind[k];
+    if (!x) return '';
+    const kept = x.reported ? x.realised / x.reported : 0;
+    return '<tr><td>' + k + '</td><td class="n">' + num(x.events)
+      + '</td><td class="n">' + usd(x.spend) + '</td><td class="n">'
+      + usd(x.reported) + '</td><td class="n">' + usd(x.realised)
+      + '</td><td class="n">' + pct(kept, 1) + '</td></tr>';
+  }).join('');
+}
+
+function build() {
+  D.rules.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = r;
+    b.addEventListener('click', () => { ruleIdx = i; render(); });
+    $('rules').appendChild(b);
+  });
+  $('chase').max = String(D.chases.length - 1);
+  $('chase').addEventListener('input', e => {
+    chaseIdx = Number(e.target.value); render();
+  });
+
+  $('man-rows').innerHTML = D.managers.map(m =>
+    '<tr' + (m.here ? ' class="here"' : '') + '><td class="n"'
+    + ' style="text-align:left">' + m.at + '</td><td class="n">'
+    + num(m.events) + '</td><td class="n">' + usd(m.realised)
+    + '</td><td class="n">' + usd(m.net) + '</td></tr>').join('');
+
+  const fmt = (f, v) => f === 'pct' ? pct(v)
+    : f === 'weeks' ? (v === 1 ? '1 week' : v + ' weeks')
+    : v + ' hours';
+  $('doubts').innerHTML = D.doubts.map(d =>
+    '<div class="scroll" style="margin-bottom:26px"><table><thead><tr><th>'
+    + d.name + '</th><th class="n">best time chasing</th>'
+    + '<th class="n">reaches the accounts</th>'
+    + '<th class="n">with no chasing</th></tr></thead><tbody>'
+    + d.rows.map(r => '<tr' + (r.here ? ' class="here"' : '')
+      + '><td class="n" style="text-align:left">' + fmt(d.format, r.at)
+      + '</td><td class="n">' + pct(r.chase) + '</td><td class="n">'
+      + usd(r.realised) + '</td><td class="n">' + usd(r.flat)
+      + '</td></tr>').join('')
+    + '</tbody></table></div>').join('');
+
+  $('foot-n').textContent = num(D.categories);
+  $('foot-s').textContent = usd(D.spend);
+  render();
+}
+build();
+</script>
+</body>
+</html>
