@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>atthecap — what a discount cap is worth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Hind:wght@300;400;500;600&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#e8eaee; --panel:#f4f6f8; --ink:#14181d; --muted:#596472;
+    --line:#c3ccd6; --good:#2d5d4f; --bad:#8c3b2f; --ref:#14181d;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:Hind,system-ui,sans-serif; font-size:17px; line-height:1.6;
+    font-weight:400;
+  }
+  .wrap{max-width:1000px; margin:0 auto; padding:0 24px}
+  mono,.fig,td.n,.mono{font-family:'Source Code Pro',ui-monospace,monospace}
+
+  header{padding:56px 0 6px}
+  h1{
+    font-family:Bitter,Georgia,serif; font-weight:700;
+    font-size:clamp(34px,6vw,58px); letter-spacing:-.02em;
+    margin:0 0 12px; line-height:1;
+  }
+  header p{margin:0; color:var(--muted); max-width:58ch; font-size:18px}
+
+  .lede{
+    font-family:Bitter,Georgia,serif; font-weight:500;
+    font-size:clamp(20px,2.6vw,28px); line-height:1.38;
+    margin:34px 0 22px; max-width:34ch;
+  }
+
+  .slab{background:var(--panel); border:1px solid var(--line); padding:22px}
+  .slab + .slab{border-top:none}
+
+  /* the hero chart */
+  .chartwrap{position:relative; margin:4px 0 2px}
+  .chart{
+    display:flex; align-items:flex-end; gap:5px; height:230px;
+    border-bottom:1px solid var(--line); position:relative;
+  }
+  .col{
+    flex:1; display:flex; flex-direction:column; justify-content:flex-end;
+    height:100%; background:none; border:0; padding:0; cursor:pointer;
+    font:inherit; min-width:0;
+  }
+  .col .bar{
+    background:var(--good); width:100%; border-radius:1px 1px 0 0;
+    transition:height .18s ease, background .18s ease;
+  }
+  .col.under .bar{background:var(--bad)}
+  .col.pick .bar{outline:2px solid var(--ink); outline-offset:1px}
+  .col:hover .bar{filter:brightness(1.12)}
+  .col:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+  .ticks{display:flex; gap:5px; margin-top:7px}
+  .ticks span{
+    flex:1; text-align:center; font-family:'Source Code Pro',monospace;
+    font-size:12.5px; color:var(--muted); min-width:0;
+  }
+  .ticks span.pick{color:var(--ink); font-weight:600}
+  .refline{
+    position:absolute; left:0; right:0; border-top:2px dashed var(--ref);
+    pointer-events:none;
+  }
+  .reflabel{
+    position:absolute; right:0; transform:translateY(-100%);
+    font-size:12.5px; background:var(--panel); padding:0 4px 1px;
+    pointer-events:none;
+  }
+  .axisnote{font-size:13.5px; color:var(--muted); margin:14px 0 0}
+
+  .toggles{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px}
+  .toggles button{
+    font:inherit; font-size:14.5px; padding:8px 14px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); color:var(--ink);
+  }
+  .toggles button:hover{border-color:var(--ink)}
+  .toggles button[aria-pressed=true]{
+    background:var(--ink); color:var(--ground); border-color:var(--ink)}
+  button:focus-visible{outline:2px solid var(--good); outline-offset:2px}
+
+  .four{display:grid; gap:1px; background:var(--line); margin-top:20px;
+    grid-template-columns:1fr 1fr}
+  @media(min-width:760px){.four{grid-template-columns:repeat(4,1fr)}}
+  .four > div{background:var(--panel); padding:14px 16px}
+  .four dt{font-size:13.5px; color:var(--muted); margin:0 0 3px}
+  .four dd{margin:0; font-family:'Source Code Pro',monospace;
+    font-size:clamp(17px,2.6vw,23px); letter-spacing:-.02em}
+  .four dd.good{color:var(--good)} .four dd.bad{color:var(--bad)}
+  .four small{display:block; font-family:Hind,sans-serif; font-size:13px;
+    color:var(--muted); margin-top:3px}
+
+  section{margin:54px 0}
+  h2{font-family:Bitter,Georgia,serif; font-weight:600; font-size:26px;
+    letter-spacing:-.01em; margin:0 0 7px}
+  section > p{color:var(--muted); max-width:66ch; margin:0 0 18px}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse; width:100%; font-size:15px;
+    min-width:min(100%,520px)}
+  th,td{text-align:left; padding:8px 14px 8px 0;
+    border-bottom:1px solid var(--line)}
+  th{font-weight:600; font-size:13.5px; color:var(--muted)}
+  td.n,th.n{text-align:right; padding-right:0;
+    font-family:'Source Code Pro',monospace}
+  th.n{font-family:Hind,sans-serif}
+  tr.here td{background:#dde2e8}
+  .pull{border-left:3px solid var(--good); padding:3px 0 3px 17px;
+    max-width:64ch; font-family:Bitter,Georgia,serif; font-size:19.5px;
+    line-height:1.5}
+  footer{padding:32px 0 76px; color:var(--muted); font-size:14.5px;
+    max-width:70ch}
+  footer p{margin:0 0 13px}
+  @media(prefers-reduced-motion:reduce){
+    .col .bar{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>atthecap</h1>
+  <p>A salesperson may give a discount up to some number without asking
+  anyone. Above it, somebody has to approve. This prices where that number
+  goes, over three years, because a discount does not end with the deal.</p>
+</header>
+
+<p class="lede">The dashed line is what happens with no policy at all: no
+published number, no approval step, the rep asks for what the deal needs
+and gets it. Most caps are below it.</p>
+
+<div class="slab">
+  <div class="chartwrap">
+    <div class="chart" id="chart" role="group"
+         aria-label="What each discount cap is worth"></div>
+    <div class="refline" id="refline"><span class="reflabel"
+         id="reflabel"></span></div>
+  </div>
+  <div class="ticks" id="ticks"></div>
+  <p class="axisnote" id="axisnote"></p>
+  <dl class="four">
+    <div><dt>kept after costs</dt><dd id="f-net"></dd>
+      <small id="f-sub"></small></div>
+    <div><dt>against no policy at all</dt><dd id="f-vs"></dd>
+      <small id="f-vsub"></small></div>
+    <div><dt>average discount by year three</dt><dd id="f-disc"></dd>
+      <small id="f-dsub"></small></div>
+    <div><dt>deals died waiting for an approval</dt><dd id="f-cold"></dd>
+      <small id="f-csub"></small></div>
+  </dl>
+</div>
+
+<div class="slab">
+  <div class="toggles">
+    <button type="button" id="t-pub" aria-pressed="true">reps can see the
+      number</button>
+    <button type="button" id="t-app" aria-pressed="true">an approval step
+      above it</button>
+  </div>
+  <p class="axisnote" id="togglenote"></p>
+</div>
+
+<section>
+  <h2>The number is the anchor</h2>
+  <p>Turn off “reps can see the number” above and the chart goes flat. A cap
+  nobody knows about barely changes what gets given away, because the rep
+  was never asking for it. A cap everyone knows about is where the asking
+  stops.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>cap</th><th class="n">discount, reps can see it</th><th class="n">discount, they cannot</th><th class="n">kept, can see it</th><th class="n">kept, cannot</th></tr></thead>
+    <tbody id="anchor-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>What the approval step is worth, and where that value is not</h2>
+  <p class="pull">Granting half the requests and granting every one of them
+  differ by less than a tenth of one per cent. In this model the approver
+  knows nothing the rep does not, so the decision cannot add anything — only
+  the delay is real. That assumption is the thing to argue with, and it is
+  the one measurement worth asking a real company for.</p>
+  <div class="scroll" style="margin-top:22px">
+  <table>
+    <thead><tr><th>share of requests the approver grants, on a 15% cap</th><th class="n">kept after costs</th></tr></thead>
+    <tbody id="grant-rows"></tbody>
+  </table>
+  </div>
+  <div class="scroll" style="margin-top:26px">
+  <table>
+    <thead><tr><th>how long an approval takes, on a 15% cap</th><th class="n">kept after costs</th><th class="n">deals died waiting</th></tr></thead>
+    <tbody id="wait-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Three years, not one</h2>
+  <p>A renewing customer expects what they were given last time, and
+  procurement asks for a little more again. Under the policy chosen above.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>year</th><th class="n">deals won</th><th class="n">average discount</th><th class="n">kept after costs</th></tr></thead>
+    <tbody id="year-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>By customer size</h2>
+  <p>Under the policy chosen above.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>customer</th><th class="n">deals</th><th class="n">won</th><th class="n">average discount</th><th class="n">revenue</th><th class="n">given away</th></tr></thead>
+    <tbody id="seg-rows"></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>What the model is guessing</h2>
+  <p>Four numbers nobody has measured here, each moved on its own with the
+  best cap re-chosen each time. The shaded row is the setting the rest of
+  this page uses. The level of the answer moves; the shape does not.</p>
+  <div id="doubts"></div>
+</section>
+
+<footer>
+  <p><strong>What this is.</strong> A simulation I wrote to price one
+  decision a pricing team argues about: where to put the discount a rep may
+  give without asking. <mono id="foot-n"></mono> deals over three years
+  across four made-up books.</p>
+  <p><strong>What it is not.</strong> Nothing here is real: no real company,
+  customer, product, price list, deal, discount, approval policy, rate or
+  salesperson. It is not advice about pricing, discounting, sales
+  compensation or approval policy, and it says nothing about what any
+  particular deal should be sold for.</p>
+  <p><strong>Worth doubting.</strong> The approver knows nothing the rep
+  does not, which is why approvals never pay here; give them information
+  and the answer changes. Deals are independent of each other, so there is
+  no competitor and no market. A rep's behaviour is one number, the share
+  who ask for exactly the cap, and that number carries the whole anchoring
+  result.</p>
+</footer>
+
+</div>
+
+<script>
+const D = {"caps":[0.0,0.05,0.08,0.1,0.12,0.15,0.18,0.2,0.25,0.3,0.4],"segments":["small","mid","large"],"years":3,"books":4,"no_policy":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"deals":7923,"cells":{"0|1|1":{"net":242397666,"margin":243654910,"revenue":329263391,"given_away":12742841,"needed":37513222,"handling":1257243,"rep_cost":349608,"approver_cost":907635,"spare":-24770381,"deals":7474,"won":4315,"cold":320,"asked_above":7470,"granted":6575,"refused":896,"discount":0.02318,"win_rate":0.57738,"days_waiting":4.04,"by_year":[{"won":1010,"discount":0.02917,"net":55278683},{"won":1529,"discount":0.02484,"net":84739871},{"won":1776,"discount":0.02318,"net":102379113}],"by_segment":{"small":{"deals":4354,"won":2580,"discount":0.0175,"revenue":67844292,"given_away":1197274},"mid":{"deals":2235,"won":1258,"discount":0.03165,"revenue":103657665,"given_away":3366369},"large":{"deals":884,"won":478,"discount":0.04954,"revenue":157761434,"given_away":8179198}}},"0|1|0":{"net":266380744,"margin":266380744,"revenue":359973979,"given_away":31152538,"needed":46819089,"handling":0,"rep_cost":0,"approver_cost":0,"spare":-15666551,"deals":7714,"won":4836,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.0527,"win_rate":0.62689,"days_waiting":0.0,"by_year":[{"won":1112,"discount":0.058,"net":59642044},{"won":1706,"discount":0.05411,"net":92312909},{"won":2018,"discount":0.0527,"net":114425791}],"by_segment":{"small":{"deals":4483,"won":2866,"discount":0.03821,"revenue":73772381,"given_away":2926290},"mid":{"deals":2311,"won":1417,"discount":0.06773,"revenue":112519882,"given_away":8169371},"large":{"deals":919,"won":553,"discount":0.10426,"revenue":173681715,"given_away":20056877}}},"0|0|1":{"net":247008279,"margin":248275914,"revenue":335507992,"given_away":21395924,"needed":41190167,"handling":1267636,"rep_cost":352498,"approver_cost":915138,"spare":-19794243,"deals":7543,"won":4452,"cold":321,"asked_above":7532,"granted":6630,"refused":902,"discount":0.03855,"win_rate":0.59024,"days_waiting":4.04,"by_year":[{"won":1040,"discount":0.04486,"net":56326008},{"won":1576,"discount":0.04079,"net":85866937},{"won":1836,"discount":0.03855,"net":104815333}],"by_segment":{"small":{"deals":4392,"won":2650,"discount":0.02857,"revenue":68954058,"given_away":2024030},"mid":{"deals":2254,"won":1298,"discount":0.05125,"revenue":104804553,"given_away":5614064},"large":{"deals":897,"won":504,"discount":0.07846,"revenue":161749381,"given_away":13757830}}},"0|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"5|1|1":{"net":252056336,"margin":252607855,"revenue":341361966,"given_away":23532769,"needed":41371997,"handling":551519,"rep_cost":153364,"approver_cost":398156,"spare":-17839228,"deals":7669,"won":4760,"cold":144,"asked_above":3277,"granted":2886,"refused":391,"discount":0.05506,"win_rate":0.62071,"days_waiting":4.04,"by_year":[{"won":1088,"discount":0.05703,"net":56673102},{"won":1680,"discount":0.05555,"net":87695063},{"won":1992,"discount":0.05506,"net":107688170}],"by_segment":{"small":{"deals":4512,"won":2932,"discount":0.05104,"revenue":74538805,"given_away":4013315},"mid":{"deals":2266,"won":1333,"discount":0.0588,"revenue":106977926,"given_away":6679408},"large":{"deals":892,"won":496,"discount":0.07476,"revenue":159845235,"given_away":12840047}}},"5|1|0":{"net":267667599,"margin":267667599,"revenue":361712971,"given_away":32766364,"needed":47442762,"handling":0,"rep_cost":0,"approver_cost":0,"spare":-14676398,"deals":7762,"won":4946,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.06284,"win_rate":0.63718,"days_waiting":0.0,"by_year":[{"won":1131,"discount":0.06542,"net":59870820},{"won":1743,"discount":0.06328,"net":92746728},{"won":2072,"discount":0.06284,"net":115050051}],"by_segment":{"small":{"deals":4530,"won":2970,"discount":0.05314,"revenue":75370230,"given_away":4235449},"mid":{"deals":2313,"won":1423,"discount":0.06949,"revenue":112705954,"given_away":8429110},"large":{"deals":919,"won":553,"discount":0.10448,"revenue":173636788,"given_away":20101805}}},"5|0|1":{"net":254252308,"margin":255319582,"revenue":345026463,"given_away":32808369,"needed":45856813,"handling":1067274,"rep_cost":296782,"approver_cost":770492,"spare":-13048444,"deals":7691,"won":4780,"cold":274,"asked_above":6342,"granted":5584,"refused":758,"discount":0.06718,"win_rate":0.62155,"days_waiting":4.04,"by_year":[{"won":1104,"discount":0.06785,"net":57586704},{"won":1689,"discount":0.0676,"net":88511927},{"won":1988,"discount":0.06718,"net":108153677}],"by_segment":{"small":{"deals":4490,"won":2872,"discount":0.05513,"revenue":72634021,"given_away":4257147},"mid":{"deals":2293,"won":1381,"discount":0.07866,"revenue":108411092,"given_away":9232221},"large":{"deals":909,"won":528,"discount":0.10549,"revenue":163981349,"given_away":19319001}}},"5|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"8|1|1":{"net":261629674,"margin":261881661,"revenue":353894136,"given_away":33383152,"needed":46024546,"handling":251987,"rep_cost":70071,"approver_cost":181916,"spare":-12641393,"deals":7840,"won":5112,"cold":68,"asked_above":1497,"granted":1324,"refused":174,"discount":0.08069,"win_rate":0.65197,"days_waiting":4.06,"by_year":[{"won":1162,"discount":0.08013,"net":58547783},{"won":1803,"discount":0.08059,"net":90876796},{"won":2146,"discount":0.08069,"net":112205095}],"by_segment":{"small":{"deals":4616,"won":3147,"discount":0.07742,"revenue":77787246,"given_away":6540184},"mid":{"deals":2325,"won":1452,"discount":0.08296,"revenue":113138751,"given_away":10242218},"large":{"deals":899,"won":513,"discount":0.0928,"revenue":162968139,"given_away":16600750}}},"8|1|0":{"net":271454996,"margin":271454996,"revenue":366831075,"given_away":38621572,"needed":49860003,"handling":0,"rep_cost":0,"approver_cost":0,"spare":-11238431,"deals":7880,"won":5200,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.08414,"win_rate":0.65991,"days_waiting":0.0,"by_year":[{"won":1180,"discount":0.08343,"net":60430653},{"won":1832,"discount":0.08377,"net":93910854},{"won":2189,"discount":0.08414,"net":117113489}],"by_segment":{"small":{"deals":4623,"won":3164,"discount":0.07817,"revenue":78156313,"given_away":6644343},"mid":{"deals":2337,"won":1479,"discount":0.08673,"revenue":114776083,"given_away":10921221},"large":{"deals":920,"won":557,"discount":0.10842,"revenue":173898679,"given_away":21056008}}},"8|0|1":{"net":259728119,"margin":260447517,"revenue":351956104,"given_away":39938687,"needed":49144888,"handling":719398,"rep_cost":200047,"approver_cost":519352,"spare":-9206200,"deals":7782,"won":4988,"cold":186,"asked_above":4274,"granted":3764,"refused":511,"discount":0.0805,"win_rate":0.64086,"days_waiting":4.06,"by_year":[{"won":1137,"discount":0.07754,"net":58503716},{"won":1762,"discount":0.07948,"net":90455459},{"won":2089,"discount":0.0805,"net":110768943}],"by_segment":{"small":{"deals":4547,"won":3008,"discount":0.06408,"revenue":75436800,"given_away":5204789},"mid":{"deals":2319,"won":1436,"discount":0.09556,"revenue":110677337,"given_away":11694151},"large":{"deals":916,"won":544,"discount":0.12208,"revenue":165841968,"given_away":23039748}}},"8|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"10|1|1":{"net":269770852,"margin":269921522,"revenue":364758814,"given_away":41613079,"needed":50465050,"handling":150671,"rep_cost":41898,"approver_cost":108773,"spare":-8851971,"deals":7946,"won":5324,"cold":41,"asked_above":895,"granted":790,"refused":106,"discount":0.09833,"win_rate":0.67002,"days_waiting":3.98,"by_year":[{"won":1208,"discount":0.09624,"net":60238261},{"won":1880,"discount":0.09786,"net":93583551},{"won":2236,"discount":0.09833,"net":115949040}],"by_segment":{"small":{"deals":4670,"won":3257,"discount":0.09457,"revenue":78973902,"given_away":8268794},"mid":{"deals":2364,"won":1526,"discount":0.10105,"revenue":116728675,"given_away":13129317},"large":{"deals":912,"won":541,"discount":0.10702,"revenue":169056237,"given_away":20214968}}},"10|1|0":{"net":275694340,"margin":275694340,"revenue":372559919,"given_away":44937626,"needed":52809188,"handling":0,"rep_cost":0,"approver_cost":0,"spare":-7871562,"deals":7970,"won":5381,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.10054,"win_rate":0.67508,"days_waiting":0.0,"by_year":[{"won":1219,"discount":0.09794,"net":61436250},{"won":1896,"discount":0.09974,"net":95276341},{"won":2266,"discount":0.10054,"net":118981750}],"by_segment":{"small":{"deals":4674,"won":3270,"discount":0.09521,"revenue":79227914,"given_away":8362002},"mid":{"deals":2371,"won":1543,"discount":0.10305,"revenue":117755778,"given_away":13544731},"large":{"deals":925,"won":568,"discount":0.11618,"revenue":175576227,"given_away":23030892}}},"10|0|1":{"net":263981922,"margin":264473358,"revenue":357396429,"given_away":44576003,"needed":51496980,"handling":491436,"rep_cost":136656,"approver_cost":354780,"spare":-6920977,"deals":7836,"won":5102,"cold":123,"asked_above":2920,"granted":2580,"refused":340,"discount":0.08667,"win_rate":0.65111,"days_waiting":4.07,"by_year":[{"won":1162,"discount":0.08164,"net":59820395},{"won":1798,"discount":0.08467,"net":91444589},{"won":2142,"discount":0.08667,"net":112716938}],"by_segment":{"small":{"deals":4565,"won":3050,"discount":0.06598,"revenue":76312972,"given_away":5436852},"mid":{"deals":2352,"won":1498,"discount":0.10524,"revenue":113917190,"given_away":13419338},"large":{"deals":920,"won":554,"discount":0.13342,"revenue":167166267,"given_away":25719813}}},"10|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"12|1|1":{"net":277141250,"margin":277253380,"revenue":374666730,"given_away":51135382,"needed":55459456,"handling":112130,"rep_cost":31180,"approver_cost":80949,"spare":-4324074,"deals":8041,"won":5518,"cold":28,"asked_above":666,"granted":588,"refused":78,"discount":0.11621,"win_rate":0.68622,"days_waiting":3.94,"by_year":[{"won":1251,"discount":0.11275,"net":61870658},{"won":1948,"discount":0.11536,"net":96188667},{"won":2319,"discount":0.11621,"net":119081924}],"by_segment":{"small":{"deals":4709,"won":3339,"discount":0.11174,"revenue":79424359,"given_away":10019153},"mid":{"deals":2404,"won":1606,"discount":0.11875,"revenue":120218786,"given_away":16208743},"large":{"deals":928,"won":573,"discount":0.12473,"revenue":175023585,"given_away":24907485}}},"12|1|0":{"net":280379454,"margin":280379454,"revenue":378891154,"given_away":53417561,"needed":56945884,"handling":0,"rep_cost":0,"approver_cost":0,"spare":-3528323,"deals":8055,"won":5554,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.11783,"win_rate":0.68946,"days_waiting":0.0,"by_year":[{"won":1256,"discount":0.11368,"net":62462854},{"won":1959,"discount":0.11664,"net":97110795},{"won":2339,"discount":0.11783,"net":120805805}],"by_segment":{"small":{"deals":4713,"won":3352,"discount":0.11238,"revenue":79664565,"given_away":10119145},"mid":{"deals":2406,"won":1614,"discount":0.11971,"revenue":120603960,"given_away":16413095},"large":{"deals":935,"won":588,"discount":0.13094,"revenue":178622629,"given_away":26885321}}},"12|0|1":{"net":267459035,"margin":267796855,"revenue":361887642,"given_away":48755006,"needed":53600862,"handling":337820,"rep_cost":93939,"approver_cost":243881,"spare":-4845855,"deals":7869,"won":5180,"cold":84,"asked_above":2007,"granted":1781,"refused":226,"discount":0.09125,"win_rate":0.65824,"days_waiting":4.06,"by_year":[{"won":1174,"discount":0.08452,"net":60444165},{"won":1824,"discount":0.08839,"net":92473164},{"won":2182,"discount":0.09125,"net":114541706}],"by_segment":{"small":{"deals":4569,"won":3066,"discount":0.06666,"revenue":76627147,"given_away":5522142},"mid":{"deals":2375,"won":1549,"discount":0.11203,"revenue":116922063,"given_away":14798206},"large":{"deals":924,"won":565,"discount":0.14455,"revenue":168338431,"given_away":28434659}}},"12|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"15|1|1":{"net":282925132,"margin":283012943,"revenue":382449923,"given_away":65754277,"needed":62407285,"handling":87811,"rep_cost":24418,"approver_cost":63393,"spare":3346992,"deals":8158,"won":5759,"cold":22,"asked_above":522,"granted":461,"refused":60,"discount":0.143,"win_rate":0.70593,"days_waiting":3.96,"by_year":[{"won":1299,"discount":0.13739,"net":62701406},{"won":2033,"discount":0.14158,"net":98127086},{"won":2427,"discount":0.143,"net":122096640}],"by_segment":{"small":{"deals":4764,"won":3452,"discount":0.13769,"revenue":79798518,"given_away":12782916},"mid":{"deals":2454,"won":1702,"discount":0.14465,"revenue":123772021,"given_away":20938813},"large":{"deals":941,"won":604,"discount":0.15196,"revenue":178879384,"given_away":32032549}}},"15|1|0":{"net":285367577,"margin":285367577,"revenue":385631861,"given_away":67268233,"needed":63439495,"handling":0,"rep_cost":0,"approver_cost":0,"spare":3828738,"deals":8169,"won":5788,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.14421,"win_rate":0.70852,"days_waiting":0.0,"by_year":[{"won":1302,"discount":0.13775,"net":63199195},{"won":2043,"discount":0.14246,"net":98853713},{"won":2443,"discount":0.14421,"net":123314669}],"by_segment":{"small":{"deals":4768,"won":3465,"discount":0.13836,"revenue":80032666,"given_away":12898017},"mid":{"deals":2455,"won":1707,"discount":0.1452,"revenue":123961896,"given_away":21066034},"large":{"deals":946,"won":616,"discount":0.15498,"revenue":181637299,"given_away":33304182}}},"15|0|1":{"net":272767714,"margin":272927894,"revenue":368821478,"given_away":54305591,"needed":56664642,"handling":160180,"rep_cost":44542,"approver_cost":115638,"spare":-2359051,"deals":7897,"won":5251,"cold":42,"asked_above":952,"granted":844,"refused":108,"discount":0.09564,"win_rate":0.66493,"days_waiting":4.15,"by_year":[{"won":1184,"discount":0.08712,"net":61061985},{"won":1846,"discount":0.09178,"net":94140273},{"won":2220,"discount":0.09564,"net":117565457}],"by_segment":{"small":{"deals":4570,"won":3069,"discount":0.06684,"revenue":76690194,"given_away":5543377},"mid":{"deals":2394,"won":1592,"discount":0.1164,"revenue":119589367,"given_away":15823058},"large":{"deals":934,"won":590,"discount":0.16031,"revenue":172541918,"given_away":32939155}}},"15|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"18|1|1":{"net":288191028,"margin":288267899,"revenue":389551216,"given_away":81486413,"needed":69900224,"handling":76871,"rep_cost":21376,"approver_cost":55495,"spare":11586189,"deals":8244,"won":5938,"cold":19,"asked_above":457,"granted":405,"refused":52,"discount":0.16974,"win_rate":0.72031,"days_waiting":3.94,"by_year":[{"won":1335,"discount":0.16197,"net":63279915},{"won":2095,"discount":0.16774,"net":99776053},{"won":2509,"discount":0.16974,"net":125135061}],"by_segment":{"small":{"deals":4795,"won":3518,"discount":0.16366,"revenue":78868061,"given_away":15488111},"mid":{"deals":2491,"won":1774,"discount":0.17049,"revenue":125368144,"given_away":25776617},"large":{"deals":958,"won":647,"discount":0.17832,"revenue":185315010,"given_away":40221685}}},"18|1|0":{"net":289939104,"margin":289939104,"revenue":391809600,"given_away":82512155,"needed":70633102,"handling":0,"rep_cost":0,"approver_cost":0,"spare":11879053,"deals":8253,"won":5963,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.17077,"win_rate":0.72254,"days_waiting":0.0,"by_year":[{"won":1336,"discount":0.16206,"net":63519539},{"won":2104,"discount":0.16844,"net":100427158},{"won":2524,"discount":0.17077,"net":125992408}],"by_segment":{"small":{"deals":4799,"won":3531,"discount":0.16434,"revenue":79094798,"given_away":15615493},"mid":{"deals":2492,"won":1778,"discount":0.17103,"revenue":125546443,"given_away":25915415},"large":{"deals":962,"won":654,"discount":0.17956,"revenue":187168360,"given_away":40981248}}},"18|0|1":{"net":278716439,"margin":278787504,"revenue":376739870,"given_away":58772275,"needed":59511761,"handling":71065,"rep_cost":19761,"approver_cost":51303,"spare":-739486,"deals":7914,"won":5294,"cold":18,"asked_above":422,"granted":379,"refused":43,"discount":0.0982,"win_rate":0.66897,"days_waiting":4.14,"by_year":[{"won":1190,"discount":0.08847,"net":61890953},{"won":1859,"discount":0.09358,"net":95872429},{"won":2245,"discount":0.0982,"net":120953057}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1601,"discount":0.11722,"revenue":120103513,"given_away":16024002},"large":{"deals":948,"won":624,"discount":0.17122,"revenue":179925444,"given_away":37199894}}},"18|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"20|1|1":{"net":289405114,"margin":289476263,"revenue":391184139,"given_away":91958805,"needed":74649725,"handling":71149,"rep_cost":19785,"approver_cost":51364,"spare":17309080,"deals":8284,"won":6023,"cold":17,"asked_above":423,"granted":373,"refused":50,"discount":0.18751,"win_rate":0.72704,"days_waiting":3.95,"by_year":[{"won":1354,"discount":0.17833,"net":63753621},{"won":2124,"discount":0.18514,"net":100109491},{"won":2545,"discount":0.18751,"net":125542001}],"by_segment":{"small":{"deals":4809,"won":3544,"discount":0.18096,"revenue":77866841,"given_away":17269891},"mid":{"deals":2503,"won":1805,"discount":0.18775,"revenue":124868849,"given_away":28871527},"large":{"deals":972,"won":674,"discount":0.19551,"revenue":188448448,"given_away":45817386}}},"20|1|0":{"net":290264365,"margin":290264365,"revenue":392249142,"given_away":92643348,"needed":75083352,"handling":0,"rep_cost":0,"approver_cost":0,"spare":17559995,"deals":8290,"won":6043,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.18851,"win_rate":0.72895,"days_waiting":0.0,"by_year":[{"won":1354,"discount":0.17834,"net":63750897},{"won":2132,"discount":0.18579,"net":100483046},{"won":2558,"discount":0.18851,"net":126030423}],"by_segment":{"small":{"deals":4814,"won":3557,"discount":0.18166,"revenue":78086107,"given_away":17404744},"mid":{"deals":2504,"won":1809,"discount":0.1883,"revenue":125040650,"given_away":29016822},"large":{"deals":973,"won":677,"discount":0.19631,"revenue":189122385,"given_away":46221781}}},"20|0|1":{"net":281586638,"margin":281616974,"revenue":380563479,"given_away":60637983,"needed":60813838,"handling":30336,"rep_cost":8436,"approver_cost":21900,"spare":-175854,"deals":7920,"won":5311,"cold":7,"asked_above":180,"granted":162,"refused":18,"discount":0.09908,"win_rate":0.67051,"days_waiting":4.22,"by_year":[{"won":1193,"discount":0.08898,"net":62434036},{"won":1864,"discount":0.09422,"net":96834628},{"won":2253,"discount":0.09908,"net":122317975}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.1173,"revenue":120156996,"given_away":16043942},"large":{"deals":954,"won":639,"discount":0.17506,"revenue":183695570,"given_away":39045662}}},"20|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"25|1|1":{"net":288243882,"margin":288314189,"revenue":389613769,"given_away":118771557,"needed":86279728,"handling":70307,"rep_cost":19551,"approver_cost":50757,"spare":32491830,"deals":8350,"won":6166,"cold":18,"asked_above":418,"granted":369,"refused":48,"discount":0.23194,"win_rate":0.73837,"days_waiting":3.95,"by_year":[{"won":1384,"discount":0.21916,"net":63461415},{"won":2172,"discount":0.22863,"net":99620523},{"won":2610,"discount":0.23194,"net":125161945}],"by_segment":{"small":{"deals":4826,"won":3584,"discount":0.22421,"revenue":74579399,"given_away":21645939},"mid":{"deals":2526,"won":1849,"discount":0.231,"revenue":121306705,"given_away":36447301},"large":{"deals":999,"won":733,"discount":0.23835,"revenue":193727665,"given_away":60678317}}},"25|1|0":{"net":288917162,"margin":288917162,"revenue":390428597,"given_away":119458808,"needed":86726878,"handling":0,"rep_cost":0,"approver_cost":0,"spare":32731929,"deals":8356,"won":6186,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.23296,"win_rate":0.74024,"days_waiting":0.0,"by_year":[{"won":1384,"discount":0.21916,"net":63461415},{"won":2179,"discount":0.22929,"net":99872781},{"won":2623,"discount":0.23296,"net":125582966}],"by_segment":{"small":{"deals":4830,"won":3597,"discount":0.22494,"revenue":74778466,"given_away":21800991},"mid":{"deals":2526,"won":1854,"discount":0.23156,"revenue":121460679,"given_away":36610424},"large":{"deals":999,"won":736,"discount":0.239,"revenue":194189452,"given_away":61047393}}},"25|0|1":{"net":283056925,"margin":283058313,"revenue":382511234,"given_away":61737277,"needed":61544112,"handling":1388,"rep_cost":386,"approver_cost":1002,"spare":193165,"deals":7923,"won":5319,"cold":0,"asked_above":8,"granted":8,"refused":0,"discount":0.0997,"win_rate":0.67131,"days_waiting":3.62,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09455,"net":97297636},{"won":2258,"discount":0.0997,"net":123205760}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17734,"revenue":185628541,"given_away":40139833}}},"25|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"30|1|1":{"net":277718339,"margin":277789151,"revenue":375390745,"given_away":143695999,"needed":95648294,"handling":70812,"rep_cost":19691,"approver_cost":51121,"spare":48047705,"deals":8376,"won":6221,"cold":18,"asked_above":421,"granted":372,"refused":49,"discount":0.27625,"win_rate":0.74275,"days_waiting":3.95,"by_year":[{"won":1394,"discount":0.25979,"net":61118263},{"won":2193,"discount":0.27202,"net":96285776},{"won":2634,"discount":0.27625,"net":120314299}],"by_segment":{"small":{"deals":4831,"won":3593,"discount":0.26731,"revenue":70597192,"given_away":25877960},"mid":{"deals":2534,"won":1869,"discount":0.27422,"revenue":115697561,"given_away":43716810},"large":{"deals":1011,"won":759,"discount":0.28132,"revenue":189095991,"given_away":74101228}}},"30|1|0":{"net":278408352,"margin":278408352,"revenue":376227503,"given_away":144509754,"needed":96220933,"handling":0,"rep_cost":0,"approver_cost":0,"spare":48288821,"deals":8382,"won":6242,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.27729,"win_rate":0.74464,"days_waiting":0.0,"by_year":[{"won":1394,"discount":0.25979,"net":61118263},{"won":2200,"discount":0.2727,"net":96553176},{"won":2647,"discount":0.27729,"net":120736913}],"by_segment":{"small":{"deals":4835,"won":3606,"discount":0.26807,"revenue":70778459,"given_away":26050813},"mid":{"deals":2535,"won":1873,"discount":0.27479,"revenue":115835151,"given_away":43896317},"large":{"deals":1012,"won":762,"discount":0.28202,"revenue":189613894,"given_away":74562624}}},"30|0|1":{"net":283050013,"margin":283050055,"revenue":382500075,"given_away":61748437,"needed":61546431,"handling":42,"rep_cost":12,"approver_cost":30,"spare":202005,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.14,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123200214}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185617381,"given_away":40150993}}},"30|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"40|1|1":{"net":247383394,"margin":247454543,"revenue":334398031,"given_away":190522119,"needed":111679226,"handling":71149,"rep_cost":19785,"approver_cost":51364,"spare":78842894,"deals":8389,"won":6249,"cold":18,"asked_above":423,"granted":373,"refused":50,"discount":0.36469,"win_rate":0.74489,"days_waiting":3.94,"by_year":[{"won":1401,"discount":0.34091,"net":55131809},{"won":2203,"discount":0.35855,"net":85732998},{"won":2646,"discount":0.36469,"net":106518587}],"by_segment":{"small":{"deals":4833,"won":3598,"discount":0.35345,"revenue":62337507,"given_away":34269771},"mid":{"deals":2537,"won":1879,"discount":0.36045,"revenue":102565344,"given_away":57807391},"large":{"deals":1018,"won":772,"discount":0.36702,"revenue":169495180,"given_away":98444958}}},"40|1|0":{"net":247948447,"margin":247948447,"revenue":335065469,"given_away":191505195,"needed":112417525,"handling":0,"rep_cost":0,"approver_cost":0,"spare":79087670,"deals":8395,"won":6270,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.36579,"win_rate":0.74678,"days_waiting":0.0,"by_year":[{"won":1401,"discount":0.34091,"net":55131809},{"won":2210,"discount":0.35928,"net":85954682},{"won":2659,"discount":0.36579,"net":106861957}],"by_segment":{"small":{"deals":4838,"won":3611,"discount":0.35426,"revenue":62483325,"given_away":34478071},"mid":{"deals":2538,"won":1883,"discount":0.36106,"revenue":102669800,"given_away":58020032},"large":{"deals":1019,"won":775,"discount":0.36776,"revenue":169912344,"given_away":99007092}}},"40|0|1":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}},"40|0|0":{"net":283049307,"margin":283049307,"revenue":382499063,"given_away":61749448,"needed":61546431,"handling":0,"rep_cost":0,"approver_cost":0,"spare":203016,"deals":7923,"won":5319,"cold":0,"asked_above":0,"granted":0,"refused":0,"discount":0.09971,"win_rate":0.67131,"days_waiting":0.0,"by_year":[{"won":1194,"discount":0.08907,"net":62553529},{"won":1867,"discount":0.09456,"net":97296269},{"won":2258,"discount":0.09971,"net":123199508}],"by_segment":{"small":{"deals":4570,"won":3070,"discount":0.06688,"revenue":76710913,"given_away":5548379},"mid":{"deals":2396,"won":1602,"discount":0.11732,"revenue":120171780,"given_away":16049064},"large":{"deals":957,"won":647,"discount":0.17738,"revenue":185616370,"given_away":40152005}}}},"doubts":[{"name":"reps who ask for exactly the cap","format":"pct","rows":[{"at":0.3,"cap":0.25,"net":284060937,"over":1011630,"here":false},{"at":0.55,"cap":0.25,"net":287612070,"over":4562763,"here":false},{"at":0.78,"cap":0.2,"net":289405114,"over":6355807,"here":true},{"at":0.9,"cap":0.2,"net":290668156,"over":7618849,"here":false},{"at":1.0,"cap":0.2,"net":290977527,"over":7928220,"here":false}]},{"name":"how much of last year's discount the buyer expects","format":"pct","rows":[{"at":0.0,"cap":0.2,"net":315001528,"over":21499406,"here":false},{"at":0.5,"cap":0.2,"net":310481408,"over":19028058,"here":false},{"at":0.85,"cap":0.2,"net":297117163,"over":11299973,"here":false},{"at":1.0,"cap":0.2,"net":289405114,"over":6355807,"here":true}]},{"name":"what procurement asks for on top each year","format":"pct1","rows":[{"at":0.0,"cap":0.2,"net":293353384,"over":8206052,"here":false},{"at":0.008,"cap":0.2,"net":291475000,"over":7444692,"here":false},{"at":0.015,"cap":0.2,"net":289405114,"over":6355807,"here":true},{"at":0.03,"cap":0.2,"net":285426019,"over":4479713,"here":false}]},{"name":"win rate on a deal offered nothing it needs","format":"pct","rows":[{"at":0.35,"cap":0.25,"net":261380915,"over":24842643,"here":false},{"at":0.45,"cap":0.25,"net":277079365,"over":13472711,"here":false},{"at":0.52,"cap":0.2,"net":289405114,"over":6355807,"here":true},{"at":0.62,"cap":0.2,"net":311030775,"over":-2968792,"here":false}]}],"grants":[{"at":0.5,"net":282805738,"here":false},{"at":0.7,"net":282870093,"here":false},{"at":0.88,"net":282925132,"here":true},{"at":0.97,"net":283092738,"here":false},{"at":1.0,"net":283091042,"here":false}],"waits":[{"at":0.1,"net":284892109,"cold":1,"here":false},{"at":1.0,"net":283918740,"cold":9,"here":false},{"at":2.6,"net":282925132,"cold":22,"here":true},{"at":5.0,"net":281363406,"cold":38,"here":false},{"at":9.0,"net":279603165,"cold":63,"here":false}],"settings":{"anchor":0.78,"sticky":1.0,"ratchet":0.015,"grant_odds":0.88,"grant_trim":0.42,"review_days":2.6,"decay":0.011,"win_floor":0.52,"win_ceiling":0.82,"margin":0.74,"renewal_odds":0.86,"approver_hour":135.0,"rep_hour":78.0}};
+const $ = id => document.getElementById(id);
+const usd = n => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
+const num = n => Math.round(n).toLocaleString('en-US');
+const pct = (x, d) => (x * 100).toFixed(d === undefined ? 0 : d) + '%';
+const days = x => (Number.isInteger(x) ? String(x) : x.toFixed(1))
+  + (x === 1 ? ' day' : ' days');
+
+let capIdx = D.caps.indexOf(0.20);
+if (capIdx < 0) capIdx = 0;
+let published = true;
+let approval = true;
+
+const cell = (ci, pub, app) =>
+  D.cells[Math.round(D.caps[ci] * 100) + '|' + (pub ? 1 : 0) + '|' + (app ? 1 : 0)];
+
+function drawChart() {
+  const nets = D.caps.map((_, i) => cell(i, published, approval).net);
+  const ref = D.no_policy.net;
+  const top = Math.max(...nets, ref) * 1.04;
+  const bottom = Math.min(...nets, ref) * 0.94;
+  const span = top - bottom;
+  const h = v => Math.max(1, (v - bottom) / span * 100);
+
+  $('chart').innerHTML = D.caps.map((c, i) =>
+    '<button type="button" class="col' + (nets[i] < ref ? ' under' : '')
+    + (i === capIdx ? ' pick' : '') + '" data-i="' + i
+    + '" aria-pressed="' + (i === capIdx) + '" aria-label="cap ' + pct(c)
+    + ', keeps ' + usd(nets[i]) + '"><span class="bar" style="height:'
+    + h(nets[i]).toFixed(2) + '%"></span></button>').join('');
+  $('chart').querySelectorAll('.col').forEach(b =>
+    b.addEventListener('click', () => { capIdx = Number(b.dataset.i); render(); }));
+
+  $('refline').style.bottom = (h(ref) / 100 * 230) + 'px';
+  $('reflabel').textContent = 'no policy at all, ' + usd(ref);
+  $('ticks').innerHTML = D.caps.map((c, i) =>
+    '<span class="' + (i === capIdx ? 'pick' : '') + '">' + pct(c)
+    + '</span>').join('');
+
+  const beat = nets.filter(n => n > ref).length;
+  $('axisnote').textContent = 'Each column is a discount cap, from 0% to '
+    + pct(D.caps[D.caps.length - 1]) + '. ' + beat + ' of ' + nets.length
+    + ' beat having no policy at all. The scale does not start at zero,'
+    + ' so the differences look larger than they are against the whole'
+    + ' book.';
+}
+
+function render() {
+  drawChart();
+  const c = cell(capIdx, published, approval);
+  const ref = D.no_policy.net;
+
+  $('f-net').textContent = usd(c.net);
+  $('f-sub').textContent = num(c.won) + ' of ' + num(c.deals)
+    + ' deals won';
+  $('f-vs').textContent = usd(c.net - ref);
+  $('f-vs').className = c.net >= ref ? 'good' : 'bad';
+  $('f-vsub').textContent = c.net >= ref
+    ? 'this cap is worth having' : 'worse than no policy at all';
+  $('f-disc').textContent = pct(c.discount, 1);
+  $('f-dsub').textContent = 'against a cap of ' + pct(D.caps[capIdx]);
+  $('f-cold').textContent = num(c.cold);
+  $('f-csub').textContent = num(c.asked_above) + ' requests went up, '
+    + c.days_waiting + ' days each';
+
+  $('t-pub').setAttribute('aria-pressed', String(published));
+  $('t-app').setAttribute('aria-pressed', String(approval));
+  $('togglenote').textContent = (published
+    ? 'The cap is written down where reps can see it. '
+    : 'The cap exists but reps do not know the number. ')
+    + (approval
+      ? 'Anything above it goes to someone for approval.'
+      : 'There is nobody above it: a rep who asks for more simply gets it.');
+
+  $('year-rows').innerHTML = c.by_year.map((y, i) =>
+    '<tr><td>year ' + (i + 1) + '</td><td class="n">' + num(y.won)
+    + '</td><td class="n">' + pct(y.discount, 1) + '</td><td class="n">'
+    + usd(y.net) + '</td></tr>').join('');
+
+  $('seg-rows').innerHTML = D.segments.map(s => {
+    const x = c.by_segment[s];
+    return '<tr><td>' + s + '</td><td class="n">' + num(x.deals)
+      + '</td><td class="n">' + num(x.won) + '</td><td class="n">'
+      + pct(x.discount, 1) + '</td><td class="n">' + usd(x.revenue)
+      + '</td><td class="n">' + usd(x.given_away) + '</td></tr>';
+  }).join('');
+}
+
+function build() {
+  $('t-pub').addEventListener('click', () => { published = !published; render(); });
+  $('t-app').addEventListener('click', () => { approval = !approval; render(); });
+
+  $('anchor-rows').innerHTML = D.caps.map((c, i) => {
+    const shown = cell(i, true, true), hidden = cell(i, false, true);
+    return '<tr' + (i === 0 ? '' : '') + '><td>' + pct(c)
+      + '</td><td class="n">' + pct(shown.discount, 1) + '</td><td class="n">'
+      + pct(hidden.discount, 1) + '</td><td class="n">' + usd(shown.net)
+      + '</td><td class="n">' + usd(hidden.net) + '</td></tr>';
+  }).join('');
+
+  $('grant-rows').innerHTML = D.grants.map(g =>
+    '<tr' + (g.here ? ' class="here"' : '') + '><td class="n"'
+    + ' style="text-align:left">' + pct(g.at) + '</td><td class="n">'
+    + usd(g.net) + '</td></tr>').join('');
+
+  $('wait-rows').innerHTML = D.waits.map(w =>
+    '<tr' + (w.here ? ' class="here"' : '') + '><td class="n"'
+    + ' style="text-align:left">' + days(w.at) + '</td><td class="n">'
+    + usd(w.net) + '</td><td class="n">' + num(w.cold) + '</td></tr>').join('');
+
+  $('doubts').innerHTML = D.doubts.map(d =>
+    '<div class="scroll" style="margin-bottom:26px"><table><thead><tr><th>'
+    + d.name + '</th><th class="n">best cap</th><th class="n">kept after costs</th>'
+    + '<th class="n">over no policy</th></tr></thead><tbody>'
+    + d.rows.map(r => '<tr' + (r.here ? ' class="here"' : '')
+      + '><td class="n" style="text-align:left">'
+      + (d.format === 'pct1' ? pct(r.at, 1) : pct(r.at))
+      + '</td><td class="n">' + pct(r.cap) + '</td><td class="n">'
+      + usd(r.net) + '</td><td class="n">' + usd(r.over)
+      + '</td></tr>').join('')
+    + '</tbody></table></div>').join('');
+
+  $('foot-n').textContent = num(D.deals);
+  render();
+}
+build();
+</script>
+</body>
+</html>
