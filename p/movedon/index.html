@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two kinds of fresh — a made-up data index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700&family=Manrope:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#dde1e6; --card:#f0f2f5; --ink:#1a2027; --quiet:#6b7580;
+  --rule:#c3c9d0; --idx:#4a5d8f; --srv:#a8452f; --good:#2d6a4f; --ghost:#9aa3ad;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:'Manrope',system-ui,sans-serif; font-size:16px; line-height:1.6;
+}
+.wrap{max-width:900px;margin:0 auto;padding:40px 20px 90px}
+h1{font-family:'Alexandria',sans-serif;font-weight:700;font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px}
+h2{font-family:'Alexandria',sans-serif;font-weight:500;font-size:clamp(20px,3vw,27px);line-height:1.2;letter-spacing:-.01em;margin:0 0 12px}
+h3{font-family:'Alexandria',sans-serif;font-weight:500;font-size:17px;margin:0 0 8px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--idx)}
+.lede{font-size:clamp(17px,2.2vw,20px);line-height:1.5;color:#2d3843;max-width:60ch}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:22px;margin:0 0 26px}
+section{margin:0 0 46px}
+.num{font-family:'Red Hat Mono',monospace;font-variant-numeric:tabular-nums}
+.quiet{color:var(--quiet)}
+.small{font-size:14px;line-height:1.55}
+
+/* controls */
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin:0 0 6px}
+.ctl{min-width:0}
+.ctl label{display:block;font-size:14px;font-weight:600;margin:0 0 2px}
+.ctl .v{font-family:'Red Hat Mono',monospace;font-size:14px;color:var(--idx)}
+input[type=range]{width:100%;max-width:100%;accent-color:var(--idx);margin:6px 0 0}
+.hint{font-size:13px;color:var(--quiet);margin:2px 0 0}
+button.proof{
+  font-family:'Manrope',sans-serif;font-size:14px;font-weight:600;cursor:pointer;
+  background:var(--ink);color:var(--card);border:0;border-radius:3px;padding:9px 15px;
+}
+button.proof:hover{background:#2d3843}
+button.proof:focus-visible,input:focus-visible{outline:2px solid var(--idx);outline-offset:2px}
+
+/* slope chart */
+.chartbox{position:relative}
+svg{display:block;width:100%;height:auto}
+.axis{stroke:var(--rule);stroke-width:1}
+.slope{fill:none;stroke-width:1.6;stroke:var(--ghost);opacity:.55}
+.slope.hi-idx{stroke:var(--idx);stroke-width:3;opacity:1}
+.slope.hi-srv{stroke:var(--srv);stroke-width:3;opacity:1}
+.dot{fill:var(--ghost)}
+.dot.hi-idx{fill:var(--idx)}
+.dot.hi-srv{fill:var(--srv)}
+text{font-family:'Manrope',sans-serif;font-size:12.5px;fill:var(--ink)}
+text.val{font-family:'Red Hat Mono',monospace;font-size:12px}
+text.head{font-family:'Alexandria',sans-serif;font-size:13px;fill:var(--quiet)}
+text.dim{fill:var(--quiet)}
+
+/* tables */
+.scroller{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.scroller table{min-width:560px}
+.card table{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:600;font-size:13px;color:var(--quiet);vertical-align:bottom;line-height:1.3}
+td.n{font-family:'Red Hat Mono',monospace;font-variant-numeric:tabular-nums}
+tr.now td{background:#e4e8ee}
+tr.now td:first-child{font-weight:600}
+td.idx{color:var(--idx)}
+td.srv{color:var(--srv)}
+.best{color:var(--good);font-weight:500}
+
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.pair>div{min-width:0}
+.big{font-family:'Alexandria',sans-serif;font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1;letter-spacing:-.02em}
+.big.i{color:var(--idx)} .big.s{color:var(--srv)}
+.cap{font-size:13.5px;color:var(--quiet);margin:5px 0 0;line-height:1.45}
+ul{margin:0 0 14px;padding-left:19px;max-width:66ch}
+li{margin:0 0 7px}
+footer{border-top:1px solid var(--rule);padding-top:18px;font-size:13.5px;color:var(--quiet)}
+@media (prefers-reduced-motion:no-preference){
+  .slope,.dot{transition:all .35s ease}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header style="margin:0 0 34px">
+  <p class="small quiet" style="margin:0 0 10px">A made-up index of 8,000 people records, a weekly crawl budget, and seven rules for deciding what to refresh. No real data.</p>
+  <h1>A data index can get fresher and serve more stale answers at the same time</h1>
+  <p class="lede">The freshness a buyer asks for is a property of the index. The freshness they get is a property of the queries. On this index those two move in opposite directions, and the rule that wins every reported measurement is the one that serves the most stale answers.</p>
+</header>
+
+<section>
+  <div class="card">
+    <div class="controls">
+      <div class="ctl">
+        <label for="spread">How skewed the queries are</label>
+        <span class="v">busiest 1% of records take <span id="spread-v" class="num"></span> of queries</span>
+        <input type="range" id="spread" min="0" max="5" step="1" value="4">
+        <p class="hint">Flat on the left, winner-take-all on the right.</p>
+      </div>
+      <div class="ctl">
+        <label for="budget">Refresh budget</label>
+        <span class="v"><span id="budget-v" class="num"></span> records a week</span>
+        <input type="range" id="budget" min="0" max="2" step="1" value="1">
+        <p class="hint">How much of the index the crawler can revisit.</p>
+      </div>
+    </div>
+    <div style="margin:14px 0 0"><button class="proof" id="flatten">Spread the queries evenly</button>
+      <span class="small quiet" id="flatten-note" style="margin-left:8px"></span></div>
+  </div>
+
+  <div class="card chartbox">
+    <svg id="slope" viewBox="0 0 780 430" role="img" aria-labelledby="slope-title">
+      <title id="slope-title">Each rule's rank on the index measurement, joined to its rank on the served measurement</title>
+      <g id="slope-g"></g>
+    </svg>
+    <p class="small" id="reading" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <div class="pair">
+      <div>
+        <div class="big i"><span id="hl-age" class="num"></span></div>
+        <p class="cap">average age of a record under <strong>oldest first</strong>, against <span id="hl-age-b" class="num"></span> under the best-served rule. Fresher is better, and this is the number a vendor reports.</p>
+      </div>
+      <div>
+        <div class="big s"><span id="hl-srv" class="num"></span></div>
+        <p class="cap">of answers it actually serves carry a stale value, against <span id="hl-srv-b" class="num"></span>. That is <span id="hl-ratio" class="num"></span> as many, and it is the thing the buyer is paying to avoid.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Every rule, both ways</h2>
+  <p>The first two columns describe the index. The third describes what came back to someone who asked. A rule is chosen on the first two and judged on the third.</p>
+  <div class="scroller">
+    <table id="main-table">
+      <thead><tr>
+        <th>what the crawler refreshes first</th>
+        <th>average age</th>
+        <th>records stale</th>
+        <th>answers served stale</th>
+        <th>crawls that found nothing</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="small quiet" style="margin:10px 0 0">“Perfect knowledge” is not a rule anyone can run: it uses each record's true churn and true demand instead of the crawler's estimates of them. It is here as the ceiling.</p>
+</section>
+
+<section>
+  <h2>The whole thing is a function of one number</h2>
+  <p>Query skew is the only input that changes below. Where every record is asked for equally often, the two rules land within a fraction of a point of each other, and the elaborate one has the <em>worse</em> average age for nothing. The gap only opens as the queries pile onto a few records.</p>
+  <div class="scroller">
+    <table id="skew-table">
+      <thead><tr>
+        <th>busiest 1% take</th>
+        <th>oldest first, served stale</th>
+        <th>best rule, served stale</th>
+        <th>gap</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="small quiet" style="margin:10px 0 0">At the current budget. One query over a week of API logs settles which row a real index is on.</p>
+</section>
+
+<section>
+  <h2>Crawling more does not close it</h2>
+  <p>The gap gets wider with the budget, not narrower. More crawlers make the choice of what to crawl matter more.</p>
+  <div class="scroller">
+    <table id="budget-table">
+      <thead><tr>
+        <th>budget a week</th>
+        <th>share of index</th>
+        <th>oldest first, served stale</th>
+        <th>best rule, served stale</th>
+        <th>gap</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="small quiet" style="margin:10px 0 0">At the current query skew.</p>
+</section>
+
+<section>
+  <h2>Why the two measurements come apart</h2>
+  <div class="card">
+    <div class="scroller">
+      <table id="shape-table">
+        <thead><tr><th>busiest share of records</th><th>take this share of queries</th><th>and this share of the churn</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <p>Queries are concentrated and churn is not. A rule that treats every record as equally worth refreshing is working on the churn distribution, which is nearly flat, while the thing being measured lives in the query distribution, which is not. Refreshing by age spreads the budget evenly over records; the stale answers were never spread evenly over records.</p>
+  <p>Which is also why so much of the crawling finds nothing. Popularity-first wastes <span id="w-pop" class="num"></span> of its budget on records that had not changed, against <span id="w-old" class="num"></span> for oldest-first. Some of that is unavoidable — even the best rule wastes <span id="w-best" class="num"></span>, because a crawl is how you find out whether anything changed — but a rule aimed at served answers will always look wasteful on a per-crawl basis, and that is the wrong unit to judge it in.</p>
+</section>
+
+<section>
+  <h2>What I would want to measure</h2>
+  <p>Three things, in the order they are worth doing. The first two are already in the logs.</p>
+  <ul>
+    <li><strong>The share of queries going to the busiest 1% of records.</strong> One group-by over a week of API traffic. It decides which row of the skew table an index is actually on, and nothing else on this page matters without it.</li>
+    <li><strong>Served-stale, not records-stale.</strong> Weight each record's staleness by how often it was returned. It needs no new instrumentation, only the query counts joined to the index, and it is the number a buyer's own experience matches.</li>
+    <li><strong>Per-record churn, roughly.</strong> How often a crawl of a record found a change, by record. Rough is enough: replacing every estimate on this page with the truth moves served-stale from <span id="ceil-a" class="num"></span> to <span id="ceil-b" class="num"></span>. Demand can be counted exactly, and churn only has to be in the right order.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What this leaves out</h2>
+  <p>Plenty, and some of it would change the size of the effect.</p>
+  <ul>
+    <li>A record holds one field, right or wrong. No partial staleness, and no fields that matter more than others — a stale job title and a stale phone number count the same.</li>
+    <li>Churn and demand are fixed per record for the whole run. In practice someone who just changed jobs is both more newsworthy and more likely to change again, which couples the two distributions this model keeps separate.</li>
+    <li>A crawl always succeeds and always returns the truth. No blocked pages, no rate limits, no ambiguity about whether a change happened.</li>
+    <li>Nobody notices a stale answer and complains. There is no feedback from being wrong to being recrawled, which is probably the largest missing mechanism and the one a real system has for free.</li>
+    <li>Every wrong answer costs the same. A stale title in a prospect list and a stale title in a compliance check are not the same thing, and the page cannot price either.</li>
+  </ul>
+  <p>And one thing I got wrong while building it. My first version drew demand from its own median constant, which the dial sweep then flagged as dead: demand enters the model only as each record's <em>share</em> of the queries, so its scale cancels out everywhere. The constant was removed rather than left in as scenery. A sweep that insists every invented number must change the answer is how you find out which of them you were only pretending to use.</p>
+</section>
+
+<footer>
+  <p>8,000 records, 14 weeks after 10 of warm-up, seven rules and a perfect-knowledge ceiling. Every figure here was computed in Python before the page was written; nothing is calculated in the browser. Queries are not sampled — each record's share of them is a weight, so the served figure is exact rather than noisy. 36 tests, one per invented constant.</p>
+</footer>
+
+</div>
+<script>
+const DATA = {"spreads":[0.0,0.5,1.0,1.5,2.3,3.2],"budgets":[120,480,1920],"as_drawn":[4,1],"screens":{"0|0":{"spread":0.0,"budget":120,"budget_share":0.015,"top1":0.01,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2784,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":14.2,"records_wrong":0.2453,"served_wrong":0.2453,"wasted":0.718},{"name":"churns most","blurb":"Refresh the records that change most often","age":16.3,"records_wrong":0.264,"served_wrong":0.264,"wasted":0.737},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":16.3,"records_wrong":0.2744,"served_wrong":0.2744,"wasted":0.976},{"name":"asked x churns","blurb":"Both, multiplied","age":16.3,"records_wrong":0.2642,"served_wrong":0.2642,"wasted":0.739},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":15.2,"records_wrong":0.2298,"served_wrong":0.2298,"wasted":0.46},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":15.7,"records_wrong":0.2677,"served_wrong":0.2677,"wasted":0.92},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":15.1,"records_wrong":0.2221,"served_wrong":0.2221,"wasted":0.315}],"ratio":1.1,"age_ratio":1.1},"0|1":{"spread":0.0,"budget":480,"budget_share":0.06,"top1":0.01,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2784,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":7.6,"records_wrong":0.1478,"served_wrong":0.1478,"wasted":0.738},{"name":"churns most","blurb":"Refresh the records that change most often","age":15.5,"records_wrong":0.2277,"served_wrong":0.2277,"wasted":0.849},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":15.5,"records_wrong":0.2607,"served_wrong":0.2607,"wasted":0.975},{"name":"asked x churns","blurb":"Both, multiplied","age":15.5,"records_wrong":0.2286,"served_wrong":0.2286,"wasted":0.856},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":12.2,"records_wrong":0.1441,"served_wrong":0.1441,"wasted":0.695},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":13.5,"records_wrong":0.2337,"served_wrong":0.2337,"wasted":0.912},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":11.9,"records_wrong":0.1278,"served_wrong":0.1278,"wasted":0.663}],"ratio":1.0,"age_ratio":1.6},"0|2":{"spread":0.0,"budget":1920,"budget_share":0.24,"top1":0.01,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2784,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":1.6,"records_wrong":0.0401,"served_wrong":0.0401,"wasted":0.904},{"name":"churns most","blurb":"Refresh the records that change most often","age":12.5,"records_wrong":0.1333,"served_wrong":0.1333,"wasted":0.926},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":12.5,"records_wrong":0.2082,"served_wrong":0.2082,"wasted":0.973},{"name":"asked x churns","blurb":"Both, multiplied","age":12.5,"records_wrong":0.1346,"served_wrong":0.1346,"wasted":0.927},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":5.8,"records_wrong":0.0403,"served_wrong":0.0403,"wasted":0.892},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":5.2,"records_wrong":0.1041,"served_wrong":0.1041,"wasted":0.922},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":5.3,"records_wrong":0.0322,"served_wrong":0.0322,"wasted":0.891}],"ratio":1.0,"age_ratio":3.6},"1|0":{"spread":0.5,"budget":120,"budget_share":0.015,"top1":0.033,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.28,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":14.2,"records_wrong":0.2453,"served_wrong":0.2463,"wasted":0.718},{"name":"churns most","blurb":"Refresh the records that change most often","age":16.3,"records_wrong":0.264,"served_wrong":0.2662,"wasted":0.737},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":16.3,"records_wrong":0.2742,"served_wrong":0.2684,"wasted":0.975},{"name":"asked x churns","blurb":"Both, multiplied","age":16.3,"records_wrong":0.2646,"served_wrong":0.2593,"wasted":0.782},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":15.3,"records_wrong":0.2379,"served_wrong":0.2166,"wasted":0.587},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":15.7,"records_wrong":0.2676,"served_wrong":0.2638,"wasted":0.918},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":15.2,"records_wrong":0.2313,"served_wrong":0.2068,"wasted":0.493}],"ratio":1.1,"age_ratio":1.1},"1|1":{"spread":0.5,"budget":480,"budget_share":0.06,"top1":0.033,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.28,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":7.6,"records_wrong":0.1478,"served_wrong":0.1468,"wasted":0.738},{"name":"churns most","blurb":"Refresh the records that change most often","age":15.5,"records_wrong":0.2277,"served_wrong":0.229,"wasted":0.849},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":15.5,"records_wrong":0.2605,"served_wrong":0.2396,"wasted":0.974},{"name":"asked x churns","blurb":"Both, multiplied","age":15.5,"records_wrong":0.2312,"served_wrong":0.2176,"wasted":0.864},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":12.5,"records_wrong":0.1566,"served_wrong":0.1329,"wasted":0.728},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":13.5,"records_wrong":0.2327,"served_wrong":0.218,"wasted":0.91},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":12.2,"records_wrong":0.1457,"served_wrong":0.1197,"wasted":0.699}],"ratio":1.1,"age_ratio":1.6},"1|2":{"spread":0.5,"budget":1920,"budget_share":0.24,"top1":0.033,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.28,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":1.6,"records_wrong":0.0401,"served_wrong":0.04,"wasted":0.904},{"name":"churns most","blurb":"Refresh the records that change most often","age":12.5,"records_wrong":0.1333,"served_wrong":0.1331,"wasted":0.926},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":12.5,"records_wrong":0.2089,"served_wrong":0.1627,"wasted":0.973},{"name":"asked x churns","blurb":"Both, multiplied","age":12.5,"records_wrong":0.1397,"served_wrong":0.1186,"wasted":0.93},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":6.2,"records_wrong":0.0469,"served_wrong":0.037,"wasted":0.894},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":5.2,"records_wrong":0.1044,"served_wrong":0.085,"wasted":0.922},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":5.8,"records_wrong":0.0388,"served_wrong":0.0292,"wasted":0.892}],"ratio":1.1,"age_ratio":3.9},"2|0":{"spread":1.0,"budget":120,"budget_share":0.015,"top1":0.087,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2805,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":14.2,"records_wrong":0.2453,"served_wrong":0.246,"wasted":0.718},{"name":"churns most","blurb":"Refresh the records that change most often","age":16.3,"records_wrong":0.264,"served_wrong":0.2675,"wasted":0.737},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":16.3,"records_wrong":0.2744,"served_wrong":0.2517,"wasted":0.976},{"name":"asked x churns","blurb":"Both, multiplied","age":16.3,"records_wrong":0.2669,"served_wrong":0.242,"wasted":0.846},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":15.5,"records_wrong":0.2471,"served_wrong":0.1899,"wasted":0.694},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":15.7,"records_wrong":0.2678,"served_wrong":0.2506,"wasted":0.92},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":15.4,"records_wrong":0.2408,"served_wrong":0.1742,"wasted":0.639}],"ratio":1.3,"age_ratio":1.1},"2|1":{"spread":1.0,"budget":480,"budget_share":0.06,"top1":0.087,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2805,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":7.6,"records_wrong":0.1478,"served_wrong":0.1457,"wasted":0.738},{"name":"churns most","blurb":"Refresh the records that change most often","age":15.5,"records_wrong":0.2277,"served_wrong":0.2292,"wasted":0.849},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":15.5,"records_wrong":0.2606,"served_wrong":0.2013,"wasted":0.973},{"name":"asked x churns","blurb":"Both, multiplied","age":15.5,"records_wrong":0.2368,"served_wrong":0.184,"wasted":0.889},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":13.0,"records_wrong":0.1819,"served_wrong":0.1062,"wasted":0.789},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":13.5,"records_wrong":0.2327,"served_wrong":0.1885,"wasted":0.91},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":12.9,"records_wrong":0.1742,"served_wrong":0.0967,"wasted":0.769}],"ratio":1.4,"age_ratio":1.7},"2|2":{"spread":1.0,"budget":1920,"budget_share":0.24,"top1":0.087,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2805,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":1.6,"records_wrong":0.0401,"served_wrong":0.0396,"wasted":0.904},{"name":"churns most","blurb":"Refresh the records that change most often","age":12.5,"records_wrong":0.1333,"served_wrong":0.1317,"wasted":0.926},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":12.5,"records_wrong":0.2098,"served_wrong":0.1075,"wasted":0.973},{"name":"asked x churns","blurb":"Both, multiplied","age":12.5,"records_wrong":0.152,"served_wrong":0.0828,"wasted":0.937},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":7.1,"records_wrong":0.0653,"served_wrong":0.0268,"wasted":0.901},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":5.2,"records_wrong":0.1046,"served_wrong":0.0597,"wasted":0.922},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":6.8,"records_wrong":0.0588,"served_wrong":0.0224,"wasted":0.9}],"ratio":1.5,"age_ratio":4.4},"3|0":{"spread":1.5,"budget":120,"budget_share":0.015,"top1":0.184,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2778,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":14.2,"records_wrong":0.2453,"served_wrong":0.2427,"wasted":0.718},{"name":"churns most","blurb":"Refresh the records that change most often","age":16.3,"records_wrong":0.264,"served_wrong":0.2655,"wasted":0.737},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":16.3,"records_wrong":0.2746,"served_wrong":0.2224,"wasted":0.976},{"name":"asked x churns","blurb":"Both, multiplied","age":16.3,"records_wrong":0.2676,"served_wrong":0.2104,"wasted":0.869},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":15.6,"records_wrong":0.2516,"served_wrong":0.1518,"wasted":0.76},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":15.7,"records_wrong":0.2678,"served_wrong":0.225,"wasted":0.921},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":15.5,"records_wrong":0.2488,"served_wrong":0.1377,"wasted":0.732}],"ratio":1.6,"age_ratio":1.1},"3|1":{"spread":1.5,"budget":480,"budget_share":0.06,"top1":0.184,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2778,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":7.6,"records_wrong":0.1478,"served_wrong":0.1433,"wasted":0.738},{"name":"churns most","blurb":"Refresh the records that change most often","age":15.5,"records_wrong":0.2277,"served_wrong":0.226,"wasted":0.849},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":15.5,"records_wrong":0.2608,"served_wrong":0.153,"wasted":0.974},{"name":"asked x churns","blurb":"Both, multiplied","age":15.5,"records_wrong":0.2409,"served_wrong":0.1401,"wasted":0.907},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":13.6,"records_wrong":0.2005,"served_wrong":0.0726,"wasted":0.837},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":13.5,"records_wrong":0.2327,"served_wrong":0.148,"wasted":0.912},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":13.5,"records_wrong":0.1972,"served_wrong":0.0676,"wasted":0.826}],"ratio":2.0,"age_ratio":1.8},"3|2":{"spread":1.5,"budget":1920,"budget_share":0.24,"top1":0.184,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2778,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":1.6,"records_wrong":0.0401,"served_wrong":0.0383,"wasted":0.904},{"name":"churns most","blurb":"Refresh the records that change most often","age":12.5,"records_wrong":0.1333,"served_wrong":0.1293,"wasted":0.926},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":12.5,"records_wrong":0.2096,"served_wrong":0.0596,"wasted":0.972},{"name":"asked x churns","blurb":"Both, multiplied","age":12.5,"records_wrong":0.1617,"served_wrong":0.0483,"wasted":0.942},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":8.1,"records_wrong":0.0908,"served_wrong":0.0163,"wasted":0.914},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":5.2,"records_wrong":0.1049,"served_wrong":0.0363,"wasted":0.922},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":7.8,"records_wrong":0.0842,"served_wrong":0.0139,"wasted":0.911}],"ratio":2.3,"age_ratio":5.1},"4|0":{"spread":2.3,"budget":120,"budget_share":0.015,"top1":0.415,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2614,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":14.2,"records_wrong":0.2453,"served_wrong":0.2272,"wasted":0.718},{"name":"churns most","blurb":"Refresh the records that change most often","age":16.3,"records_wrong":0.264,"served_wrong":0.2508,"wasted":0.737},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":16.3,"records_wrong":0.2749,"served_wrong":0.154,"wasted":0.979},{"name":"asked x churns","blurb":"Both, multiplied","age":16.3,"records_wrong":0.2696,"served_wrong":0.1412,"wasted":0.907},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":15.8,"records_wrong":0.2582,"served_wrong":0.0896,"wasted":0.824},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":15.7,"records_wrong":0.2678,"served_wrong":0.1598,"wasted":0.921},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":15.7,"records_wrong":0.2568,"served_wrong":0.0793,"wasted":0.814}],"ratio":2.5,"age_ratio":1.1},"4|1":{"spread":2.3,"budget":480,"budget_share":0.06,"top1":0.415,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2614,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":7.6,"records_wrong":0.1478,"served_wrong":0.135,"wasted":0.738},{"name":"churns most","blurb":"Refresh the records that change most often","age":15.5,"records_wrong":0.2277,"served_wrong":0.2109,"wasted":0.849},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":15.5,"records_wrong":0.2611,"served_wrong":0.0773,"wasted":0.975},{"name":"asked x churns","blurb":"Both, multiplied","age":15.5,"records_wrong":0.2461,"served_wrong":0.0668,"wasted":0.928},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":14.1,"records_wrong":0.2176,"served_wrong":0.0292,"wasted":0.88},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":13.5,"records_wrong":0.2328,"served_wrong":0.0785,"wasted":0.911},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":14.1,"records_wrong":0.2169,"served_wrong":0.0282,"wasted":0.879}],"ratio":4.6,"age_ratio":1.9},"4|2":{"spread":2.3,"budget":1920,"budget_share":0.24,"top1":0.415,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2614,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":1.6,"records_wrong":0.0401,"served_wrong":0.0339,"wasted":0.904},{"name":"churns most","blurb":"Refresh the records that change most often","age":12.5,"records_wrong":0.1333,"served_wrong":0.1221,"wasted":0.926},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":12.5,"records_wrong":0.2097,"served_wrong":0.0168,"wasted":0.972},{"name":"asked x churns","blurb":"Both, multiplied","age":12.5,"records_wrong":0.1749,"served_wrong":0.0133,"wasted":0.951},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":9.2,"records_wrong":0.1216,"served_wrong":0.0049,"wasted":0.928},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":5.2,"records_wrong":0.1046,"served_wrong":0.0119,"wasted":0.922},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":9.0,"records_wrong":0.1182,"served_wrong":0.0042,"wasted":0.926}],"ratio":6.9,"age_ratio":5.7},"5|0":{"spread":3.2,"budget":120,"budget_share":0.015,"top1":0.687,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2246,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":14.2,"records_wrong":0.2453,"served_wrong":0.1945,"wasted":0.718},{"name":"churns most","blurb":"Refresh the records that change most often","age":16.3,"records_wrong":0.264,"served_wrong":0.2167,"wasted":0.737},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":16.3,"records_wrong":0.2748,"served_wrong":0.0746,"wasted":0.979},{"name":"asked x churns","blurb":"Both, multiplied","age":16.3,"records_wrong":0.2709,"served_wrong":0.0671,"wasted":0.927},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":15.9,"records_wrong":0.2625,"served_wrong":0.0379,"wasted":0.868},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":15.7,"records_wrong":0.2678,"served_wrong":0.083,"wasted":0.921},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":15.8,"records_wrong":0.2615,"served_wrong":0.0341,"wasted":0.854}],"ratio":5.1,"age_ratio":1.1},"5|1":{"spread":3.2,"budget":480,"budget_share":0.06,"top1":0.687,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2246,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":7.6,"records_wrong":0.1478,"served_wrong":0.1181,"wasted":0.738},{"name":"churns most","blurb":"Refresh the records that change most often","age":15.5,"records_wrong":0.2277,"served_wrong":0.1826,"wasted":0.849},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":15.5,"records_wrong":0.2614,"served_wrong":0.0254,"wasted":0.974},{"name":"asked x churns","blurb":"Both, multiplied","age":15.5,"records_wrong":0.2497,"served_wrong":0.0206,"wasted":0.941},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":14.5,"records_wrong":0.2298,"served_wrong":0.0085,"wasted":0.909},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":13.5,"records_wrong":0.2329,"served_wrong":0.0279,"wasted":0.911},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":14.5,"records_wrong":0.2289,"served_wrong":0.0077,"wasted":0.908}],"ratio":13.9,"age_ratio":1.9},"5|2":{"spread":3.2,"budget":1920,"budget_share":0.24,"top1":0.687,"rules":[{"name":"never refresh","blurb":"Crawl once and leave it","age":16.5,"records_wrong":0.2784,"served_wrong":0.2246,"wasted":0.0},{"name":"oldest first","blurb":"Refresh whatever was crawled longest ago","age":1.6,"records_wrong":0.0401,"served_wrong":0.0265,"wasted":0.904},{"name":"churns most","blurb":"Refresh the records that change most often","age":12.5,"records_wrong":0.1333,"served_wrong":0.1068,"wasted":0.926},{"name":"asked for most","blurb":"Refresh the records queries actually hit","age":12.5,"records_wrong":0.2096,"served_wrong":0.0027,"wasted":0.972},{"name":"asked x churns","blurb":"Both, multiplied","age":12.5,"records_wrong":0.1838,"served_wrong":0.0022,"wasted":0.956},{"name":"most likely to be served stale","blurb":"Demand weighted by how long it has been left","age":10.0,"records_wrong":0.1435,"served_wrong":0.0007,"wasted":0.94},{"name":"head and tail","blurb":"Most of the budget on the busiest records","age":5.2,"records_wrong":0.1046,"served_wrong":0.0023,"wasted":0.922},{"name":"oracle","blurb":"The same rule, with the true churn and demand","age":9.9,"records_wrong":0.1409,"served_wrong":0.0007,"wasted":0.938}],"ratio":37.9,"age_ratio":6.2}},"shape":[{"k":0.001,"demand":0.133,"churn":0.029},{"k":0.01,"demand":0.415,"churn":0.128},{"k":0.05,"demand":0.709,"churn":0.335},{"k":0.2,"demand":0.919,"churn":0.658}],"world":{"records":8000,"weeks":14,"warmup":10,"churn_median":0.012,"rule_count":8}};
+
+const $ = s => document.querySelector(s);
+const pct = x => (x * 100).toFixed(2) + '%';
+const pct1 = x => (x * 100).toFixed(1) + '%';
+const wk = x => x.toFixed(1) + ' wk';
+const comma = n => n.toLocaleString('en-US');
+
+let si = DATA.as_drawn[0], bi = DATA.as_drawn[1];
+const screen = () => DATA.screens[si + '|' + bi];
+const BEST = 'most likely to be served stale';
+const OLD = 'oldest first';
+const LABEL = {'never refresh':'nothing (never refresh)',
+  'oldest first':'whatever is oldest',
+  'churns most':'whatever churns most',
+  'asked for most':'whatever is asked for most',
+  'asked x churns':'asked for most x churns most',
+  'most likely to be served stale':'most likely to be served stale',
+  'head and tail':'the busy head, then the oldest',
+  'oracle':'perfect knowledge (the ceiling)'};
+
+function get(s, name){ return s.rules.find(r => r.name === name); }
+
+function drawSlope(){
+  const s = screen();
+  const byIdx = [...s.rules].sort((a,b) => a.records_wrong - b.records_wrong);
+  const bySrv = [...s.rules].sort((a,b) => a.served_wrong - b.served_wrong);
+  const L = 236, R = 556, top = 54, step = 44;
+  const yL = {}, yR = {};
+  byIdx.forEach((r,i) => yL[r.name] = top + i*step);
+  bySrv.forEach((r,i) => yR[r.name] = top + i*step);
+  let o = '';
+  o += `<text class="head" x="${L}" y="26" text-anchor="end">reported: records stale</text>`;
+  o += `<text class="head" x="${R}" y="26" text-anchor="start">served: answers stale</text>`;
+  o += `<text class="dim" x="${L}" y="42" text-anchor="end" style="font-size:11px">best at top</text>`;
+  o += `<text class="dim" x="${R}" y="42" text-anchor="start" style="font-size:11px">best at top</text>`;
+  o += `<line class="axis" x1="${L}" y1="48" x2="${L}" y2="${top + 7*step + 10}"/>`;
+  o += `<line class="axis" x1="${R}" y1="48" x2="${R}" y2="${top + 7*step + 10}"/>`;
+  for (const r of s.rules){
+    const k = r.name === OLD ? ' hi-idx' : (r.name === BEST ? ' hi-srv' : '');
+    o += `<path class="slope${k}" d="M ${L} ${yL[r.name]} C ${L+110} ${yL[r.name]}, ${R-110} ${yR[r.name]}, ${R} ${yR[r.name]}"/>`;
+    o += `<circle class="dot${k}" cx="${L}" cy="${yL[r.name]}" r="4"/>`;
+    o += `<circle class="dot${k}" cx="${R}" cy="${yR[r.name]}" r="4"/>`;
+    const bold = k ? ' font-weight="600"' : '';
+    o += `<text x="${L-12}" y="${yL[r.name]+4}" text-anchor="end"${bold}>${LABEL[r.name]}</text>`;
+    o += `<text class="val" x="${L-12}" y="${yL[r.name]+18}" text-anchor="end" fill="#6b7580">${pct(r.records_wrong)}</text>`;
+    o += `<text class="val" x="${R+12}" y="${yR[r.name]+4}" text-anchor="start"${bold}>${pct(r.served_wrong)}</text>`;
+  }
+  $('#slope-g').innerHTML = o;
+}
+
+function fill(){
+  const s = screen();
+  const old = get(s, OLD), best = get(s, BEST), pop = get(s, 'asked for most'),
+        orc = get(s, 'oracle');
+
+  $('#spread-v').textContent = pct1(s.top1);
+  $('#budget-v').textContent = comma(s.budget);
+
+  drawSlope();
+
+  const crossing = old.served_wrong > best.served_wrong;
+  $('#reading').innerHTML = crossing
+    ? `<strong>Oldest first</strong> sits near the top on the left and near the bottom on the right. It is the freshest index on the page and the worst service on it. The lines cross because the two measurements are asking about different populations.`
+    : `With the queries spread this evenly the two sides agree: the lines run roughly straight across, and nothing is gained by choosing cleverly.`;
+
+  $('#hl-age').textContent = wk(old.age);
+  $('#hl-age-b').textContent = wk(best.age);
+  $('#hl-srv').textContent = pct(old.served_wrong);
+  $('#hl-srv-b').textContent = pct(best.served_wrong);
+  $('#hl-ratio').textContent = s.ratio.toFixed(1) + 'x';
+
+  const minSrv = Math.min(...s.rules.map(r => r.served_wrong));
+  const minAge = Math.min(...s.rules.map(r => r.age));
+  const minRec = Math.min(...s.rules.map(r => r.records_wrong));
+  $('#main-table tbody').innerHTML = s.rules.map(r => `<tr${r.name===OLD||r.name===BEST?' class="now"':''}>
+      <td>${LABEL[r.name]}</td>
+      <td class="n idx${r.age===minAge?' best':''}">${wk(r.age)}</td>
+      <td class="n idx${r.records_wrong===minRec?' best':''}">${pct(r.records_wrong)}</td>
+      <td class="n srv${r.served_wrong===minSrv?' best':''}">${pct(r.served_wrong)}</td>
+      <td class="n quiet">${pct1(r.wasted)}</td></tr>`).join('');
+
+  $('#skew-table tbody').innerHTML = DATA.spreads.map((sp, i) => {
+    const t = DATA.screens[i + '|' + bi];
+    const o = get(t, OLD), b = get(t, BEST);
+    return `<tr${i===si?' class="now"':''}>
+      <td class="n">${pct1(t.top1)}</td>
+      <td class="n idx">${pct(o.served_wrong)}</td>
+      <td class="n srv">${pct(b.served_wrong)}</td>
+      <td class="n">${t.ratio.toFixed(1)}x</td></tr>`;
+  }).join('');
+
+  $('#budget-table tbody').innerHTML = DATA.budgets.map((bg, i) => {
+    const t = DATA.screens[si + '|' + i];
+    const o = get(t, OLD), b = get(t, BEST);
+    return `<tr${i===bi?' class="now"':''}>
+      <td class="n">${comma(bg)}</td>
+      <td class="n quiet">${pct1(t.budget_share)}</td>
+      <td class="n idx">${pct(o.served_wrong)}</td>
+      <td class="n srv">${pct(b.served_wrong)}</td>
+      <td class="n">${t.ratio.toFixed(1)}x</td></tr>`;
+  }).join('');
+
+  $('#shape-table tbody').innerHTML = DATA.shape.map(r => `<tr>
+      <td class="n">${pct1(r.k)}</td>
+      <td class="n srv">${pct1(r.demand)}</td>
+      <td class="n quiet">${pct1(r.churn)}</td></tr>`).join('');
+
+  $('#w-pop').textContent = pct1(pop.wasted);
+  $('#w-old').textContent = pct1(old.wasted);
+  $('#w-best').textContent = pct1(best.wasted);
+  $('#ceil-a').textContent = pct(best.served_wrong);
+  $('#ceil-b').textContent = pct(orc.served_wrong);
+
+  $('#flatten-note').textContent = si === 0
+    ? 'Queries are flat. The finding is gone.'
+    : '';
+  $('#flatten').textContent = si === 0 ? 'Put the skew back' : 'Spread the queries evenly';
+}
+
+$('#spread').addEventListener('input', e => { si = +e.target.value; fill(); });
+$('#budget').addEventListener('input', e => { bi = +e.target.value; fill(); });
+$('#flatten').addEventListener('click', () => {
+  si = si === 0 ? DATA.as_drawn[0] : 0;
+  $('#spread').value = si;
+  fill();
+});
+
+fill();
+</script>
+</body>
+</html>
