@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a cheaper model actually costs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..800&family=Onest:wght@300..700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#dfe3e0; --card:#f1f3f1; --ink:#1b2320; --quiet:#6d7873;
+  --rule:#c2c9c4; --front:#17504f; --cheap:#9a6a12; --wrong:#96323f;
+  --saved:#2f6b45; --ghost:#b4bdb7;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:'Onest',system-ui,sans-serif; font-weight:350;
+  line-height:1.62; font-size:17px;
+}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px 90px}
+h1,h2,h3{font-family:'Rethink Sans',system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-weight:800;font-size:clamp(2.1rem,6vw,3.5rem);letter-spacing:-.025em;max-width:16ch}
+h2{font-weight:700;font-size:clamp(1.35rem,3.4vw,1.9rem);letter-spacing:-.018em;margin:0 0 .5rem}
+h3{font-weight:650;font-size:1.03rem;letter-spacing:-.008em;margin:0 0 .35rem}
+p{margin:0 0 1rem;max-width:72ch}
+.mono{font-family:'Spline Sans Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--front)}
+header{padding:64px 0 34px}
+.stand{font-size:1.2rem;color:var(--quiet);max-width:60ch;margin-top:1.1rem}
+section{padding:40px 0;border-top:1px solid var(--rule)}
+.card{background:var(--card);border-radius:12px;padding:22px 24px;margin:20px 0}
+.note{color:var(--quiet);font-size:.94rem;max-width:68ch}
+.scroller{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+.scroller table{min-width:560px}
+.card table{min-width:0}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;font-size:.8rem;color:var(--quiet);letter-spacing:.01em}
+tbody tr.here{background:#e4eae6}
+tbody tr.here td{font-weight:600}
+td.num,th.num{font-family:'Spline Sans Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:22px 0 10px}
+.ctl{min-width:0}
+.ctl label{display:block;font-size:.84rem;color:var(--quiet);margin-bottom:6px}
+.ctl output{font-family:'Spline Sans Mono',ui-monospace,monospace;font-weight:600;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--front)}
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0 6px}
+.counter{min-width:0}
+.counter .v{font-family:'Spline Sans Mono',ui-monospace,monospace;font-size:1.5rem;font-weight:600;letter-spacing:-.02em;display:block;line-height:1.15}
+.counter .k{font-size:.82rem;color:var(--quiet);display:block}
+.chart{position:relative;margin:8px 0 2px}
+svg{display:block;width:100%;height:auto}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:var(--quiet);margin-top:8px}
+.key i{display:inline-block;width:22px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.lede{font-size:1.06rem}
+.big{font-family:'Spline Sans Mono',ui-monospace,monospace;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.two>*{min-width:0}
+@media(max-width:620px){.two{grid-template-columns:1fr}body{font-size:16px}}
+footer{padding:34px 0 0;border-top:1px solid var(--rule);color:var(--quiet);font-size:.9rem}
+ul{max-width:72ch;padding-left:1.1rem}
+li{margin-bottom:.4rem}
+.flat{color:var(--wrong)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>What a cheaper model actually costs</h1>
+  <p class="stand">A coding agent works in a loop, so a cheap model's mistake is not a worse
+  answer — it is another turn, or a quiet error that every later step is built on. On a made-up
+  month of <span class="mono" id="w-tasks"></span> tasks, what a bill cut costs in correctness
+  turns out to depend almost entirely on the harness rather than on the models.</p>
+</header>
+
+<section id="hero">
+  <h2>The trade, and the one dial that moves it</h2>
+  <p>Every point is a routing threshold: how much of the month's bill it leaves, against how many
+  tasks come back quietly wrong — finished, reported done, and built on an error nobody caught.
+  The nine lines are nine harnesses. Only the share of failed steps that get noticed changes
+  between them; the models, the prices and the rule are identical.</p>
+
+  <div class="controls">
+    <div class="ctl">
+      <label for="c-catch">Failed steps the harness notices — <output id="o-catch"></output></label>
+      <input type="range" id="c-catch" min="0" max="8" step="1" value="7">
+    </div>
+    <div class="ctl">
+      <label for="c-tol">Tasks of 3,000 you will accept coming back wrong — <output id="o-tol"></output></label>
+      <input type="range" id="c-tol" min="0" max="5" step="1" value="1">
+    </div>
+  </div>
+
+  <div class="chart">
+    <svg id="svg" viewBox="0 0 900 420" role="img" aria-label="The month's bill against tasks quietly wrong, one line per harness"></svg>
+  </div>
+  <div class="key">
+    <span><i style="border-color:var(--front)"></i>the harness you chose</span>
+    <span><i style="border-color:var(--ghost)"></i>the other eight</span>
+    <span><i style="border-color:var(--wrong);border-top-style:dashed"></i>the tolerance you set</span>
+  </div>
+
+  <div class="counters">
+    <div class="counter"><span class="v" id="k-saving"></span><span class="k">off the month's bill</span></div>
+    <div class="counter"><span class="v" id="k-spend"></span><span class="k">bill, from <span class="mono" id="k-base"></span></span></div>
+    <div class="counter"><span class="v" id="k-cheap"></span><span class="k">of calls on the cheap model</span></div>
+    <div class="counter"><span class="v" id="k-lost"></span><span class="k">tasks quietly wrong, of <span class="mono" id="k-right"></span></span></div>
+  </div>
+  <p class="note" id="hero-note"></p>
+</section>
+
+<section>
+  <h2>First, the discount does not arrive in full</h2>
+  <p>Before any routing decision is made, the price list already overstates the saving. The cheap
+  model is <span class="big" id="p-ratio"></span> cheaper per token. Running the whole month on it
+  costs only <span class="big" id="p-realised"></span> less, because the calls it gets wrong are
+  paid for again — sometimes on the same model, sometimes after the agent has walked a few steps
+  further and has to come back.</p>
+  <div class="card">
+    <div class="scroller"><table>
+      <thead><tr><th>Every step on</th><th class="num">bill</th><th class="num">tasks right</th><th class="num">quietly wrong</th><th class="num">per task right</th></tr></thead>
+      <tbody id="t-plain"></tbody>
+    </table></div>
+    <p class="note" style="margin:12px 0 0">Retries eat <span class="big" id="p-eaten"></span> of the
+    advertised discount. The rest of this page is about what the remainder costs.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The harness sets the exchange rate</h2>
+  <p>Same two models, same prices, same rule, same tolerance of 15 tasks in 3,000. The only
+  difference between these rows is how often a failed step announces itself — a test goes red, the
+  build breaks, the type checker complains — rather than passing quietly into the next step.</p>
+  <div class="scroller"><table>
+    <thead><tr><th>Failures noticed</th><th class="num">all-frontier bill</th><th class="num">tasks right</th><th class="num">cut to</th><th class="num">saving</th><th class="num">cheap calls</th></tr></thead>
+    <tbody id="t-catch"></tbody>
+  </table></div>
+  <p class="note" style="margin-top:14px">The whole payoff lives in the last tenth. Between a 90%
+  catch rate and a 40% one the available saving does not move at all — so a mediocre harness is not
+  improved into a useful one, it is only improved into a slightly different mediocre one. And a
+  router pointed at a bad harness is not harmless: the bill falls, and the work quietly does not
+  get done.</p>
+</section>
+
+<section>
+  <h2>Nine rules over the same month</h2>
+  <p id="rules-lede"></p>
+  <div class="scroller"><table>
+    <thead><tr><th>Rule</th><th class="num">bill</th><th class="num">tasks right</th><th class="num">quietly wrong</th><th class="num">cheap calls</th></tr></thead>
+    <tbody id="t-rules"></tbody>
+  </table></div>
+  <p class="note" style="margin-top:14px">The oracle is cheap exactly when the cheap model would
+  have landed — a ceiling nobody can reach, on the page so the other rules can be read against
+  something rather than against each other.</p>
+</section>
+
+<section>
+  <h2>Two explanations I believed first</h2>
+  <div class="two">
+    <div>
+      <h3>Route by position, not difficulty</h3>
+      <p>An error early in a loop poisons every step after it and an error on the last step costs
+      one retry, so I was sure where a step falls would matter more than how hard it looks. At
+      matched spend it does not.</p>
+      <div class="card"><table>
+        <tbody id="t-pos"></tbody>
+      </table></div>
+      <p class="note">Difficulty predicts whether a step lands at all; position only predicts what a
+      failure costs once it happens. The first turns out to be the bigger lever, and the rule built
+      on the better story is the worse rule.</p>
+    </div>
+    <div>
+      <h3>Try cheap first, escalate on failure</h3>
+      <p>The obvious engineering move, and it reads as free: you only pay the frontier price when
+      the cheap attempt comes back wrong. It repairs the failures somebody noticed, and no others.</p>
+      <div class="card"><table>
+        <tbody id="t-esc"></tbody>
+      </table></div>
+      <p class="note" id="esc-note"></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What would settle it</h2>
+  <p>Three numbers, and all three are things a company that both routes the calls and measures the
+  work can compute while nobody else can.</p>
+  <ul>
+    <li><strong>The catch rate.</strong> Of the steps a model got wrong, what share did the harness
+    notice before the agent moved on? Everything on this page is a function of that number, and a
+    token router on its own cannot see it.</li>
+    <li><strong>The quiet-error rate, per model.</strong> Not how often each model fails, which
+    benchmarks already say, but how often its failures are the kind that pass silently. Two models
+    with the same failure rate can be far apart on this.</li>
+    <li><strong>The share of the bill spent on retries and unwinds</strong> rather than on first
+    attempts. It is the difference between the discount on the price list and the one that arrives,
+    and it is already in the traces.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What this leaves out</h2>
+  <p>Enough that the magnitudes should not be trusted, only the shape:</p>
+  <ul>
+    <li>Steps are independent once a fault is recorded. In a real agent a bad early step changes
+    what the later steps even are, which if anything makes the quiet errors worse than modelled.</li>
+    <li>A step's difficulty is one number, and the agent reads it with a fixed blur. Nothing
+    learns, improves, or gets better at routing over the month.</li>
+    <li>The two models differ only in how often they land — never in style, latency, context
+    window, or what they are good at. A real cheap model is not a worse frontier model.</li>
+    <li>There is no person reviewing anything, which in practice is the largest catch rate of
+    all.</li>
+    <li>Retries re-read a fixed multiple of the first attempt, when in a real loop a retry carries
+    the whole conversation and the multiple grows.</li>
+  </ul>
+  <p class="note">Measured against an explicit tolerance and averaged over four independently drawn
+  months. An earlier version matched the frontier's finished count exactly and reported a cliff
+  that was mostly sampling error — 3,000 tasks carry about ±15 of it, so a search for "the cheapest
+  setting that finishes just as many" lands on whichever setting got lucky.</p>
+</section>
+
+<footer>
+  <p>A made-up model, built to think with. No real traffic, model, price, customer or harness.
+  Every figure on this page is computed in Python and written into it; the controls only choose
+  between answers that were already worked out.</p>
+</footer>
+
+</div>
+<script>
+const D = {"catch":[1.0,0.995,0.99,0.97,0.95,0.9,0.8,0.63,0.4],"tol":[0,15,30,60,120,300],"as_drawn":7,"rows":[{"catch":1.0,"curve":[{"cut":0.0,"spend":6287,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":5887,"lost":0.0,"cheap":0.086},{"cut":0.7,"spend":5236,"lost":0.5,"cheap":0.229},{"cut":0.8,"spend":4865,"lost":0.8,"cheap":0.311},{"cut":0.9,"spend":4497,"lost":0.8,"cheap":0.391},{"cut":1.0,"spend":4157,"lost":0.8,"cheap":0.464},{"cut":1.1,"spend":3849,"lost":0.8,"cheap":0.53},{"cut":1.25,"spend":3448,"lost":2.0,"cheap":0.615},{"cut":1.4,"spend":3125,"lost":2.5,"cheap":0.684},{"cut":1.6,"spend":2782,"lost":4.8,"cheap":0.755},{"cut":2.0,"spend":2343,"lost":11.5,"cheap":0.843},{"cut":2.5,"spend":2054,"lost":37.2,"cheap":0.903},{"cut":99.0,"spend":1354,"lost":163.5,"cheap":1.0}],"base_spend":6287,"base_right":2968,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6335,"right":2964,"quiet":0,"cheap":0.0,"per_right":2.137},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1353,"right":2799,"quiet":0,"cheap":1.0,"per_right":0.483},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4394,"right":2964,"quiet":0,"cheap":0.427,"per_right":1.483},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3423,"right":2911,"quiet":0,"cheap":0.479,"per_right":1.176},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":3913,"right":2963,"quiet":0,"cheap":0.679,"per_right":1.321},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":4388,"right":2912,"quiet":0,"cheap":0.516,"per_right":1.507},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4575,"right":2888,"quiet":0,"cheap":0.459,"per_right":1.584},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5639,"right":2964,"quiet":0,"cheap":0.158,"per_right":1.902},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2813,"right":2973,"quiet":0,"cheap":0.623,"per_right":0.946}],"by_hard":{"spend":4225,"right":2964},"by_pos":{"spend":3997,"right":2895},"answers":[{"base_spend":6287.22293029469,"base_right":2968.5,"spend":5886.65788829761,"right":2968.5,"cut":0.5,"cheap_share":0.08589451466679102,"lost":0.0,"saving":0.06371096530822473,"tol":0},{"base_spend":6287.22293029469,"base_right":2968.5,"spend":2342.849222324182,"right":2957.0,"cut":2.0,"cheap_share":0.8434436954676485,"lost":11.5,"saving":0.62736342447231,"tol":15},{"base_spend":6287.22293029469,"base_right":2968.5,"spend":2342.849222324182,"right":2957.0,"cut":2.0,"cheap_share":0.8434436954676485,"lost":11.5,"saving":0.62736342447231,"tol":30},{"base_spend":6287.22293029469,"base_right":2968.5,"spend":2054.2243113077475,"right":2931.25,"cut":2.5,"cheap_share":0.9030292654564442,"lost":37.25,"saving":0.6732700058384182,"tol":60},{"base_spend":6287.22293029469,"base_right":2968.5,"spend":2054.2243113077475,"right":2931.25,"cut":2.5,"cheap_share":0.9030292654564442,"lost":37.25,"saving":0.6732700058384182,"tol":120},{"base_spend":6287.22293029469,"base_right":2968.5,"spend":1353.7342789407974,"right":2805.0,"cut":99.0,"cheap_share":1.0,"lost":163.5,"saving":0.7846848610349266,"tol":300}]},{"catch":0.995,"curve":[{"cut":0.0,"spend":6249,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":5846,"lost":0.5,"cheap":0.087},{"cut":0.7,"spend":5193,"lost":2.5,"cheap":0.231},{"cut":0.8,"spend":4820,"lost":3.8,"cheap":0.314},{"cut":0.9,"spend":4452,"lost":4.0,"cheap":0.394},{"cut":1.0,"spend":4109,"lost":6.0,"cheap":0.468},{"cut":1.1,"spend":3800,"lost":7.0,"cheap":0.535},{"cut":1.25,"spend":3398,"lost":9.2,"cheap":0.62},{"cut":1.4,"spend":3072,"lost":11.5,"cheap":0.689},{"cut":1.6,"spend":2727,"lost":17.0,"cheap":0.761},{"cut":2.0,"spend":2287,"lost":25.5,"cheap":0.85},{"cut":2.5,"spend":1996,"lost":53.5,"cheap":0.909},{"cut":99.0,"spend":1343,"lost":175.8,"cheap":1.0}],"base_spend":6249,"base_right":2966,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6286,"right":2962,"quiet":6,"cheap":0.0,"per_right":2.122},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1351,"right":2780,"quiet":29,"cheap":1.0,"per_right":0.486},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4339,"right":2958,"quiet":10,"cheap":0.429,"per_right":1.467},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3441,"right":2900,"quiet":14,"cheap":0.475,"per_right":1.186},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":3855,"right":2947,"quiet":19,"cheap":0.683,"per_right":1.308},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":4322,"right":2907,"quiet":8,"cheap":0.518,"per_right":1.487},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4520,"right":2884,"quiet":10,"cheap":0.46,"per_right":1.567},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5586,"right":2962,"quiet":6,"cheap":0.159,"per_right":1.886},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2785,"right":2973,"quiet":3,"cheap":0.625,"per_right":0.937}],"by_hard":{"spend":4169,"right":2957},"by_pos":{"spend":3934,"right":2889},"answers":[{"base_spend":6248.566475888199,"base_right":2966.5,"spend":6248.566475888199,"right":2966.5,"cut":0.0,"cheap_share":0.0,"lost":0.0,"saving":0.0,"tol":0},{"base_spend":6248.566475888199,"base_right":2966.5,"spend":3071.6502535196223,"right":2955.0,"cut":1.4,"cheap_share":0.6892601108390191,"lost":11.5,"saving":0.5084232094877403,"tol":15},{"base_spend":6248.566475888199,"base_right":2966.5,"spend":2286.637638745695,"right":2941.0,"cut":2.0,"cheap_share":0.8495194736428463,"lost":25.5,"saving":0.6340540430242183,"tol":30},{"base_spend":6248.566475888199,"base_right":2966.5,"spend":1995.5625928010154,"right":2913.0,"cut":2.5,"cheap_share":0.9089802769840956,"lost":53.5,"saving":0.6806367347612546,"tol":60},{"base_spend":6248.566475888199,"base_right":2966.5,"spend":1995.5625928010154,"right":2913.0,"cut":2.5,"cheap_share":0.9089802769840956,"lost":53.5,"saving":0.6806367347612546,"tol":120},{"base_spend":6248.566475888199,"base_right":2966.5,"spend":1343.4751942359317,"right":2790.75,"cut":99.0,"cheap_share":1.0,"lost":175.75,"saving":0.7849946544667329,"tol":300}]},{"catch":0.99,"curve":[{"cut":0.0,"spend":6226,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":5822,"lost":1.2,"cheap":0.087},{"cut":0.7,"spend":5167,"lost":3.8,"cheap":0.233},{"cut":0.8,"spend":4793,"lost":5.2,"cheap":0.316},{"cut":0.9,"spend":4426,"lost":6.0,"cheap":0.396},{"cut":1.0,"spend":4082,"lost":9.0,"cheap":0.47},{"cut":1.1,"spend":3771,"lost":10.8,"cheap":0.537},{"cut":1.25,"spend":3367,"lost":14.2,"cheap":0.623},{"cut":1.4,"spend":3038,"lost":17.5,"cheap":0.693},{"cut":1.6,"spend":2693,"lost":24.5,"cheap":0.765},{"cut":2.0,"spend":2249,"lost":36.5,"cheap":0.853},{"cut":2.5,"spend":1959,"lost":66.5,"cheap":0.912},{"cut":99.0,"spend":1334,"lost":184.8,"cheap":1.0}],"base_spend":6226,"base_right":2965,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6242,"right":2961,"quiet":11,"cheap":0.0,"per_right":2.108},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1337,"right":2771,"quiet":53,"cheap":1.0,"per_right":0.483},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4300,"right":2954,"quiet":18,"cheap":0.431,"per_right":1.456},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3440,"right":2900,"quiet":25,"cheap":0.47,"per_right":1.186},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":3800,"right":2935,"quiet":33,"cheap":0.688,"per_right":1.295},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":4260,"right":2905,"quiet":21,"cheap":0.518,"per_right":1.466},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4468,"right":2880,"quiet":26,"cheap":0.46,"per_right":1.552},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5538,"right":2959,"quiet":13,"cheap":0.16,"per_right":1.872},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2733,"right":2972,"quiet":7,"cheap":0.629,"per_right":0.92}],"by_hard":{"spend":4128,"right":2952},"by_pos":{"spend":3879,"right":2886},"answers":[{"base_spend":6226.05956472803,"base_right":2964.75,"spend":6226.05956472803,"right":2964.75,"cut":0.0,"cheap_share":0.0,"lost":0.0,"saving":0.0,"tol":0},{"base_spend":6226.05956472803,"base_right":2964.75,"spend":3366.567455873265,"right":2950.5,"cut":1.25,"cheap_share":0.6233686098833396,"lost":14.25,"saving":0.4592779878069918,"tol":15},{"base_spend":6226.05956472803,"base_right":2964.75,"spend":2692.6639569344557,"right":2940.25,"cut":1.6,"cheap_share":0.7645292548130409,"lost":24.5,"saving":0.5675171544793793,"tol":30},{"base_spend":6226.05956472803,"base_right":2964.75,"spend":2249.1972998140213,"right":2928.25,"cut":2.0,"cheap_share":0.8532524123458942,"lost":36.5,"saving":0.6387446543948585,"tol":60},{"base_spend":6226.05956472803,"base_right":2964.75,"spend":1959.2060487737492,"right":2898.25,"cut":2.5,"cheap_share":0.9122957278551641,"lost":66.5,"saving":0.6853216663918421,"tol":120},{"base_spend":6226.05956472803,"base_right":2964.75,"spend":1334.293839071567,"right":2780.0,"cut":99.0,"cheap_share":1.0,"lost":184.75,"saving":0.7856920857887982,"tol":300}]},{"catch":0.97,"curve":[{"cut":0.0,"spend":6207,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":5797,"lost":2.2,"cheap":0.088},{"cut":0.7,"spend":5137,"lost":7.5,"cheap":0.236},{"cut":0.8,"spend":4760,"lost":11.0,"cheap":0.319},{"cut":0.9,"spend":4390,"lost":13.8,"cheap":0.401},{"cut":1.0,"spend":4044,"lost":19.2,"cheap":0.476},{"cut":1.1,"spend":3728,"lost":22.8,"cheap":0.544},{"cut":1.25,"spend":3321,"lost":29.8,"cheap":0.63},{"cut":1.4,"spend":2987,"lost":37.0,"cheap":0.7},{"cut":1.6,"spend":2637,"lost":52.0,"cheap":0.772},{"cut":2.0,"spend":2182,"lost":75.8,"cheap":0.861},{"cut":2.5,"spend":1884,"lost":109.8,"cheap":0.92},{"cut":99.0,"spend":1310,"lost":211.0,"cheap":1.0}],"base_spend":6207,"base_right":2949,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6230,"right":2949,"quiet":32,"cheap":0.0,"per_right":2.112},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1317,"right":2724,"quiet":148,"cheap":1.0,"per_right":0.484},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4267,"right":2929,"quiet":52,"cheap":0.435,"per_right":1.457},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3465,"right":2871,"quiet":74,"cheap":0.458,"per_right":1.207},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":3730,"right":2890,"quiet":89,"cheap":0.699,"per_right":1.291},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":4179,"right":2862,"quiet":83,"cheap":0.518,"per_right":1.46},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4416,"right":2842,"quiet":86,"cheap":0.46,"per_right":1.554},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5506,"right":2941,"quiet":40,"cheap":0.163,"per_right":1.872},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2681,"right":2966,"quiet":19,"cheap":0.636,"per_right":0.904}],"by_hard":{"spend":4094,"right":2923},"by_pos":{"spend":4384,"right":2869},"answers":[{"base_spend":6207.215144789361,"base_right":2948.75,"spend":6207.215144789361,"right":2948.75,"cut":0.0,"cheap_share":0.0,"lost":0.0,"saving":0.0,"tol":0},{"base_spend":6207.215144789361,"base_right":2948.75,"spend":4389.729891401495,"right":2935.0,"cut":0.9,"cheap_share":0.4009148355437545,"lost":13.75,"saving":0.29280203939983496,"tol":15},{"base_spend":6207.215144789361,"base_right":2948.75,"spend":3320.5315483692057,"right":2919.0,"cut":1.25,"cheap_share":0.6301775078148415,"lost":29.75,"saving":0.46505293099811085,"tol":30},{"base_spend":6207.215144789361,"base_right":2948.75,"spend":2636.6991983708526,"right":2896.75,"cut":1.6,"cheap_share":0.772091606082562,"lost":52.0,"saving":0.575220265953851,"tol":60},{"base_spend":6207.215144789361,"base_right":2948.75,"spend":1883.5312601129558,"right":2839.0,"cut":2.5,"cheap_share":0.9199420011663151,"lost":109.75,"saving":0.6965577612217801,"tol":120},{"base_spend":6207.215144789361,"base_right":2948.75,"spend":1310.1247659409062,"right":2737.75,"cut":99.0,"cheap_share":1.0,"lost":211.0,"saving":0.7889351769866252,"tol":300}]},{"catch":0.95,"curve":[{"cut":0.0,"spend":6214,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":5802,"lost":2.8,"cheap":0.089},{"cut":0.7,"spend":5136,"lost":10.0,"cheap":0.238},{"cut":0.8,"spend":4759,"lost":14.2,"cheap":0.322},{"cut":0.9,"spend":4387,"lost":18.8,"cheap":0.404},{"cut":1.0,"spend":4039,"lost":25.5,"cheap":0.479},{"cut":1.1,"spend":3720,"lost":30.8,"cheap":0.547},{"cut":1.25,"spend":3306,"lost":39.5,"cheap":0.635},{"cut":1.4,"spend":2969,"lost":51.0,"cheap":0.705},{"cut":1.6,"spend":2613,"lost":71.8,"cheap":0.777},{"cut":2.0,"spend":2151,"lost":101.0,"cheap":0.866},{"cut":2.5,"spend":1847,"lost":140.5,"cheap":0.924},{"cut":99.0,"spend":1292,"lost":229.8,"cheap":1.0}],"base_spend":6214,"base_right":2934,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6218,"right":2930,"quiet":57,"cheap":0.0,"per_right":2.122},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1292,"right":2692,"quiet":209,"cheap":1.0,"per_right":0.48},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4241,"right":2903,"quiet":83,"cheap":0.44,"per_right":1.461},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3471,"right":2845,"quiet":116,"cheap":0.45,"per_right":1.22},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":3668,"right":2843,"quiet":140,"cheap":0.708,"per_right":1.29},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":4126,"right":2835,"quiet":126,"cheap":0.518,"per_right":1.455},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4387,"right":2813,"quiet":130,"cheap":0.457,"per_right":1.559},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5473,"right":2921,"quiet":66,"cheap":0.166,"per_right":1.874},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2625,"right":2955,"quiet":36,"cheap":0.643,"per_right":0.888}],"by_hard":{"spend":4067,"right":2896},"by_pos":{"spend":4334,"right":2842},"answers":[{"base_spend":6214.1306693206825,"base_right":2934.0,"spend":6214.1306693206825,"right":2934.0,"cut":0.0,"cheap_share":0.0,"lost":0.0,"saving":0.0,"tol":0},{"base_spend":6214.1306693206825,"base_right":2934.0,"spend":4758.918917859871,"right":2919.75,"cut":0.8,"cheap_share":0.3219382539563147,"lost":14.25,"saving":0.23417784866437208,"tol":15},{"base_spend":6214.1306693206825,"base_right":2934.0,"spend":4038.8279509374916,"right":2908.5,"cut":1.0,"cheap_share":0.4790420274856691,"lost":25.5,"saving":0.35005744715390597,"tol":30},{"base_spend":6214.1306693206825,"base_right":2934.0,"spend":2969.456782842297,"right":2883.0,"cut":1.4,"cheap_share":0.7045444930440669,"lost":51.0,"saving":0.5221444573892566,"tol":60},{"base_spend":6214.1306693206825,"base_right":2934.0,"spend":2151.1221774126193,"right":2833.0,"cut":2.0,"cheap_share":0.8660600038866446,"lost":101.0,"saving":0.6538337714665765,"tol":120},{"base_spend":6214.1306693206825,"base_right":2934.0,"spend":1291.7398093943457,"right":2704.25,"cut":99.0,"cheap_share":1.0,"lost":229.75,"saving":0.7921286374340828,"tol":300}]},{"catch":0.9,"curve":[{"cut":0.0,"spend":6225,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":5812,"lost":3.8,"cheap":0.091},{"cut":0.7,"spend":5142,"lost":18.2,"cheap":0.24},{"cut":0.8,"spend":4762,"lost":25.0,"cheap":0.326},{"cut":0.9,"spend":4388,"lost":34.0,"cheap":0.408},{"cut":1.0,"spend":4038,"lost":46.2,"cheap":0.484},{"cut":1.1,"spend":3716,"lost":56.8,"cheap":0.553},{"cut":1.25,"spend":3300,"lost":71.2,"cheap":0.641},{"cut":1.4,"spend":2956,"lost":90.8,"cheap":0.711},{"cut":1.6,"spend":2587,"lost":117.0,"cheap":0.784},{"cut":2.0,"spend":2110,"lost":150.2,"cheap":0.873},{"cut":2.5,"spend":1791,"lost":190.5,"cheap":0.93},{"cut":99.0,"spend":1275,"lost":268.5,"cheap":1.0}],"base_spend":6225,"base_right":2899,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6196,"right":2890,"quiet":104,"cheap":0.0,"per_right":2.144},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1264,"right":2592,"quiet":334,"cheap":1.0,"per_right":0.488},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4210,"right":2846,"quiet":146,"cheap":0.447,"per_right":1.479},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3486,"right":2780,"quiet":200,"cheap":0.436,"per_right":1.254},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":3556,"right":2753,"quiet":234,"cheap":0.724,"per_right":1.292},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":4012,"right":2762,"quiet":206,"cheap":0.522,"per_right":1.453},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4311,"right":2741,"quiet":217,"cheap":0.454,"per_right":1.573},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5413,"right":2871,"quiet":123,"cheap":0.171,"per_right":1.885},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2536,"right":2928,"quiet":67,"cheap":0.652,"per_right":0.866}],"by_hard":{"spend":4029,"right":2835},"by_pos":{"spend":4220,"right":2770},"answers":[{"base_spend":6225.025631482218,"base_right":2899.25,"spend":6225.025631482218,"right":2899.25,"cut":0.0,"cheap_share":0.0,"lost":0.0,"saving":0.0,"tol":0},{"base_spend":6225.025631482218,"base_right":2899.25,"spend":5811.726853711433,"right":2895.5,"cut":0.5,"cheap_share":0.09053939920730641,"lost":3.75,"saving":0.06639310458106107,"tol":15},{"base_spend":6225.025631482218,"base_right":2899.25,"spend":4762.103405346175,"right":2874.25,"cut":0.8,"cheap_share":0.32566586656015917,"lost":25.0,"saving":0.23500661888643692,"tol":30},{"base_spend":6225.025631482218,"base_right":2899.25,"spend":3715.6924588200136,"right":2842.5,"cut":1.1,"cheap_share":0.5530753932125574,"lost":56.75,"saving":0.40310407076423815,"tol":60},{"base_spend":6225.025631482218,"base_right":2899.25,"spend":2586.8162665446803,"right":2782.25,"cut":1.6,"cheap_share":0.7837853047276571,"lost":117.0,"saving":0.5844488971318913,"tol":120},{"base_spend":6225.025631482218,"base_right":2899.25,"spend":1274.6687010300102,"right":2630.75,"cut":99.0,"cheap_share":1.0,"lost":268.5,"saving":0.7952347867318735,"tol":300}]},{"catch":0.8,"curve":[{"cut":0.0,"spend":6275,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":5854,"lost":5.5,"cheap":0.092},{"cut":0.7,"spend":5187,"lost":28.0,"cheap":0.243},{"cut":0.8,"spend":4801,"lost":42.2,"cheap":0.329},{"cut":0.9,"spend":4421,"lost":58.0,"cheap":0.412},{"cut":1.0,"spend":4068,"lost":74.5,"cheap":0.488},{"cut":1.1,"spend":3738,"lost":90.8,"cheap":0.557},{"cut":1.25,"spend":3302,"lost":113.2,"cheap":0.646},{"cut":1.4,"spend":2939,"lost":137.2,"cheap":0.717},{"cut":1.6,"spend":2555,"lost":167.8,"cheap":0.79},{"cut":2.0,"spend":2058,"lost":208.2,"cheap":0.879},{"cut":2.5,"spend":1729,"lost":247.0,"cheap":0.935},{"cut":99.0,"spend":1246,"lost":311.0,"cheap":1.0}],"base_spend":6275,"base_right":2836,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6273,"right":2833,"quiet":162,"cheap":0.0,"per_right":2.214},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1234,"right":2508,"quiet":428,"cheap":1.0,"per_right":0.492},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4263,"right":2772,"quiet":222,"cheap":0.45,"per_right":1.538},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3543,"right":2705,"quiet":281,"cheap":0.421,"per_right":1.31},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":3354,"right":2633,"quiet":359,"cheap":0.748,"per_right":1.274},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":3918,"right":2665,"quiet":304,"cheap":0.526,"per_right":1.47},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4259,"right":2647,"quiet":319,"cheap":0.455,"per_right":1.609},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5440,"right":2799,"quiet":196,"cheap":0.175,"per_right":1.944},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2465,"right":2887,"quiet":111,"cheap":0.662,"per_right":0.854}],"by_hard":{"spend":4073,"right":2759},"by_pos":{"spend":4128,"right":2673},"answers":[{"base_spend":6275.330453419171,"base_right":2836.0,"spend":6275.330453419171,"right":2836.0,"cut":0.0,"cheap_share":0.0,"lost":0.0,"saving":0.0,"tol":0},{"base_spend":6275.330453419171,"base_right":2836.0,"spend":5853.692805021903,"right":2830.5,"cut":0.5,"cheap_share":0.09184389612152405,"lost":5.5,"saving":0.06718971240272054,"tol":15},{"base_spend":6275.330453419171,"base_right":2836.0,"spend":5187.037386101949,"right":2808.0,"cut":0.7,"cheap_share":0.24287179106891732,"lost":28.0,"saving":0.17342402529961687,"tol":30},{"base_spend":6275.330453419171,"base_right":2836.0,"spend":4420.915500712896,"right":2778.0,"cut":0.9,"cheap_share":0.4123107206923312,"lost":58.0,"saving":0.29550873320079596,"tol":60},{"base_spend":6275.330453419171,"base_right":2836.0,"spend":3302.4949040361735,"right":2722.75,"cut":1.25,"cheap_share":0.6456599576467463,"lost":113.25,"saving":0.473733705571349,"tol":120},{"base_spend":6275.330453419171,"base_right":2836.0,"spend":1729.250006233921,"right":2589.0,"cut":2.5,"cheap_share":0.9345260918403077,"lost":247.0,"saving":0.7244368214439252,"tol":300}]},{"catch":0.63,"curve":[{"cut":0.0,"spend":6377,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":5951,"lost":13.2,"cheap":0.093},{"cut":0.7,"spend":5263,"lost":48.5,"cheap":0.244},{"cut":0.8,"spend":4874,"lost":65.0,"cheap":0.33},{"cut":0.9,"spend":4473,"lost":86.8,"cheap":0.414},{"cut":1.0,"spend":4106,"lost":104.8,"cheap":0.491},{"cut":1.1,"spend":3766,"lost":130.0,"cheap":0.56},{"cut":1.25,"spend":3306,"lost":154.2,"cheap":0.649},{"cut":1.4,"spend":2919,"lost":179.8,"cheap":0.721},{"cut":1.6,"spend":2519,"lost":207.5,"cheap":0.794},{"cut":2.0,"spend":2000,"lost":240.0,"cheap":0.882},{"cut":2.5,"spend":1652,"lost":271.8,"cheap":0.938},{"cut":99.0,"spend":1210,"lost":326.5,"cheap":1.0}],"base_spend":6377,"base_right":2752,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6341,"right":2763,"quiet":233,"cheap":0.0,"per_right":2.295},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1204,"right":2404,"quiet":524,"cheap":1.0,"per_right":0.501},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4271,"right":2678,"quiet":317,"cheap":0.452,"per_right":1.595},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3595,"right":2603,"quiet":382,"cheap":0.407,"per_right":1.381},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":3069,"right":2516,"quiet":475,"cheap":0.778,"per_right":1.22},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":3837,"right":2586,"quiet":383,"cheap":0.532,"per_right":1.484},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4239,"right":2547,"quiet":417,"cheap":0.455,"per_right":1.664},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5457,"right":2717,"quiet":279,"cheap":0.179,"per_right":2.008},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2407,"right":2834,"quiet":164,"cheap":0.671,"per_right":0.849}],"by_hard":{"spend":4079,"right":2659},"by_pos":{"spend":4054,"right":2585},"answers":[{"base_spend":6377.08001779655,"base_right":2752.25,"spend":6377.08001779655,"right":2752.25,"cut":0.0,"cheap_share":0.0,"lost":0.0,"saving":0.0,"tol":0},{"base_spend":6377.08001779655,"base_right":2752.25,"spend":5951.49499804353,"right":2739.0,"cut":0.5,"cheap_share":0.09250647987375649,"lost":13.25,"saving":0.06673665981379218,"tol":15},{"base_spend":6377.08001779655,"base_right":2752.25,"spend":5951.49499804353,"right":2739.0,"cut":0.5,"cheap_share":0.09250647987375649,"lost":13.25,"saving":0.06673665981379218,"tol":30},{"base_spend":6377.08001779655,"base_right":2752.25,"spend":5262.776893440545,"right":2703.75,"cut":0.7,"cheap_share":0.24424525187723065,"lost":48.5,"saving":0.17473563468645736,"tol":60},{"base_spend":6377.08001779655,"base_right":2752.25,"spend":4105.75923294961,"right":2647.5,"cut":1.0,"cheap_share":0.49052386934084496,"lost":104.75,"saving":0.3561694033175612,"tol":120},{"base_spend":6377.08001779655,"base_right":2752.25,"spend":1651.6500010740133,"right":2480.5,"cut":2.5,"cheap_share":0.9381214589145439,"lost":271.75,"saving":0.7410021520092668,"tol":300}]},{"catch":0.4,"curve":[{"cut":0.0,"spend":6491,"lost":0.0,"cheap":0.0},{"cut":0.5,"spend":6045,"lost":13.8,"cheap":0.093},{"cut":0.7,"spend":5344,"lost":53.5,"cheap":0.244},{"cut":0.8,"spend":4942,"lost":70.5,"cheap":0.33},{"cut":0.9,"spend":4532,"lost":95.2,"cheap":0.414},{"cut":1.0,"spend":4141,"lost":117.5,"cheap":0.491},{"cut":1.1,"spend":3776,"lost":140.2,"cheap":0.561},{"cut":1.25,"spend":3293,"lost":168.0,"cheap":0.65},{"cut":1.4,"spend":2894,"lost":190.0,"cheap":0.721},{"cut":1.6,"spend":2471,"lost":216.8,"cheap":0.795},{"cut":2.0,"spend":1940,"lost":233.0,"cheap":0.884},{"cut":2.5,"spend":1600,"lost":260.0,"cheap":0.939},{"cut":99.0,"spend":1174,"lost":313.5,"cheap":1.0}],"base_spend":6491,"base_right":2680,"rules":[{"name":"everything frontier","blurb":"Every step on the expensive model","spend":6491,"right":2690,"quiet":305,"cheap":0.0,"per_right":2.413},{"name":"everything cheap","blurb":"Every step on the cheap model","spend":1171,"right":2346,"quiet":579,"cheap":1.0,"per_right":0.499},{"name":"easy steps cheap","blurb":"Cheap wherever the step looks easy","spend":4367,"right":2582,"quiet":411,"cheap":0.452,"per_right":1.691},{"name":"big steps cheap","blurb":"Cheap on the steps that cost the most to run","spend":3619,"right":2507,"quiet":474,"cheap":0.397,"per_right":1.444},{"name":"cheap first, escalate","blurb":"Cheap first; frontier on the retry","spend":2714,"right":2446,"quiet":543,"cheap":0.815,"per_right":1.11},{"name":"last part cheap","blurb":"Cheap through the tail of the task","spend":3808,"right":2509,"quiet":452,"cheap":0.541,"per_right":1.518},{"name":"little left cheap","blurb":"Cheap once few steps remain","spend":4274,"right":2470,"quiet":489,"cheap":0.456,"per_right":1.73},{"name":"easy AND little left","blurb":"Cheap only where both are true","spend":5568,"right":2636,"quiet":359,"cheap":0.181,"per_right":2.112},{"name":"oracle","blurb":"Cheap exactly when cheap would have worked","spend":2398,"right":2781,"quiet":217,"cheap":0.679,"per_right":0.862}],"by_hard":{"spend":4157,"right":2567},"by_pos":{"spend":4039,"right":2509},"answers":[{"base_spend":6490.601764556336,"base_right":2680.25,"spend":6490.601764556336,"right":2680.25,"cut":0.0,"cheap_share":0.0,"lost":0.0,"saving":0.0,"tol":0},{"base_spend":6490.601764556336,"base_right":2680.25,"spend":6044.7385660683185,"right":2666.5,"cut":0.5,"cheap_share":0.0930488291132964,"lost":13.75,"saving":0.0686936611829696,"tol":15},{"base_spend":6490.601764556336,"base_right":2680.25,"spend":6044.7385660683185,"right":2666.5,"cut":0.5,"cheap_share":0.0930488291132964,"lost":13.75,"saving":0.0686936611829696,"tol":30},{"base_spend":6490.601764556336,"base_right":2680.25,"spend":5343.537809542691,"right":2626.75,"cut":0.7,"cheap_share":0.24427915803362196,"lost":53.5,"saving":0.17672690401027125,"tol":60},{"base_spend":6490.601764556336,"base_right":2680.25,"spend":4140.973772063949,"right":2562.75,"cut":1.0,"cheap_share":0.4906477197465666,"lost":117.5,"saving":0.3620046457515169,"tol":120},{"base_spend":6490.601764556336,"base_right":2680.25,"spend":1600.147562251148,"right":2420.25,"cut":2.5,"cheap_share":0.9387401884725624,"lost":260.0,"saving":0.7534669942332342,"tol":300}]}],"screens":{"0|0":{"spend":5887,"saving":0.064,"cheap":0.086,"lost":0.0,"cut":0.5,"base":6287,"base_right":2968},"0|1":{"spend":2343,"saving":0.627,"cheap":0.843,"lost":11.5,"cut":2.0,"base":6287,"base_right":2968},"0|2":{"spend":2343,"saving":0.627,"cheap":0.843,"lost":11.5,"cut":2.0,"base":6287,"base_right":2968},"0|3":{"spend":2054,"saving":0.673,"cheap":0.903,"lost":37.2,"cut":2.5,"base":6287,"base_right":2968},"0|4":{"spend":2054,"saving":0.673,"cheap":0.903,"lost":37.2,"cut":2.5,"base":6287,"base_right":2968},"0|5":{"spend":1354,"saving":0.785,"cheap":1.0,"lost":163.5,"cut":99.0,"base":6287,"base_right":2968},"1|0":{"spend":6249,"saving":0.0,"cheap":0.0,"lost":0.0,"cut":0.0,"base":6249,"base_right":2966},"1|1":{"spend":3072,"saving":0.508,"cheap":0.689,"lost":11.5,"cut":1.4,"base":6249,"base_right":2966},"1|2":{"spend":2287,"saving":0.634,"cheap":0.85,"lost":25.5,"cut":2.0,"base":6249,"base_right":2966},"1|3":{"spend":1996,"saving":0.681,"cheap":0.909,"lost":53.5,"cut":2.5,"base":6249,"base_right":2966},"1|4":{"spend":1996,"saving":0.681,"cheap":0.909,"lost":53.5,"cut":2.5,"base":6249,"base_right":2966},"1|5":{"spend":1343,"saving":0.785,"cheap":1.0,"lost":175.8,"cut":99.0,"base":6249,"base_right":2966},"2|0":{"spend":6226,"saving":0.0,"cheap":0.0,"lost":0.0,"cut":0.0,"base":6226,"base_right":2965},"2|1":{"spend":3367,"saving":0.459,"cheap":0.623,"lost":14.2,"cut":1.25,"base":6226,"base_right":2965},"2|2":{"spend":2693,"saving":0.568,"cheap":0.765,"lost":24.5,"cut":1.6,"base":6226,"base_right":2965},"2|3":{"spend":2249,"saving":0.639,"cheap":0.853,"lost":36.5,"cut":2.0,"base":6226,"base_right":2965},"2|4":{"spend":1959,"saving":0.685,"cheap":0.912,"lost":66.5,"cut":2.5,"base":6226,"base_right":2965},"2|5":{"spend":1334,"saving":0.786,"cheap":1.0,"lost":184.8,"cut":99.0,"base":6226,"base_right":2965},"3|0":{"spend":6207,"saving":0.0,"cheap":0.0,"lost":0.0,"cut":0.0,"base":6207,"base_right":2949},"3|1":{"spend":4390,"saving":0.293,"cheap":0.401,"lost":13.8,"cut":0.9,"base":6207,"base_right":2949},"3|2":{"spend":3321,"saving":0.465,"cheap":0.63,"lost":29.8,"cut":1.25,"base":6207,"base_right":2949},"3|3":{"spend":2637,"saving":0.575,"cheap":0.772,"lost":52.0,"cut":1.6,"base":6207,"base_right":2949},"3|4":{"spend":1884,"saving":0.697,"cheap":0.92,"lost":109.8,"cut":2.5,"base":6207,"base_right":2949},"3|5":{"spend":1310,"saving":0.789,"cheap":1.0,"lost":211.0,"cut":99.0,"base":6207,"base_right":2949},"4|0":{"spend":6214,"saving":0.0,"cheap":0.0,"lost":0.0,"cut":0.0,"base":6214,"base_right":2934},"4|1":{"spend":4759,"saving":0.234,"cheap":0.322,"lost":14.2,"cut":0.8,"base":6214,"base_right":2934},"4|2":{"spend":4039,"saving":0.35,"cheap":0.479,"lost":25.5,"cut":1.0,"base":6214,"base_right":2934},"4|3":{"spend":2969,"saving":0.522,"cheap":0.705,"lost":51.0,"cut":1.4,"base":6214,"base_right":2934},"4|4":{"spend":2151,"saving":0.654,"cheap":0.866,"lost":101.0,"cut":2.0,"base":6214,"base_right":2934},"4|5":{"spend":1292,"saving":0.792,"cheap":1.0,"lost":229.8,"cut":99.0,"base":6214,"base_right":2934},"5|0":{"spend":6225,"saving":0.0,"cheap":0.0,"lost":0.0,"cut":0.0,"base":6225,"base_right":2899},"5|1":{"spend":5812,"saving":0.066,"cheap":0.091,"lost":3.8,"cut":0.5,"base":6225,"base_right":2899},"5|2":{"spend":4762,"saving":0.235,"cheap":0.326,"lost":25.0,"cut":0.8,"base":6225,"base_right":2899},"5|3":{"spend":3716,"saving":0.403,"cheap":0.553,"lost":56.8,"cut":1.1,"base":6225,"base_right":2899},"5|4":{"spend":2587,"saving":0.584,"cheap":0.784,"lost":117.0,"cut":1.6,"base":6225,"base_right":2899},"5|5":{"spend":1275,"saving":0.795,"cheap":1.0,"lost":268.5,"cut":99.0,"base":6225,"base_right":2899},"6|0":{"spend":6275,"saving":0.0,"cheap":0.0,"lost":0.0,"cut":0.0,"base":6275,"base_right":2836},"6|1":{"spend":5854,"saving":0.067,"cheap":0.092,"lost":5.5,"cut":0.5,"base":6275,"base_right":2836},"6|2":{"spend":5187,"saving":0.173,"cheap":0.243,"lost":28.0,"cut":0.7,"base":6275,"base_right":2836},"6|3":{"spend":4421,"saving":0.296,"cheap":0.412,"lost":58.0,"cut":0.9,"base":6275,"base_right":2836},"6|4":{"spend":3302,"saving":0.474,"cheap":0.646,"lost":113.2,"cut":1.25,"base":6275,"base_right":2836},"6|5":{"spend":1729,"saving":0.724,"cheap":0.935,"lost":247.0,"cut":2.5,"base":6275,"base_right":2836},"7|0":{"spend":6377,"saving":0.0,"cheap":0.0,"lost":0.0,"cut":0.0,"base":6377,"base_right":2752},"7|1":{"spend":5951,"saving":0.067,"cheap":0.093,"lost":13.2,"cut":0.5,"base":6377,"base_right":2752},"7|2":{"spend":5951,"saving":0.067,"cheap":0.093,"lost":13.2,"cut":0.5,"base":6377,"base_right":2752},"7|3":{"spend":5263,"saving":0.175,"cheap":0.244,"lost":48.5,"cut":0.7,"base":6377,"base_right":2752},"7|4":{"spend":4106,"saving":0.356,"cheap":0.491,"lost":104.8,"cut":1.0,"base":6377,"base_right":2752},"7|5":{"spend":1652,"saving":0.741,"cheap":0.938,"lost":271.8,"cut":2.5,"base":6377,"base_right":2752},"8|0":{"spend":6491,"saving":0.0,"cheap":0.0,"lost":0.0,"cut":0.0,"base":6491,"base_right":2680},"8|1":{"spend":6045,"saving":0.069,"cheap":0.093,"lost":13.8,"cut":0.5,"base":6491,"base_right":2680},"8|2":{"spend":6045,"saving":0.069,"cheap":0.093,"lost":13.8,"cut":0.5,"base":6491,"base_right":2680},"8|3":{"spend":5344,"saving":0.177,"cheap":0.244,"lost":53.5,"cut":0.7,"base":6491,"base_right":2680},"8|4":{"spend":4141,"saving":0.362,"cheap":0.491,"lost":117.5,"cut":1.0,"base":6491,"base_right":2680},"8|5":{"spend":1600,"saving":0.753,"cheap":0.939,"lost":260.0,"cut":2.5,"base":6491,"base_right":2680}},"world":{"tasks":3000,"steps":32742,"median_steps":9,"frontier_price":9.0,"cheap_price":1.1,"price_ratio":8.18,"realised_ratio":5.27,"eaten":0.36,"frontier_spend":6341,"frontier_right":2763,"cheap_spend":1204,"cheap_right":2404}};
+
+const $ = s => document.querySelector(s);
+const money = x => '$' + Math.round(x).toLocaleString('en-US');
+const pct1 = x => (Math.round(x * 1000) / 10).toFixed(1) + '%';
+const pct0 = x => Math.round(x * 100) + '%';
+const n0 = x => Math.round(x).toLocaleString('en-US');
+
+// ---------------------------------------------------------------- the world
+$('#w-tasks').textContent = n0(D.world.tasks);
+$('#p-ratio').textContent = D.world.price_ratio.toFixed(2) + '\u00d7';
+$('#p-realised').textContent = D.world.realised_ratio.toFixed(2) + '\u00d7';
+$('#p-eaten').textContent = pct0(D.world.eaten);
+$('#k-base').textContent = '';
+
+(function plain(){
+  const rows = D.rows[D.as_drawn].rules;
+  const want = ['everything frontier', 'everything cheap'];
+  const label = {'everything frontier': 'the expensive model, $' + D.world.frontier_price.toFixed(2) + ' per Mtok',
+                 'everything cheap': 'the cheap model, $' + D.world.cheap_price.toFixed(2) + ' per Mtok'};
+  $('#t-plain').innerHTML = want.map(nm => {
+    const r = rows.find(x => x.name === nm);
+    return '<tr><td>' + label[nm] + '</td><td class="num">' + money(r.spend) +
+      '</td><td class="num">' + n0(r.right) + '</td><td class="num">' + n0(r.quiet) +
+      '</td><td class="num">' + r.per_right.toFixed(3) + '</td></tr>';
+  }).join('');
+})();
+
+// ------------------------------------------------------------------- chart
+const PAD = {l: 76, r: 18, t: 16, b: 46};
+const VW = 900, VH = 420;
+
+function xs(lost, maxLost){ return PAD.l + (VW - PAD.l - PAD.r) * Math.min(lost, maxLost) / maxLost; }
+function ys(spend, maxSpend){ return VH - PAD.b - (VH - PAD.t - PAD.b) * spend / maxSpend; }
+
+function drawChart(ci, ti){
+  const maxSpend = Math.ceil(Math.max(...D.rows.map(r => r.base_spend)) / 1000) * 1000;
+  const maxLost = 300;
+  const tol = D.tol[ti];
+  let out = '';
+
+  // grid
+  for (let v = 0; v <= maxSpend; v += 2000){
+    const y = ys(v, maxSpend);
+    out += `<line x1="${PAD.l}" y1="${y}" x2="${VW - PAD.r}" y2="${y}" stroke="var(--rule)" stroke-width="1"/>`;
+    out += `<text x="${PAD.l - 10}" y="${y + 4}" text-anchor="end" font-size="13" fill="var(--quiet)" font-family="Spline Sans Mono, monospace">${money(v)}</text>`;
+  }
+  for (const v of [0, 60, 120, 180, 240, 300]){
+    const x = xs(v, maxLost);
+    out += `<text x="${x}" y="${VH - PAD.b + 22}" text-anchor="middle" font-size="13" fill="var(--quiet)" font-family="Spline Sans Mono, monospace">${v}</text>`;
+  }
+  out += `<text x="${(PAD.l + VW - PAD.r) / 2}" y="${VH - 6}" text-anchor="middle" font-size="13" fill="var(--quiet)">tasks of 3,000 that come back quietly wrong</text>`;
+
+  // the tolerance line
+  if (tol > 0){
+    const x = xs(tol, maxLost);
+    out += `<line x1="${x}" y1="${PAD.t}" x2="${x}" y2="${VH - PAD.b}" stroke="var(--wrong)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  }
+
+  // the eight other harnesses, then the chosen one
+  const order = D.rows.map((_, i) => i).filter(i => i !== ci).concat([ci]);
+  for (const i of order){
+    const row = D.rows[i];
+    const pts = row.curve.map(g => [xs(g.lost, maxLost), ys(g.spend, maxSpend)]);
+    const d = pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const on = i === ci;
+    out += `<path d="${d}" fill="none" stroke="${on ? 'var(--front)' : 'var(--ghost)'}" stroke-width="${on ? 3 : 1.4}" stroke-linejoin="round" stroke-linecap="round" opacity="${on ? 1 : .62}"/>`;
+    if (on){
+      for (const g of row.curve){
+        out += `<circle cx="${xs(g.lost, maxLost).toFixed(1)}" cy="${ys(g.spend, maxSpend).toFixed(1)}" r="3.4" fill="var(--front)" data-lost="${g.lost.toFixed(4)}" data-spend="${g.spend.toFixed(4)}"/>`;
+      }
+    }
+  }
+
+  // the answer at this tolerance
+  const s = D.screens[ci + '|' + ti];
+  const ax = xs(s.lost, maxLost), ay = ys(s.spend, maxSpend);
+  out += `<circle id="pick" cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="8" fill="none" stroke="var(--saved)" stroke-width="3"/>`;
+  out += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3" fill="var(--saved)"/>`;
+
+  $('#svg').innerHTML = out;
+}
+
+// ------------------------------------------------------------------ tables
+function catchTable(ci){
+  $('#t-catch').innerHTML = D.rows.map((row, i) => {
+    const s = D.screens[i + '|1'];           // the 15-task tolerance
+    return `<tr class="${i === ci ? 'here' : ''}"><td>${pct1(row.catch)}</td>` +
+      `<td class="num">${money(row.base_spend)}</td>` +
+      `<td class="num">${n0(row.base_right)}</td>` +
+      `<td class="num">${money(s.spend)}</td>` +
+      `<td class="num">${pct1(s.saving)}</td>` +
+      `<td class="num">${pct1(s.cheap)}</td></tr>`;
+  }).join('');
+}
+
+function rulesTable(ci){
+  const row = D.rows[ci];
+  $('#rules-lede').textContent =
+    'At a ' + pct1(row.catch) + ' catch rate, every rule over one identically drawn month. ' +
+    'Whether a call lands is keyed on the task, the step, the attempt and which model was asked — ' +
+    'never on which rule asked — so two rules that make the same choice get the same outcome.';
+  $('#t-rules').innerHTML = row.rules.map(r =>
+    `<tr><td>${r.name}<br><span class="note" style="font-size:.82rem">${r.blurb}</span></td>` +
+    `<td class="num">${money(r.spend)}</td><td class="num">${n0(r.right)}</td>` +
+    `<td class="num">${n0(r.quiet)}</td><td class="num">${pct1(r.cheap)}</td></tr>`).join('');
+}
+
+function droppedTables(ci){
+  const row = D.rows[ci];
+  $('#t-pos').innerHTML =
+    `<tr><td>by difficulty</td><td class="num">${money(row.by_hard.spend)}</td><td class="num">${n0(row.by_hard.right)} right</td></tr>` +
+    `<tr><td>by position, same spend</td><td class="num">${money(row.by_pos.spend)}</td><td class="num">${n0(row.by_pos.right)} right</td></tr>`;
+
+  const fr = row.rules.find(r => r.name === 'everything frontier');
+  const esc = row.rules.find(r => r.name === 'cheap first, escalate');
+  $('#t-esc').innerHTML =
+    `<tr><td>everything frontier</td><td class="num">${money(fr.spend)}</td><td class="num">${n0(fr.right)} right</td></tr>` +
+    `<tr><td>cheap first, escalate</td><td class="num">${money(esc.spend)}</td><td class="num">${n0(esc.right)} right</td></tr>`;
+
+  const dropped = fr.right - esc.right;
+  const missed = 1 - row.catch;
+  $('#esc-note').textContent = dropped > 0
+    ? `It takes ${pct1(1 - esc.spend / fr.spend)} off the bill and drops ${n0(dropped)} tasks, because ` +
+      `${pct1(missed)} of failed steps never raise the retry that would escalate them. ` +
+      `Escalation assumes a harness that notices; at this catch rate it does not.`
+    : `At this catch rate nothing passes quietly, so escalation costs ` +
+      `${pct1(1 - esc.spend / fr.spend)} less than the frontier and gives up ` +
+      `${n0(Math.abs(dropped))} tasks. This is the setting the rule quietly assumes.`;
+}
+
+function counters(ci, ti){
+  const s = D.screens[ci + '|' + ti];
+  $('#k-saving').textContent = pct1(s.saving);
+  $('#k-spend').textContent = money(s.spend);
+  $('#k-base').textContent = money(s.base);
+  $('#k-cheap').textContent = pct1(s.cheap);
+  $('#k-lost').textContent = s.lost.toFixed(1);
+  $('#k-right').textContent = n0(s.base_right);
+
+  const row = D.rows[ci];
+  const tol = D.tol[ti];
+  $('#hero-note').textContent = tol === 0
+    ? `With no tolerance at all there is almost nothing to take: at a ${pct1(row.catch)} catch rate ` +
+      `the cheap model cannot be given ${pct1(s.cheap)} of the calls without costing a task somewhere.`
+    : `Accept ${tol} of ${n0(s.base_right)} tasks coming back quietly wrong and, at a ` +
+      `${pct1(row.catch)} catch rate, ${pct1(s.saving)} of the bill is available — ${money(s.base)} ` +
+      `down to ${money(s.spend)}, with ${pct1(s.cheap)} of calls on the cheap model. ` +
+      `Move the first slider and watch that figure move while nothing about the models changes.`;
+}
+
+function render(){
+  const ci = +$('#c-catch').value, ti = +$('#c-tol').value;
+  $('#o-catch').textContent = pct1(D.catch[ci]);
+  $('#o-tol').textContent = D.tol[ti];
+  drawChart(ci, ti);
+  catchTable(ci);
+  rulesTable(ci);
+  droppedTables(ci);
+  counters(ci, ti);
+}
+
+$('#c-catch').addEventListener('input', render);
+$('#c-tol').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
