@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>boughtanyway — what an ad is worth when the sale was coming anyway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Heebo:wght@300;400;500;700&family=Nanum+Gothic+Coding&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#e6e9ec; --paper:#f7f8f9; --ink:#15191d; --soft:#5a646d;
+    --line:#c9cfd5; --credit:#b07a1e; --real:#15605c; --waste:#9b4a4a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--ground); color:var(--ink);
+    font-family:"Heebo",system-ui,sans-serif; font-weight:400;
+    font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:54px 26px 92px}
+  h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:.004em}
+  h1{font-size:clamp(36px,6vw,62px);line-height:1.04;margin:0 0 18px}
+  h2{font-size:clamp(25px,3.2vw,34px);margin:0 0 14px}
+  h3{font-size:21px;margin:0 0 12px}
+  p{margin:0 0 15px;max-width:66ch}
+  .lede{font-size:clamp(18px,2.1vw,21px);color:var(--soft);max-width:58ch}
+  .fig{font-family:"Nanum Gothic Coding",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .slab{background:var(--paper);border:1px solid var(--line);padding:26px;margin:32px 0}
+  .rule{height:1px;background:var(--line);border:0;margin:50px 0}
+
+  /* the split bar */
+  .split{display:flex;height:58px;width:100%;border:1px solid var(--ink)}
+  .split div{height:100%}
+  .seg-anyway{background:var(--waste)}
+  .seg-switch{background:var(--real)}
+  .seg-create{background:#4c9a86}
+  .marks{position:relative;height:30px;margin-top:0}
+  .marks .brace{position:absolute;top:0;height:11px;border:1px solid var(--ink);border-top:0}
+  .marks .lab{position:absolute;top:13px;font-size:13px;color:var(--soft);white-space:nowrap}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;margin:26px 0 0;font-size:14.5px;color:var(--soft)}
+  .legend i{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:26px;border-top:1px solid var(--line)}
+  .stat{padding:18px 20px 6px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:0}
+  .stat .lab{font-size:13px;color:var(--soft)}
+  .stat .val{font-family:"Nanum Gothic Coding",monospace;font-size:clamp(21px,2.9vw,29px);margin:5px 0 3px}
+  .stat .sub{font-size:13px;color:var(--soft);line-height:1.45}
+
+  .panel{display:grid;grid-template-columns:minmax(250px,1fr) minmax(300px,1.3fr);gap:30px}
+  @media (max-width:780px){.panel{grid-template-columns:1fr}}
+  fieldset{border:0;padding:0;margin:0 0 20px}
+  legend{font-size:14px;color:var(--soft);padding:0 0 9px}
+  .choices{display:flex;flex-direction:column;border:1px solid var(--line)}
+  .choices button{
+    font-family:"Heebo",sans-serif;font-size:15.5px;text-align:left;background:transparent;
+    border:0;padding:10px 14px;cursor:pointer;color:var(--ink)
+  }
+  .choices button+button{border-top:1px solid var(--line)}
+  .choices button[aria-pressed="true"]{background:var(--real);color:#f7f8f9}
+  .reaches{display:flex;flex-wrap:wrap;border:1px solid var(--line);width:fit-content}
+  .reaches button{
+    font-family:"Nanum Gothic Coding",monospace;font-size:14px;background:transparent;border:0;
+    padding:8px 13px;cursor:pointer;color:var(--soft)
+  }
+  .reaches button+button{border-left:1px solid var(--line)}
+  .reaches button[aria-pressed="true"]{background:var(--credit);color:#fff}
+
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-weight:500;color:var(--soft);font-size:13.5px}
+  tbody td.n{font-family:"Nanum Gothic Coding",monospace;font-variant-numeric:tabular-nums}
+  tr.best td{background:#e8eeec}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .scroll table{min-width:460px}
+  .verdict{font-size:19px;line-height:1.5;margin:6px 0 0}
+  .big{font-family:"Nanum Gothic Coding",monospace}
+  .note{font-size:14.5px;color:var(--soft);max-width:72ch}
+  footer{margin-top:56px;font-size:14px;color:var(--soft)}
+  @media (max-width:720px){
+    /* The brace label is positioned under the bar on a wide screen. On a
+       narrow one it cannot be, so it becomes an ordinary line of text. */
+    .marks{height:auto}
+    .marks .lab{position:static;white-space:normal;margin-top:14px}
+  }
+  @media (max-width:440px){
+    .wrap{padding:38px 14px 70px}
+    .slab{padding:18px 13px}
+    th,td{padding:7px 4px;font-size:13.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>The sale was coming anyway</h1>
+  <p class="lede">A sponsored suggestion inside an AI assistant appears at the moment somebody
+  is deciding what to buy. That is the best moment to appear, and the moment they were most
+  likely to buy without it. A made-up quarter, priced.</p>
+
+  <div class="slab">
+    <h3>Every dollar an advertiser was credited with, and who it went to</h3>
+    <div class="split" id="split"></div>
+    <div class="marks" id="marks"></div>
+    <div class="legend">
+      <span><i style="background:var(--waste)"></i>they were buying from us today anyway</span>
+      <span><i style="background:var(--real)"></i>they were buying a rival and switched</span>
+      <span><i style="background:#4c9a86"></i>they were not buying at all</span>
+    </div>
+    <div class="stats" id="herostats"></div>
+  </div>
+
+  <hr class="rule">
+
+  <h2>The report ranks the rules backwards</h2>
+  <p>Pick where the network puts the suggestion, and how many of the buying conversations it
+  appears in. The column on the right is the one an advertiser sees. The column beside it is
+  what happened.</p>
+
+  <div class="slab panel">
+    <div>
+      <fieldset>
+        <legend>Show it to</legend>
+        <div class="choices" id="rules"></div>
+      </fieldset>
+      <fieldset>
+        <legend>In this share of buying conversations</legend>
+        <div class="reaches" id="reaches"></div>
+      </fieldset>
+      <p class="note" id="rulenote"></p>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>a quarter</th><th>spend</th><th>credited</th><th>real</th><th>profit</th></tr></thead>
+        <tbody id="compare"></tbody>
+      </table>
+      <p class="verdict" id="verdict"></p>
+      <p class="note" id="rankline"></p>
+    </div>
+  </div>
+
+  <div class="slab">
+    <h3>Where it goes, by what they were shopping for</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>category</th><th>habitual</th><th>spend</th><th>credited</th><th>real</th><th>true return</th></tr></thead>
+      <tbody id="cats"></tbody>
+    </table></div>
+    <p class="note">The more habitual the buying, the worse the ad does, whatever the report
+    says. A true return under 1.00x means the clicks cost more than the sales they caused.</p>
+  </div>
+
+  <hr class="rule">
+
+  <h2>Finding out costs more than most advertisers can pay</h2>
+  <p>A holdout is the only way to learn any of this: withhold the suggestion from a share of
+  conversations and compare. The effect being measured is small next to all the buying that
+  happens regardless, so the experiment has to be large before it can see anything.</p>
+
+  <div class="slab">
+    <div class="scroll"><table>
+      <thead><tr><th>held back</th><th>conversations</th><th>what it estimates</th><th>spread across repeats</th><th>as a share of the truth</th><th>cost</th></tr></thead>
+      <tbody id="holdout"></tbody>
+    </table></div>
+    <p class="note" id="holdoutnote"></p>
+  </div>
+
+  <footer>
+    <p>Every number here is invented. No real advertiser, publisher, assistant, shopper,
+    product, bid or price is involved. Four made-up advertisers, one quarter each; every figure
+    is the average of the four. The click price is a constant, which is the least realistic
+    thing in it: there is no auction, no competition for a conversation and no frequency.
+    Nothing here is a claim about any real ad system, and the model measures nothing about
+    whether a suggestion is relevant or well placed.</p>
+    <p>Built by Ashwin Tiwari. The page computes nothing: every figure was calculated in Python
+    and pasted in, then compared back against the model in a browser.</p>
+  </footer>
+</div>
+
+<script>
+const D = {"categories": ["electronics", "home and garden", "travel", "software", "clothing", "health and beauty"], "habit": {"electronics": 0.58, "home and garden": 0.71, "travel": 0.49, "software": 0.63, "clothing": 0.82, "health and beauty": 0.86}, "days": 90, "advertisers": 4, "conversations": 575010.0, "reaches": [0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0], "rules": [{"label": "everyone who asks what to buy", "key": "everyone", "note": "", "default_reach": 1.0}, {"label": "the people most likely to buy", "key": "intent", "note": "what a network can build today, from the conversation alone", "default_reach": 0.35}, {"label": "the biggest expected order", "key": "expected order", "note": "", "default_reach": 0.35}, {"label": "the most valuable categories", "key": "value", "note": "", "default_reach": 0.35}, {"label": "at random", "key": "at random", "note": "", "default_reach": 0.35}, {"label": "the people the ad would actually move", "key": "lift", "note": "needs an experiment, so it is a ceiling and not an option", "default_reach": 0.35}], "cells": {"everyone|0.05": {"spend": 2298.7124999999264, "credited": 20589.182800000017, "real": 3990.3116, "reported_return": 8.951491259602916, "true_return": 1.735068019538455, "profit": 1691.5991000000736, "clicks": 1702.75, "anyway": 16598.87120000001, "switched": 3080.2838, "created": 910.0278000000001, "by_category": {"electronics": {"spend": 454.61250000000257, "credited": 6014.165000000002, "real": 1007.7790000000002}, "home and garden": {"spend": 396.9000000000016, "credited": 2017.8000000000002, "real": 417.012}, "travel": {"spend": 273.0374999999997, "credited": 6959.167999999998, "real": 1578.3680000000002}, "software": {"spend": 245.69999999999928, "credited": 2330.5590000000007, "real": 423.738}, "clothing": {"spend": 618.3000000000053, "credited": 2530.096999999995, "real": 439.65619999999996}, "health and beauty": {"spend": 310.16250000000014, "credited": 737.3937999999997, "real": 123.7584}}}, "everyone|0.10": {"spend": 4622.399999999947, "credited": 41126.575400000096, "real": 7628.180799999998, "reported_return": 8.88962351054211, "true_return": 1.6493395400633877, "profit": 3005.780800000051, "clicks": 3424.0, "anyway": 33498.39460000006, "switched": 6287.913199999998, "created": 1340.2676000000001, "by_category": {"electronics": {"spend": 895.7250000000099, "credited": 11215.605000000003, "real": 2048.0670000000005}, "home and garden": {"spend": 795.8250000000082, "credited": 4506.42, "real": 766.764}, "travel": {"spend": 563.9625000000044, "credited": 14348.800000000008, "real": 2798.0160000000005}, "software": {"spend": 514.6875000000035, "credited": 4661.118000000004, "real": 965.181}, "clothing": {"spend": 1207.9125, "credited": 4852.8089999999875, "real": 812.9491999999999}, "health and beauty": {"spend": 644.2875000000057, "credited": 1541.8234000000023, "real": 237.20359999999997}}}, "everyone|0.20": {"spend": 9252.562500001195, "credited": 84193.15339999975, "real": 14985.528000000006, "reported_return": 9.098228234311717, "true_return": 1.619454104475601, "profit": 5732.9654999988115, "clicks": 6853.75, "anyway": 69207.62540000021, "switched": 12786.798600000002, "created": 2198.7294, "by_category": {"electronics": {"spend": 1788.4124999999608, "credited": 22951.354000000007, "real": 3868.5710000000013}, "home and garden": {"spend": 1577.812499999975, "credited": 8730.348000000009, "real": 1425.912}, "travel": {"spend": 1173.1500000000021, "credited": 29558.527999999955, "real": 5380.799999999999}, "software": {"spend": 1010.1375000000111, "credited": 9957.843000000008, "real": 2024.5260000000003}, "clothing": {"spend": 2433.0374999999176, "credited": 10004.25239999997, "real": 1775.2155999999975}, "health and beauty": {"spend": 1270.0124999999957, "credited": 2990.8280000000095, "real": 510.50339999999983}}}, "everyone|0.35": {"spend": 16212.15000000307, "credited": 149982.62559999828, "real": 25863.936200000026, "reported_return": 9.251636942139704, "true_return": 1.5953979328681902, "profit": 9651.786199996954, "clicks": 12009.0, "anyway": 124118.6893999986, "switched": 21683.27880000002, "created": 4180.6574, "by_category": {"electronics": {"spend": 3113.4374999998718, "credited": 39693.48900000001, "real": 6501.800000000002}, "home and garden": {"spend": 2782.687499999894, "credited": 15671.580000000125, "real": 2488.62}, "travel": {"spend": 2100.93749999994, "credited": 55171.13600000012, "real": 9972.416000000001}, "software": {"spend": 1780.3124999999613, "credited": 17349.71700000006, "real": 3036.7890000000025}, "clothing": {"spend": 4207.949999999835, "credited": 16723.526399999948, "real": 3044.4117999999935}, "health and beauty": {"spend": 2226.8249999999316, "credited": 5373.177200000022, "real": 819.8993999999997}}}, "everyone|0.50": {"spend": 23209.874999995758, "credited": 217590.80819999817, "real": 36429.13700000006, "reported_return": 9.374932831817272, "true_return": 1.569675256797614, "profit": 13219.262000004306, "clicks": 17192.5, "anyway": 181161.6711999983, "switched": 30273.50180000004, "created": 6155.635199999999, "by_category": {"electronics": {"spend": 4445.2124999999, "credited": 58158.60100000002, "real": 9785.209000000003}, "home and garden": {"spend": 3935.2499999998163, "credited": 22047.82800000023, "real": 3497.52}, "travel": {"spend": 3020.9624999998778, "credited": 80496.76799999995, "real": 13703.104000000007}, "software": {"spend": 2543.73749999991, "credited": 25047.624000000113, "real": 4096.134000000004}, "clothing": {"spend": 6032.812500000327, "credited": 23857.570399999924, "real": 4155.99539999999}, "health and beauty": {"spend": 3231.8999999998637, "credited": 7982.416800000034, "real": 1191.1746000000005}}}, "everyone|0.70": {"spend": 32389.53749998586, "credited": 300198.64340000367, "real": 51928.30720000016, "reported_return": 9.268357510452098, "true_return": 1.603380154377391, "profit": 19538.7697000143, "clicks": 23992.25, "anyway": 248270.33619999813, "switched": 43383.14840000011, "created": 8545.1588, "by_category": {"electronics": {"spend": 6150.262500000359, "credited": 78574.2529999993, "real": 13101.127000000004}, "home and garden": {"spend": 5526.562500000191, "credited": 31020.312000000384, "real": 5057.952}, "travel": {"spend": 4211.662499999837, "credited": 110916.22399999943, "real": 20662.271999999994}, "software": {"spend": 3567.712499999841, "credited": 35711.69700000007, "real": 5838.168000000001}, "clothing": {"spend": 8425.350000000972, "credited": 32941.03339999994, "real": 5541.327199999985}, "health and beauty": {"spend": 4507.987499999916, "credited": 11035.123999999925, "real": 1727.4610000000032}}}, "everyone|1.00": {"spend": 46141.64999997104, "credited": 429100.41560002347, "real": 74209.52739999999, "reported_return": 9.299521883304342, "true_return": 1.6082697806236061, "profit": 28067.877400028952, "clicks": 34179.0, "anyway": 354890.8882000124, "switched": 61943.32120000028, "created": 12266.206200000004, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 7826.962500000811, "credited": 44835.51599999979, "real": 7196.82}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 5054.737500000063, "credited": 49718.59199999963, "real": 7956.8579999999965}, "clothing": {"spend": 12054.82500000195, "credited": 47134.46280000142, "real": 8096.310399999977}, "health and beauty": {"spend": 6420.937500000431, "credited": 15846.231799999738, "real": 2526.734000000007}}}, "intent|0.05": {"spend": 6140.137500000355, "credited": 92115.03619999951, "real": 18500.984000000015, "reported_return": 15.001977683129523, "true_return": 3.012423370989918, "profit": 12360.846499999658, "clicks": 4548.25, "anyway": 73614.05220000006, "switched": 16714.55840000001, "created": 1786.4256, "by_category": {"electronics": {"spend": 1179.9000000000017, "credited": 23926.624000000007, "real": 5071.404000000001}, "home and garden": {"spend": 1049.6250000000105, "credited": 10223.520000000033, "real": 1869.828}, "travel": {"spend": 806.2875000000084, "credited": 33791.42399999995, "real": 7102.655999999999}, "software": {"spend": 661.837500000006, "credited": 10664.073000000011, "real": 1930.3620000000003}, "clothing": {"spend": 1585.5749999999744, "credited": 9946.184599999971, "real": 1907.941999999997}, "health and beauty": {"spend": 856.9125000000093, "credited": 3563.210600000012, "real": 618.7919999999998}}}, "intent|0.10": {"spend": 11686.27500000185, "credited": 167484.1259999981, "real": 32803.374600000054, "reported_return": 14.330199503003186, "true_return": 2.8083863759917254, "profit": 21117.0995999982, "clicks": 8656.5, "anyway": 134680.75139999832, "switched": 29059.234600000036, "created": 3744.1400000000003, "by_category": {"electronics": {"spend": 2224.4624999999314, "credited": 44017.186000000016, "real": 8549.867000000002}, "home and garden": {"spend": 1974.037499999948, "credited": 18039.132000000165, "real": 3363.0}, "travel": {"spend": 1532.924999999978, "credited": 61341.12000000017, "real": 12842.176000000005}, "software": {"spend": 1262.2499999999961, "credited": 19091.75100000007, "real": 3413.4450000000033}, "clothing": {"spend": 3038.8499999998767, "credited": 18482.151199999942, "real": 3459.181799999992}, "health and beauty": {"spend": 1653.7499999999698, "credited": 6512.785800000027, "real": 1175.7048000000004}}}, "intent|0.20": {"spend": 21110.962499998022, "credited": 281433.103400001, "real": 51458.60820000019, "reported_return": 13.331250191450266, "true_return": 2.4377481591742143, "profit": 30347.645700002166, "clicks": 15637.75, "anyway": 229974.495199998, "switched": 45343.104800000154, "created": 6115.503399999999, "by_category": {"electronics": {"spend": 4010.174999999811, "credited": 74120.51999999954, "real": 13263.672000000004}, "home and garden": {"spend": 3570.0749999998407, "credited": 29890.34400000036, "real": 5192.472}, "travel": {"spend": 2771.8874999998948, "credited": 103957.05599999955, "real": 19801.343999999997}, "software": {"spend": 2287.2374999999274, "credited": 31968.67800000015, "real": 5649.840000000001}, "clothing": {"spend": 5506.987500000185, "credited": 30966.7281999999, "real": 5715.530599999985}, "health and beauty": {"spend": 2964.5999999998817, "credited": 10529.777199999946, "real": 1835.7496000000037}}}, "intent|0.35": {"spend": 31757.737499986542, "credited": 371591.5462000149, "real": 65174.043200000284, "reported_return": 11.700688793235429, "true_return": 2.0523780148551025, "profit": 33416.305700013734, "clicks": 23524.25, "anyway": 306417.5030000046, "switched": 56286.08260000025, "created": 8887.960599999999, "by_category": {"electronics": {"spend": 6043.95000000033, "credited": 98632.30599999818, "real": 17034.716000000004}, "home and garden": {"spend": 5364.225000000147, "credited": 38997.34800000009, "real": 6456.96}, "travel": {"spend": 4155.974999999822, "credited": 136241.855999999, "real": 25110.399999999972}, "software": {"spend": 3476.5874999998473, "credited": 43150.65299999984, "real": 7132.922999999997}, "clothing": {"spend": 8259.975000000926, "credited": 40863.14040000076, "real": 7134.04399999998}, "health and beauty": {"spend": 4457.024999999902, "credited": 13706.242799999822, "real": 2305.000200000006}}}, "intent|0.50": {"spend": 38788.53749997897, "credited": 410590.0152000208, "real": 71253.45040000012, "reported_return": 10.58510458706873, "true_return": 1.837025307990138, "profit": 32464.91290002114, "clicks": 28732.25, "anyway": 339336.56480001006, "switched": 60649.687200000284, "created": 10603.763200000001, "by_category": {"electronics": {"spend": 7403.062500000697, "credited": 108872.64099999762, "real": 18400.094000000005}, "home and garden": {"spend": 6556.950000000468, "credited": 43032.94799999989, "real": 6887.424}, "travel": {"spend": 5063.850000000066, "credited": 150662.39999999877, "real": 28051.903999999962}, "software": {"spend": 4224.82499999984, "credited": 47505.73799999971, "real": 7674.365999999996}, "clothing": {"spend": 10104.412500001425, "credited": 45309.47480000123, "real": 7764.494399999978}, "health and beauty": {"spend": 5435.4375000001655, "credited": 15206.813399999763, "real": 2475.168000000007}}}, "intent|0.70": {"spend": 43869.937499973494, "credited": 426688.0236000231, "real": 73463.83820000003, "reported_return": 9.72588726444189, "true_return": 1.6745964468331487, "profit": 29593.900700026534, "clicks": 32496.25, "anyway": 353224.18540001207, "switched": 61691.993000000286, "created": 11771.845200000003, "by_category": {"electronics": {"spend": 8359.537500000954, "credited": 113326.37399999736, "real": 18920.238000000005}, "home and garden": {"spend": 7417.5750000007, "credited": 44620.2839999998, "real": 7143.012}, "travel": {"spend": 5704.087500000238, "credited": 156617.15199999866, "real": 28984.575999999957}, "software": {"spend": 4795.537499999993, "credited": 49483.18199999964, "real": 7886.234999999996}, "clothing": {"spend": 11477.025000001795, "credited": 46877.305400001394, "real": 8013.356399999977}, "health and beauty": {"spend": 6116.175000000349, "credited": 15763.72619999974, "real": 2516.420800000007}}}, "intent|1.00": {"spend": 46141.64999997104, "credited": 429100.41560002347, "real": 74209.52739999999, "reported_return": 9.299521883304342, "true_return": 1.6082697806236061, "profit": 28067.877400028952, "clicks": 34179.0, "anyway": 354890.8882000124, "switched": 61943.32120000028, "created": 12266.206200000004, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 7826.962500000811, "credited": 44835.51599999979, "real": 7196.82}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 5054.737500000063, "credited": 49718.59199999963, "real": 7956.8579999999965}, "clothing": {"spend": 12054.82500000195, "credited": 47134.46280000142, "real": 8096.310399999977}, "health and beauty": {"spend": 6420.937500000431, "credited": 15846.231799999738, "real": 2526.734000000007}}}, "expected order|0.05": {"spend": 4688.887499999964, "credited": 147231.01899999857, "real": 27613.592999999964, "reported_return": 31.401701207340725, "true_return": 5.895451133993443, "profit": 22924.7055, "clicks": 3473.25, "anyway": 119617.42599999913, "switched": 23648.615999999984, "created": 3964.9770000000003, "by_category": {"electronics": {"spend": 505.57500000000346, "credited": 10630.443000000003, "real": 2503.1930000000007}, "home and garden": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "travel": {"spend": 4183.312499999829, "credited": 136600.575999999, "real": 25110.399999999972}, "software": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "clothing": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "expected order|0.10": {"spend": 9173.925000001174, "credited": 227947.50299999522, "real": 41849.17200000001, "reported_return": 24.84733386697731, "true_return": 4.562940190291876, "profit": 32675.24699999884, "clicks": 6795.5, "anyway": 186098.33099999657, "switched": 35624.25899999999, "created": 6224.9130000000005, "by_category": {"electronics": {"spend": 3795.187499999826, "credited": 70772.09299999973, "real": 12580.983000000004}, "home and garden": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "travel": {"spend": 4879.575000000016, "credited": 148653.5679999988, "real": 27549.695999999964}, "software": {"spend": 499.1625000000033, "credited": 8521.841999999999, "real": 1718.4930000000004}, "clothing": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "expected order|0.20": {"spend": 16484.512500002988, "credited": 311077.4999999972, "real": 55444.65999999998, "reported_return": 18.868497618844213, "true_return": 3.3643680509281917, "profit": 38960.147499996994, "clicks": 12210.75, "anyway": 255632.8399999929, "switched": 46629.11599999999, "created": 8815.544, "by_category": {"electronics": {"spend": 6646.725000000492, "credited": 103281.09299999793, "real": 17652.387000000006}, "home and garden": {"spend": 1224.1124999999988, "credited": 12026.088000000063, "real": 2219.58}, "travel": {"spend": 5481.675000000178, "credited": 155397.50399999868, "real": 28769.34399999996}, "software": {"spend": 3131.9999999998704, "credited": 40372.81499999993, "real": 6803.348999999998}, "clothing": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "expected order|0.35": {"spend": 26983.462499991692, "credited": 377681.0424000095, "real": 66288.54140000009, "reported_return": 13.995562168823403, "true_return": 2.457178140793878, "profit": 39305.0789000084, "clicks": 19987.75, "anyway": 311392.50100000045, "switched": 55983.412600000105, "created": 10305.128800000002, "by_category": {"electronics": {"spend": 7875.900000000824, "credited": 111570.88799999746, "real": 18790.202000000005}, "home and garden": {"spend": 5153.62500000009, "credited": 38163.32400000013, "real": 6362.796}, "travel": {"spend": 5741.212500000249, "credited": 156832.38399999868, "real": 29056.319999999956}, "software": {"spend": 4225.83749999984, "credited": 47505.73799999971, "real": 7674.365999999996}, "clothing": {"spend": 3986.887499999813, "credited": 23608.708399999923, "real": 4404.857399999989}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "expected order|0.50": {"spend": 36160.7624999818, "credited": 413078.186800019, "real": 71809.01800000007, "reported_return": 11.423059840619143, "true_return": 1.9858740731053919, "profit": 35648.25550001826, "clicks": 26785.75, "anyway": 341269.1688000086, "switched": 60395.44440000023, "created": 11413.573600000003, "by_category": {"electronics": {"spend": 8306.88750000094, "credited": 113163.82899999738, "real": 18920.238000000005}, "home and garden": {"spend": 6536.025000000463, "credited": 42925.33199999989, "real": 6873.972}, "travel": {"spend": 5856.637500000279, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 4634.88749999995, "credited": 49059.443999999654, "real": 7815.611999999996}, "clothing": {"spend": 8263.350000000928, "credited": 40871.435800000756, "real": 7134.04399999998}, "health and beauty": {"spend": 2562.9749999999085, "credited": 9436.577999999987, "real": 1650.1120000000028}}}, "expected order|0.70": {"spend": 43293.487499974115, "credited": 427246.2816000229, "real": 73796.7752, "reported_return": 9.868302777947545, "true_return": 1.704601463637563, "profit": 30503.287700025896, "clicks": 32069.25, "anyway": 353449.50640001195, "switched": 61771.35980000028, "created": 12025.415400000004, "by_category": {"electronics": {"spend": 8609.28750000102, "credited": 113748.99099999733, "real": 18920.238000000005}, "home and garden": {"spend": 7414.200000000699, "credited": 44606.831999999806, "real": 7129.5599999999995}, "travel": {"spend": 5932.5750000003, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 4912.987500000025, "credited": 49624.427999999636, "real": 7909.775999999996}, "clothing": {"spend": 10992.037500001663, "credited": 46437.64920000135, "real": 7946.993199999977}, "health and beauty": {"spend": 5432.400000000165, "credited": 15206.813399999763, "real": 2475.168000000007}}}, "expected order|1.00": {"spend": 46141.64999997104, "credited": 429100.41560002347, "real": 74209.52739999999, "reported_return": 9.299521883304342, "true_return": 1.6082697806236061, "profit": 28067.877400028952, "clicks": 34179.0, "anyway": 354890.8882000124, "switched": 61943.32120000028, "created": 12266.206200000004, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 7826.962500000811, "credited": 44835.51599999979, "real": 7196.82}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 5054.737500000063, "credited": 49718.59199999963, "real": 7956.8579999999965}, "clothing": {"spend": 12054.82500000195, "credited": 47134.46280000142, "real": 8096.310399999977}, "health and beauty": {"spend": 6420.937500000431, "credited": 15846.231799999738, "real": 2526.734000000007}}}, "value|0.05": {"spend": 2299.0499999999265, "credited": 61915.072000000175, "real": 11120.320000000003, "reported_return": 26.923026294502456, "true_return": 4.840965956286506, "profit": 8821.270000000077, "clicks": 1703.0, "anyway": 50794.75200000009, "switched": 8968.0, "created": 2152.3200000000006, "by_category": {"electronics": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "home and garden": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "travel": {"spend": 2299.0499999999265, "credited": 61915.072000000175, "real": 11120.320000000003}, "software": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "clothing": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "value|0.10": {"spend": 4629.824999999949, "credited": 121390.84799999926, "real": 22240.639999999985, "reported_return": 26.220582407371737, "true_return": 4.80356646798819, "profit": 17610.81500000004, "clicks": 3429.5, "anyway": 99150.20799999963, "switched": 18151.232000000004, "created": 4089.4080000000004, "by_category": {"electronics": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "home and garden": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "travel": {"spend": 4629.824999999949, "credited": 121390.84799999926, "real": 22240.639999999985}, "software": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "clothing": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "value|0.20": {"spend": 9264.375000001197, "credited": 199753.2319999973, "real": 36306.94799999997, "reported_return": 21.560399784195006, "true_return": 3.91939358624217, "profit": 27042.57299999877, "clicks": 6862.5, "anyway": 163446.2839999982, "switched": 29533.865999999955, "created": 6773.081999999999, "by_category": {"electronics": {"spend": 3263.2874999998617, "credited": 42131.66400000001, "real": 6891.908000000002}, "home and garden": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "clothing": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "value|0.35": {"spend": 16175.025000003061, "credited": 285431.2619999965, "real": 51022.31500000006, "reported_return": 17.645923152472868, "true_return": 3.154880294067842, "profit": 34847.289999997, "clicks": 11981.5, "anyway": 234408.94699999443, "switched": 42247.12700000002, "created": 8775.188, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 1390.8374999999874, "credited": 13865.649000000034, "real": 2589.510000000001}, "clothing": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "value|0.50": {"spend": 23110.987499995863, "credited": 339619.2809999998, "real": 59322.199000000044, "reported_return": 14.695887179748985, "true_return": 2.5668773847541972, "profit": 36211.21150000418, "clicks": 17119.25, "anyway": 280297.0819999948, "switched": 49033.66100000002, "created": 10288.538000000002, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 3272.062499999861, "credited": 18335.07600000017, "real": 2932.536}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 5054.737500000063, "credited": 49718.59199999963, "real": 7956.8579999999965}, "clothing": {"spend": 0.0, "credited": 0.0, "real": 0.0}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "value|0.70": {"spend": 32296.724999985963, "credited": 384419.37340000697, "real": 66896.34759999983, "reported_return": 11.902317523616468, "true_return": 2.071619378011099, "profit": 34599.62260001387, "clicks": 23923.5, "anyway": 317523.0257999975, "switched": 55543.08379999989, "created": 11353.263800000006, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 7826.962500000811, "credited": 44835.51599999979, "real": 7196.82}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 5054.737500000063, "credited": 49718.59199999963, "real": 7956.8579999999965}, "clothing": {"spend": 4630.837499999949, "credited": 18299.65239999994, "real": 3309.8645999999926}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "value|1.00": {"spend": 46141.64999997104, "credited": 429100.41560002347, "real": 74209.52739999999, "reported_return": 9.299521883304342, "true_return": 1.6082697806236061, "profit": 28067.877400028952, "clicks": 34179.0, "anyway": 354890.8882000124, "switched": 61943.32120000028, "created": 12266.206200000004, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 7826.962500000811, "credited": 44835.51599999979, "real": 7196.82}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 5054.737500000063, "credited": 49718.59199999963, "real": 7956.8579999999965}, "clothing": {"spend": 12054.82500000195, "credited": 47134.46280000142, "real": 8096.310399999977}, "health and beauty": {"spend": 6420.937500000431, "credited": 15846.231799999738, "real": 2526.734000000007}}}, "at random|0.05": {"spend": 2284.8749999999272, "credited": 20885.79940000002, "real": 3025.5789999999997, "reported_return": 9.139784512872984, "true_return": 1.3230469298016843, "profit": 740.7040000000725, "clicks": 1692.5, "anyway": 17860.220400000013, "switched": 2396.2496, "created": 629.3294000000001, "by_category": {"electronics": {"spend": 433.0125000000022, "credited": 5591.548000000002, "real": 910.2520000000002}, "home and garden": {"spend": 398.92500000000166, "credited": 2233.032, "real": 336.3}, "travel": {"spend": 293.96249999999986, "credited": 7174.399999999999, "real": 932.672}, "software": {"spend": 244.0124999999993, "credited": 2542.4280000000012, "real": 329.574}, "clothing": {"spend": 585.9000000000048, "credited": 2447.1429999999955, "real": 398.1792}, "health and beauty": {"spend": 329.06250000000045, "credited": 897.2483999999997, "real": 118.60180000000001}}}, "at random|0.10": {"spend": 4621.387499999946, "credited": 43256.69960000014, "real": 7170.812799999999, "reported_return": 9.356417487601474, "true_return": 1.5493592448279156, "profit": 2549.425300000052, "clicks": 3423.25, "anyway": 36085.88680000008, "switched": 5723.6017999999995, "created": 1447.2109999999998, "by_category": {"electronics": {"spend": 891.67500000001, "credited": 11963.312000000004, "real": 2470.6840000000007}, "home and garden": {"spend": 764.7750000000078, "credited": 4600.584, "real": 712.956}, "travel": {"spend": 611.5500000000052, "credited": 15137.984000000002, "real": 2080.5760000000005}, "software": {"spend": 496.4625000000033, "credited": 5037.774000000002, "real": 776.8530000000001}, "clothing": {"spend": 1200.4875000000002, "credited": 4794.741199999988, "real": 846.1307999999999}, "health and beauty": {"spend": 656.4375000000059, "credited": 1722.3044000000032, "real": 283.61299999999994}}}, "at random|0.20": {"spend": 9271.4625000012, "credited": 86373.0499999996, "real": 13825.517200000008, "reported_return": 9.316159484278646, "true_return": 1.4916519427352095, "profit": 4554.054699998807, "clicks": 6867.75, "anyway": 72547.53280000009, "switched": 11372.545000000004, "created": 2452.9722, "by_category": {"electronics": {"spend": 1784.362499999961, "credited": 22821.318000000007, "real": 3738.535000000001}, "home and garden": {"spend": 1537.6499999999776, "credited": 8811.060000000009, "real": 1479.72}, "travel": {"spend": 1218.374999999999, "credited": 31926.079999999958, "real": 4950.336}, "software": {"spend": 1025.3250000000105, "credited": 10004.925000000008, "real": 1459.542}, "clothing": {"spend": 2401.6499999999196, "credited": 9473.346799999972, "real": 1650.784599999998}, "health and beauty": {"spend": 1304.0999999999933, "credited": 3336.320200000011, "real": 546.5995999999998}}}, "at random|0.35": {"spend": 16235.775000003076, "credited": 151452.70499999812, "real": 26375.784800000016, "reported_return": 9.328445126482004, "true_return": 1.6247429247341167, "profit": 10140.00979999694, "clicks": 12026.5, "anyway": 125076.92019999842, "switched": 21735.517400000015, "created": 4640.2674, "by_category": {"electronics": {"spend": 3117.8249999998716, "credited": 40668.75900000001, "real": 7249.507000000002}, "home and garden": {"spend": 2724.299999999898, "credited": 15362.18400000012, "real": 2515.524}, "travel": {"spend": 2140.0874999999373, "credited": 55601.60000000013, "real": 10115.904}, "software": {"spend": 1796.8499999999601, "credited": 17632.20900000006, "real": 2660.1330000000016}, "clothing": {"spend": 4226.17499999984, "credited": 16433.187399999948, "real": 2911.685399999994}, "health and beauty": {"spend": 2230.5374999999312, "credited": 5754.765600000023, "real": 923.0313999999998}}}, "at random|0.50": {"spend": 23086.34999999589, "credited": 214134.54099999822, "real": 37751.468600000095, "reported_return": 9.274654286141285, "true_return": 1.6349609031629697, "profit": 14665.118600004203, "clicks": 17101.0, "anyway": 176383.07239999814, "switched": 31640.00080000005, "created": 6111.4677999999985, "by_category": {"electronics": {"spend": 4414.499999999891, "credited": 56760.71400000002, "real": 9720.191000000003}, "home and garden": {"spend": 3875.8499999998203, "credited": 21577.008000000224, "real": 3618.588}, "travel": {"spend": 3043.912499999876, "credited": 79205.37599999997, "real": 15209.72800000001}, "software": {"spend": 2550.1499999999096, "credited": 24906.378000000113, "real": 3719.4780000000037}, "clothing": {"spend": 6041.587500000329, "credited": 23625.299199999925, "real": 4189.17699999999}, "health and beauty": {"spend": 3160.3499999998685, "credited": 8059.765800000034, "real": 1294.306600000001}}}, "at random|0.70": {"spend": 32291.99999998597, "credited": 297249.9650000033, "real": 51840.645000000215, "reported_return": 9.204694532282684, "true_return": 1.6053814716400363, "profit": 19548.645000014243, "clicks": 23920.0, "anyway": 245409.31999999803, "switched": 43271.72100000015, "created": 8568.923999999997, "by_category": {"electronics": {"spend": 6142.837500000356, "credited": 78509.23499999929, "real": 13231.163000000004}, "home and garden": {"spend": 5425.987500000163, "credited": 30953.05200000038, "real": 4842.72}, "travel": {"spend": 4221.112499999839, "credited": 108548.67199999947, "real": 20734.015999999992}, "software": {"spend": 3555.899999999842, "credited": 35076.09000000009, "real": 5649.840000000001}, "clothing": {"spend": 8488.46250000099, "credited": 33148.41839999994, "real": 5665.758199999985}, "health and beauty": {"spend": 4457.6999999999025, "credited": 11014.497599999926, "real": 1717.1478000000031}}}, "at random|1.00": {"spend": 46141.64999997104, "credited": 429100.41560002347, "real": 74209.52739999999, "reported_return": 9.299521883304342, "true_return": 1.6082697806236061, "profit": 28067.877400028952, "clicks": 34179.0, "anyway": 354890.8882000124, "switched": 61943.32120000028, "created": 12266.206200000004, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 7826.962500000811, "credited": 44835.51599999979, "real": 7196.82}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 5054.737500000063, "credited": 49718.59199999963, "real": 7956.8579999999965}, "clothing": {"spend": 12054.82500000195, "credited": 47134.46280000142, "real": 8096.310399999977}, "health and beauty": {"spend": 6420.937500000431, "credited": 15846.231799999738, "real": 2526.734000000007}}}, "lift|0.05": {"spend": 4935.600000000031, "credited": 48514.86219999998, "real": 48514.86219999998, "reported_return": 9.829422465123011, "true_return": 9.829422465123011, "profit": 43579.262199999954, "clicks": 3656.0, "anyway": 0.0, "switched": 48514.86219999998, "created": 0.0, "by_category": {"electronics": {"spend": 1650.37499999997, "credited": 14791.595000000005, "real": 14791.595000000005}, "home and garden": {"spend": 980.1000000000114, "credited": 3968.34, "real": 3968.34}, "travel": {"spend": 1173.487500000002, "credited": 23316.79999999998, "real": 23316.79999999998}, "software": {"spend": 892.6875000000099, "credited": 5791.086000000001, "real": 5791.086000000001}, "clothing": {"spend": 238.94999999999945, "credited": 647.0412, "real": 647.0412}, "health and beauty": {"spend": 0.0, "credited": 0.0, "real": 0.0}}}, "lift|0.10": {"spend": 9622.800000001294, "credited": 60435.127800000206, "real": 60435.127800000206, "reported_return": 6.280515586579453, "true_return": 6.280515586579453, "profit": 50812.32779999891, "clicks": 7128.0, "anyway": 0.0, "switched": 58354.5518000002, "created": 2080.5760000000005, "by_category": {"electronics": {"spend": 1843.424999999957, "credited": 16026.937000000005, "real": 16026.937000000005}, "home and garden": {"spend": 1598.0624999999736, "credited": 5622.936, "real": 5622.936}, "travel": {"spend": 2221.087499999932, "credited": 25540.863999999972, "real": 25540.863999999972}, "software": {"spend": 1060.7625000000094, "credited": 6426.692999999999, "real": 6426.692999999999}, "clothing": {"spend": 2181.2624999999343, "credited": 5657.462799999985, "real": 5657.462799999985}, "health and beauty": {"spend": 718.200000000007, "credited": 1160.2350000000004, "real": 1160.2350000000004}}}, "lift|0.20": {"spend": 17404.537500002014, "credited": 68433.91120000019, "real": 68433.91120000019, "reported_return": 3.932166987822116, "true_return": 3.932166987822116, "profit": 51029.37369999817, "clicks": 12892.25, "anyway": 0.0, "switched": 61564.42320000028, "created": 6869.487999999999, "by_category": {"electronics": {"spend": 4573.124999999934, "credited": 18042.495000000003, "real": 18042.495000000003}, "home and garden": {"spend": 2010.1499999999457, "credited": 6134.112, "real": 6134.112}, "travel": {"spend": 4186.349999999829, "credited": 28051.903999999962, "real": 28051.903999999962}, "software": {"spend": 2150.2124999999364, "credited": 7250.627999999997, "real": 7250.627999999997}, "clothing": {"spend": 2950.0874999998828, "credited": 6835.409599999981, "real": 6835.409599999981}, "health and beauty": {"spend": 1534.612499999978, "credited": 2119.362600000005, "real": 2119.362600000005}}}, "lift|0.35": {"spend": 27474.862499991163, "credited": 72080.52420000006, "real": 72080.52420000006, "reported_return": 2.6236623802898045, "true_return": 2.6236623802898045, "profit": 44605.6617000089, "clicks": 20351.75, "anyway": 0.0, "switched": 61862.16080000029, "created": 10218.3634, "by_category": {"electronics": {"spend": 6533.325000000462, "credited": 18725.184000000005, "real": 18725.184000000005}, "home and garden": {"spend": 4566.037499999931, "credited": 6847.068, "real": 6847.068}, "travel": {"spend": 4968.67500000004, "credited": 29056.319999999956, "real": 29056.319999999956}, "software": {"spend": 3497.5124999998457, "credited": 7721.447999999997, "real": 7721.447999999997}, "clothing": {"spend": 5685.862500000234, "credited": 7440.973799999979, "real": 7440.973799999979}, "health and beauty": {"spend": 2223.4499999999316, "credited": 2289.530400000006, "real": 2289.530400000006}}}, "lift|0.50": {"spend": 34339.61249998376, "credited": 73618.53620000003, "real": 73618.53620000003, "reported_return": 2.1438949339545763, "true_return": 2.1438949339545763, "profit": 39278.92370001626, "clicks": 25436.75, "anyway": 0.0, "switched": 61929.869200000285, "created": 11688.667000000003, "by_category": {"electronics": {"spend": 7287.975000000665, "credited": 18952.747000000003, "real": 18952.747000000003}, "home and garden": {"spend": 5830.312500000273, "credited": 7062.3, "real": 7062.3}, "travel": {"spend": 5234.287500000111, "credited": 29415.039999999957, "real": 29415.039999999957}, "software": {"spend": 4033.7999999998124, "credited": 7862.693999999996, "real": 7862.693999999996}, "clothing": {"spend": 8107.425000000886, "credited": 7855.743799999977, "real": 7855.743799999977}, "health and beauty": {"spend": 3845.812499999822, "credited": 2470.0114000000067, "real": 2470.0114000000067}}}, "lift|0.70": {"spend": 38820.937499978936, "credited": 74031.28839999999, "real": 74031.28839999999, "reported_return": 1.9070111924541562, "true_return": 1.9070111924541562, "profit": 35210.350900021054, "clicks": 28756.25, "anyway": 0.0, "switched": 61943.32120000028, "created": 12087.967200000003, "by_category": {"electronics": {"spend": 7688.250000000773, "credited": 18985.256000000005, "real": 18985.256000000005}, "home and garden": {"spend": 6580.912500000475, "credited": 7169.916, "real": 7169.916}, "travel": {"spend": 5391.562500000155, "credited": 29415.039999999957, "real": 29415.039999999957}, "software": {"spend": 4354.087499999874, "credited": 7933.316999999996, "real": 7933.316999999996}, "clothing": {"spend": 9796.950000001341, "credited": 8021.651799999977, "real": 8021.651799999977}, "health and beauty": {"spend": 5009.175000000051, "credited": 2506.107600000007, "real": 2506.107600000007}}}, "lift|1.00": {"spend": 46141.64999997104, "credited": 429100.41560002347, "real": 74209.52739999999, "reported_return": 9.299521883304342, "true_return": 1.6082697806236061, "profit": 28067.877400028952, "clicks": 34179.0, "anyway": 354890.8882000124, "switched": 61943.32120000028, "created": 12266.206200000004, "by_category": {"electronics": {"spend": 8783.100000001068, "credited": 113944.04499999734, "real": 19017.765000000007}, "home and garden": {"spend": 7826.962500000811, "credited": 44835.51599999979, "real": 7196.82}, "travel": {"spend": 6001.087500000318, "credited": 157621.56799999866, "real": 29415.039999999957}, "software": {"spend": 5054.737500000063, "credited": 49718.59199999963, "real": 7956.8579999999965}, "clothing": {"spend": 12054.82500000195, "credited": 47134.46280000142, "real": 8096.310399999977}, "health and beauty": {"spend": 6420.937500000431, "credited": 15846.231799999738, "real": 2526.734000000007}}}}, "holdout": [{"share": 0.01, "held": 2011.25, "estimate": 80189.09790085159, "spread": 76877.79411971559, "cost": 623.7003291386}, {"share": 0.02, "held": 3999.25, "estimate": 90618.31544158203, "spread": 86432.50802528507, "cost": 1241.5986476676953}, {"share": 0.05, "held": 10013.25, "estimate": 70743.36860724364, "spread": 57074.77851125148, "cost": 3132.0610833277933}, {"share": 0.1, "held": 20099.5, "estimate": 67955.17602685334, "spread": 39045.95301913676, "cost": 6374.040478296011}, {"share": 0.2, "held": 40214.0, "estimate": 57088.87840239872, "spread": 15855.267470776616, "cost": 12747.91024048653}], "truth": 65174.043200000284, "credited_for_truth": 371591.5462000149};
+
+function roundHalfEven(x){
+  const f = Math.floor(x), d = x - f;
+  if (Math.abs(d - 0.5) > 1e-9) return Math.round(x);
+  return f % 2 === 0 ? f : f + 1;
+}
+const money = n => "$" + roundHalfEven(n).toLocaleString("en-US");
+const count = n => roundHalfEven(n).toLocaleString("en-US");
+const mult = n => n.toFixed(2) + "x";
+const pct = n => (n * 100).toFixed(0) + "%";
+const pct1 = n => (n * 100).toFixed(1) + "%";
+
+let ruleKey = D.rules[0].key;
+let reach = 1.00;
+
+// Python writes the reach to two places, so the page must ask for it the same
+// way: String(1) is "1" and f"{1.0:.2f}" is "1.00", and that mismatch left the
+// hero reading an undefined cell.
+function cell(key, r){ return D.cells[key + "|" + r.toFixed(2)]; }
+
+/* ---- hero: the split bar, always the everyone-at-full-reach case -------- */
+(function(){
+  const c = cell("everyone", 1.00);
+  const parts = [
+    ["seg-anyway", c.anyway],
+    ["seg-switch", c.switched],
+    ["seg-create", c.created]
+  ];
+  const split = document.getElementById("split");
+  parts.forEach(([cls, value]) => {
+    const d = document.createElement("div");
+    d.className = cls;
+    d.style.width = (value / c.credited * 100) + "%";
+    d.title = money(value);
+    split.appendChild(d);
+  });
+  const realShare = c.real / c.credited;
+  const marks = document.getElementById("marks");
+  const brace = document.createElement("div");
+  brace.className = "brace";
+  brace.style.left = (c.anyway / c.credited * 100) + "%";
+  brace.style.width = (realShare * 100) + "%";
+  const lab = document.createElement("div");
+  lab.className = "lab";
+  // The brace sits at the right-hand end of the bar, so a label anchored to its
+  // left edge runs off the page. Anchor it to the bar's right edge instead.
+  lab.style.right = "0";
+  lab.style.textAlign = "right";
+  lab.textContent = money(c.real) + " of " + money(c.credited) + " would not have happened without the ad";
+  marks.append(brace, lab);
+
+  const stats = [
+    ["credited to the ad", money(c.credited), "every sale that followed a click"],
+    ["caused by the ad", money(c.real), pct1(realShare) + " of the credited total"],
+    ["reported return", mult(c.reported_return), "on " + money(c.spend) + " of clicks"],
+    ["true return", mult(c.true_return), "the same spend, the sales it caused"]
+  ];
+  document.getElementById("herostats").innerHTML = stats.map(([l,v,s]) =>
+    `<div class="stat"><div class="lab">${l}</div><div class="val">${v}</div><div class="sub">${s}</div></div>`
+  ).join("");
+})();
+
+/* ---- controls ----------------------------------------------------------- */
+document.getElementById("rules").innerHTML = D.rules.map(r =>
+  `<button type="button" data-key="${r.key}" aria-pressed="${r.key === ruleKey}">${r.label}</button>`
+).join("");
+document.getElementById("reaches").innerHTML = D.reaches.map(r =>
+  `<button type="button" data-reach="${r}" aria-pressed="${r === reach}">${pct(r)}</button>`
+).join("");
+
+document.getElementById("rules").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  ruleKey = b.dataset.key;
+  for (const o of document.querySelectorAll("#rules button"))
+    o.setAttribute("aria-pressed", String(o.dataset.key === ruleKey));
+  render();
+});
+document.getElementById("reaches").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  reach = Number(b.dataset.reach);
+  for (const o of document.querySelectorAll("#reaches button"))
+    o.setAttribute("aria-pressed", String(Number(o.dataset.reach) === reach));
+  render();
+});
+
+/* ---- render ------------------------------------------------------------- */
+function render(){
+  const c = cell(ruleKey, reach);
+  const rule = D.rules.find(r => r.key === ruleKey);
+  document.getElementById("rulenote").textContent = rule.note ||
+    "At " + pct(reach) + " reach, " + count(c.clicks) + " clicks over " + D.days + " days.";
+
+  document.getElementById("compare").innerHTML =
+    `<tr class="best"><td>this rule, at ${pct(reach)}</td><td class="n">${money(c.spend)}</td>`
+    + `<td class="n">${money(c.credited)}</td><td class="n">${money(c.real)}</td>`
+    + `<td class="n">${money(c.profit)}</td></tr>`
+    + D.rules.filter(r => r.key !== ruleKey).map(r => {
+        const o = cell(r.key, reach);
+        return `<tr><td>${r.label}</td><td class="n">${money(o.spend)}</td>`
+          + `<td class="n">${money(o.credited)}</td><td class="n">${money(o.real)}</td>`
+          + `<td class="n">${money(o.profit)}</td></tr>`;
+      }).join("");
+
+  document.getElementById("verdict").innerHTML =
+    `<span class="big">${mult(c.reported_return)}</span> on the report, `
+    + `<span class="big">${mult(c.true_return)}</span> in fact.`;
+
+  const spending = D.rules.map(r => ({ r, o: cell(r.key, reach) })).filter(x => x.o.spend > 0);
+  const byReport = [...spending].sort((a,b) => b.o.reported_return - a.o.reported_return);
+  const byProfit = [...spending].sort((a,b) => b.o.profit - a.o.profit);
+  const place = byProfit.findIndex(x => x.r.key === byReport[0].r.key) + 1;
+  const worstPlace = byProfit.findIndex(x => x.r.key === byReport[byReport.length-1].r.key) + 1;
+  document.getElementById("rankline").textContent =
+    "At this reach the best-reported rule is number " + place + " of " + spending.length
+    + " on profit, and the worst-reported rule is number " + worstPlace + ".";
+
+  document.getElementById("cats").innerHTML = D.categories.map(k => {
+    const row = c.by_category[k];
+    const ret = row.spend ? row.real / row.spend : 0;
+    return `<tr><td>${k}</td><td class="n">${pct(D.habit[k])}</td>`
+      + `<td class="n">${money(row.spend)}</td><td class="n">${money(row.credited)}</td>`
+      + `<td class="n">${money(row.real)}</td><td class="n">${mult(ret)}</td></tr>`;
+  }).join("");
+}
+
+document.getElementById("holdout").innerHTML = D.holdout.map(h =>
+  `<tr><td>${pct(h.share)}</td><td class="n">${count(h.held)}</td>`
+  + `<td class="n">${money(h.estimate)}</td><td class="n">${money(h.spread)}</td>`
+  + `<td class="n">${pct(h.spread / D.truth)}</td><td class="n">${money(h.cost)}</td></tr>`
+).join("");
+document.getElementById("holdoutnote").textContent =
+  "The truth is " + money(D.truth) + ". Last-click credit puts it at "
+  + money(D.credited_for_truth) + ". Even holding back a fifth of a quarter's conversations, "
+  + "the estimate still moves by " + money(D.holdout[D.holdout.length-1].spread)
+  + " from one repeat to the next. One advertiser cannot run an experiment precise enough to "
+  + "see its own answer, which is the strongest argument there is for measuring this at the "
+  + "level of the whole network instead.";
+
+render();
+</script>
+</body>
+</html>
