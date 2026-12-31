@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the half hour went</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Mulish:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#e6e9ea; --card:#f3f5f6; --ink:#16212b; --soft:#5d6b7a;
+  --line:#c9d1d6;
+  --well:#24685a; --strained:#9a6b1f; --gone:#94304b; --refused:#6b7b8c;
+  --idle:#d3dade;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:Mulish,system-ui,sans-serif; font-size:17px; line-height:1.6;
+  overflow-x:hidden;
+}
+.wrap{max-width:1040px; margin:0 auto; padding:0 20px 96px}
+h1,h2,h3{font-family:'Chakra Petch',system-ui,sans-serif; line-height:1.15; margin:0}
+h1{font-size:clamp(34px,6vw,62px); font-weight:700; letter-spacing:-0.01em; max-width:17ch}
+h2{font-size:clamp(23px,3.4vw,33px); font-weight:600; max-width:40ch; margin:0 0 14px}
+h3{font-size:19px; font-weight:600; margin:0 0 8px}
+p{margin:0 0 16px; max-width:66ch}
+a{color:var(--well)}
+.num,.mono{font-family:'Space Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.lede{font-size:clamp(18px,2.1vw,21px); color:#2d3b47; max-width:60ch}
+.soft{color:var(--soft)}
+header{padding:72px 0 40px}
+header .kicker{
+  font-family:'Space Mono',monospace; font-size:13px; color:var(--soft);
+  margin:0 0 20px; letter-spacing:0.02em;
+}
+section{padding:44px 0; border-top:1px solid var(--line)}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:3px;
+  padding:20px; margin:22px 0; max-width:100%;
+}
+.card table{min-width:0}
+.scroller{overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch}
+.scroller table{min-width:560px}
+table{border-collapse:collapse; width:100%; font-size:15px}
+th,td{padding:7px 10px; text-align:right; border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{
+  font-family:'Space Mono',monospace; font-size:12px; font-weight:400;
+  color:var(--soft); border-bottom:1px solid var(--ink);
+}
+td.n{font-family:'Space Mono',monospace; font-variant-numeric:tabular-nums}
+tr.best td{background:rgba(36,104,90,0.09)}
+tr.warn td{background:rgba(148,48,75,0.07)}
+
+/* hero */
+.hero{margin:30px 0 8px}
+.bars{display:flex; flex-direction:column; gap:14px}
+.barrow{display:grid; grid-template-columns:1fr; gap:5px}
+.barlabel{
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline;
+  gap:2px 10px; font-size:14px; min-width:0;
+}
+.barlabel .who{font-weight:600; white-space:nowrap}
+.barlabel .got{font-family:'Space Mono',monospace; color:var(--soft); min-width:0}
+.barlabel .got b{color:var(--ink); font-weight:700}
+.track{
+  height:30px; background:var(--idle); border:1px solid var(--line);
+  display:flex; overflow:hidden; border-radius:2px; position:relative;
+}
+.capline{
+  position:absolute; top:-4px; bottom:-4px; width:0;
+  border-left:2px dashed var(--ink); opacity:.55; pointer-events:none;
+}
+.seg{height:100%}
+.seg.well{background:var(--well)}
+.seg.strained{background:var(--strained)}
+.seg.gone{background:var(--gone)}
+#legend{display:flex; flex-wrap:wrap; gap:16px; margin:18px 0 0; font-size:13px; color:var(--soft)}
+#legend > span{display:flex; align-items:center; gap:7px}
+#legend i{width:12px; height:12px; display:inline-block; border-radius:2px}
+.controls{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px 28px; margin:26px 0 0;
+}
+.control{min-width:0}
+.control label{
+  display:flex; justify-content:space-between; gap:10px; font-size:14px;
+  margin:0 0 6px; color:var(--soft);
+}
+.control label b{font-family:'Space Mono',monospace; color:var(--ink); font-weight:700}
+input[type=range]{width:100%; accent-color:var(--well); max-width:100%}
+.readout{
+  font-family:'Space Mono',monospace; font-size:13px; color:var(--soft);
+  margin:16px 0 0;
+}
+button{
+  font-family:'Chakra Petch',sans-serif; font-size:15px; font-weight:600;
+  background:var(--ink); color:var(--ground); border:0; border-radius:2px;
+  padding:10px 18px; cursor:pointer;
+}
+button.off{background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
+.pair{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:22px}
+.pair > div{min-width:0}
+.big{font-family:'Chakra Petch',sans-serif; font-size:clamp(30px,5vw,46px); font-weight:700; line-height:1}
+.big.good{color:var(--well)}
+.big.bad{color:var(--gone)}
+.unit{font-size:14px; color:var(--soft); margin-top:4px}
+ul{max-width:66ch; padding-left:20px}
+li{margin:0 0 8px}
+footer{padding:40px 0 0; border-top:1px solid var(--line); color:var(--soft); font-size:14px}
+@media (max-width:560px){
+  body{font-size:16px}
+  .barlabel{font-size:13px}
+  .barlabel .got{font-size:12px}
+  .card{padding:15px}
+  th,td{padding:6px 7px; font-size:14px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .seg{transition:width .25s ease}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="kicker">An invented half hour of inbound conversations</p>
+  <h1>A third of the server went to people who left anyway</h1>
+  <p class="lede" style="margin-top:22px">
+    Four slots, <span class="num" id="h-callers"></span> conversations in thirty minutes, and more
+    work asked for than the server can do. Which waiting request you pick up next decides
+    whether the capacity finishes conversations or follows people out of the door.
+  </p>
+</header>
+
+<section id="hero-sec" style="border-top:0; padding-top:8px">
+  <h2>Where the server's time went</h2>
+  <p>
+    Each bar is the whole half hour of capacity. The filled part is time spent, cut into the
+    conversations it finished cleanly, the ones it finished after keeping someone waiting, and
+    the ones that walked away before the end. The pale remainder is slot time nobody used.
+    The dashed rule is where the half hour runs out: a bar that crosses it is a server still
+    working through its backlog after the callers have stopped arriving, borrowing from
+    whatever comes next.
+  </p>
+
+  <div class="card hero">
+    <div class="bars" id="bars"></div>
+    <div id="legend">
+      <span><i style="background:var(--well)"></i> finished, nobody kept waiting</span>
+      <span><i style="background:var(--strained)"></i> finished, kept waiting once</span>
+      <span><i style="background:var(--gone)"></i> spent on callers who left</span>
+      <span><i style="background:var(--idle)"></i> slot time not used</span>
+      <span><i style="width:2px;height:14px;border-left:2px dashed var(--ink);border-radius:0"></i> the half hour ends here</span>
+    </div>
+
+    <div class="controls">
+      <div class="control">
+        <label for="slots">slots on the server <b id="slots-v"></b></label>
+        <input type="range" id="slots" min="0" max="5" step="1" value="1">
+      </div>
+      <div class="control">
+        <label for="patience">seconds a caller will wait <b id="patience-v"></b></label>
+        <input type="range" id="patience" min="0" max="5" step="1" value="2">
+      </div>
+    </div>
+    <p class="readout" id="readout"></p>
+    <p style="margin:14px 0 0"><button id="proof"></button></p>
+  </div>
+
+  <p class="soft" style="font-size:15px">
+    Drag the slots up and the red disappears from every bar: with room to spare nobody waits
+    long enough to leave, and the five policies finish within a few dozen conversations of each
+    other. Everything on this page is a claim about an overloaded half hour.
+  </p>
+</section>
+
+<section>
+  <h2>Being fair is the expensive decision</h2>
+  <div class="pair">
+    <div>
+      <div class="big bad"><span id="f-fair"></span></div>
+      <div class="unit">finished well, serving the longest wait first</div>
+    </div>
+    <div>
+      <div class="big good"><span id="f-near"></span></div>
+      <div class="unit">finished well, serving the conversation nearest to done</div>
+    </div>
+  </div>
+  <p style="margin-top:22px">
+    Same server, same callers, same patience. The difference is only which of the waiting
+    requests gets picked up, and it is worth <span class="num" id="f-worth"></span> finished
+    conversations out of <span class="num" id="f-callers"></span>.
+  </p>
+  <p>
+    The reason is not in the queue, it is in the capacity.
+    <span class="num" id="f-fairwasted"></span>% of everything the fair server does goes to
+    conversations that leave before the end, against
+    <span class="num" id="f-nearwasted"></span>%. A caller who gets three turns of an answer and
+    walks out took slots that would have finished somebody else, and a server working strictly in
+    arrival order keeps half-finishing people until they go.
+  </p>
+  <div class="card scroller">
+    <table id="t-base">
+      <thead><tr>
+        <th>who goes next</th><th>finished well</th><th>kept waiting</th><th>left</th>
+        <th>refused</th><th>spent</th><th>on leavers</th><th>95th wait</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>The door is a different decision, and it buys a different thing</h2>
+  <p>
+    Refusing a new conversation while <span class="num" id="d-door"></span> are already waiting
+    adds <span class="num" id="d-worth"></span> finished conversations on top of the queue
+    order — almost nothing. What it buys is the wait: the 95th percentile falls from
+    <span class="num" id="d-nearp95"></span>s to <span class="num" id="d-bothp95"></span>s, and
+    <span class="num" id="d-turned"></span> callers are told at once instead of waiting fifteen
+    seconds to be told by the silence.
+  </p>
+  <p>
+    Those are the same refusal. One is delivered honestly and early and costs the server nothing;
+    the other is delivered late, after the server has already spent capacity on it. So the two
+    decisions are not alternatives. The queue order buys work finished and the door buys a wait a
+    caller can live with, and a server that makes only one of them is leaving the other on the
+    table.
+  </p>
+  <div class="card scroller">
+    <table id="t-door">
+      <thead><tr>
+        <th>refuse above</th><th>refused</th><th>finished well</th><th>left part way</th>
+        <th>95th wait</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="soft" style="font-size:15px">
+    Nearest to finishing first throughout. Finished conversations barely move across the whole
+    sweep; the wait moves by a factor of eight. There is nothing to tune here, which is the point:
+    pick a width that keeps the wait honest and stop thinking about it.
+  </p>
+</section>
+
+<section>
+  <h2>The trap is the order that looks fine</h2>
+  <p>
+    Serving the newest request first finishes <span class="num" id="n-well"></span> — more than
+    being fair, so on a throughput chart it is an improvement. It gets there by starving
+    somebody: the 95th-percentile wait is <span class="num" id="n-p95"></span> seconds. A
+    conversation that arrived at the start of the rush can sit behind every conversation that
+    arrived after it, for as long as the rush lasts.
+  </p>
+  <p>
+    It is on this page because it is the shape of the mistake worth avoiding. Both of the orders
+    that work here are unfair in some direction, and finished-conversation counts cannot tell you
+    which kind of unfairness you bought. The wait distribution can.
+  </p>
+</section>
+
+<section>
+  <h2>None of it bites until the server is nearly full</h2>
+  <p>
+    The honest boundary of the whole page. As slots go up the load falls, and the gap between the
+    two orders closes and then reverses.
+  </p>
+  <div class="card scroller">
+    <table id="t-load">
+      <thead><tr>
+        <th>slots</th><th>load</th><th>oldest first</th><th>nearest first</th><th>gain</th>
+        <th>on leavers, oldest</th><th>on leavers, nearest</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p>
+    At the drawn four slots the order is worth <span class="num" id="l-gain4"></span>
+    conversations. At eight it is worth <span class="num" id="l-gain8"></span> out of
+    <span class="num" id="l-callers"></span>, and at twelve the fair order is marginally ahead.
+    So this is not a claim about queueing in general. It is a claim about a server at or above
+    its capacity, which is the only time any of these decisions are being made.
+  </p>
+</section>
+
+<section>
+  <h2>It is not one lucky half hour</h2>
+  <p>
+    Eight independently drawn periods, same constants, different arrivals, turn counts and
+    service times.
+  </p>
+  <div class="card scroller">
+    <table id="t-periods">
+      <thead><tr><th>period</th><th>oldest first</th><th>nearest first</th><th>gain</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p>
+    Nearest to finishing wins <span class="num" id="p-wins"></span> of 8,
+    <span class="num" id="p-near"></span> finished conversations against
+    <span class="num" id="p-fair"></span>.
+  </p>
+</section>
+
+<section>
+  <h2>What I would want to measure instead of inventing</h2>
+  <p>
+    Three numbers decide whether any of this applies, and all three are things only a team running
+    the serving layer can compute. They need no new instrumentation.
+  </p>
+  <ul>
+    <li>
+      <b>The share of served tokens that went to conversations the caller abandoned.</b> This is
+      the whole page in one figure, and it is a join between request logs and session outcomes.
+      If it comes back near zero, nothing above applies.
+    </li>
+    <li>
+      <b>How many turns a conversation has, and how that is distributed.</b> Finishing what you
+      started is worth more the longer a conversation is, because there is more sunk capacity to
+      protect. One group-by.
+    </li>
+    <li>
+      <b>What a caller actually does after a slow turn.</b> I invented two late turns and a
+      departure. The real curve — probability of abandoning against the wait they just had — is
+      measurable from traffic and sets every magnitude on this page.
+    </li>
+  </ul>
+</section>
+
+<section>
+  <h2>What is invented, and where it is weakest</h2>
+  <p>
+    All of it is invented. No real traffic, no real server, no real caller. Worth saying before
+    anyone asks:
+  </p>
+  <ul>
+    <li>
+      <b>Service times are drawn independently of how far into a conversation a turn is.</b> This
+      is the friendliest assumption on the page and it cuts against the finding's size: a real
+      later turn carries more context and costs more, so finishing what you started is dearer
+      than it looks here, though it is also protecting more sunk capacity.
+    </li>
+    <li>
+      <b>A refused caller costs nothing but not being served.</b> In practice a refusal at the
+      door is a visible failure with a support cost, and a caller who drifts away part way
+      through may never complain. If a refusal is dearer than an abandonment, the door's case
+      weakens while the queue order's does not.
+    </li>
+    <li>
+      <b>Nothing here knows what was said.</b> A conversation is a turn count and a service time,
+      so the model cannot tell a finished conversation from a useful one, and cannot tell whether
+      someone who left had already got what they needed.
+    </li>
+    <li>
+      Callers never retry. One class of work, one class of caller, identical slots, no failures,
+      no batching, no streaming, no prefill and decode split — a turn is one span of occupancy.
+    </li>
+  </ul>
+  <p>
+    And the obvious objection, taken first: scheduling by how close a job is to finishing is old
+    and well studied, and so is admission control. Nothing in the mechanism is new. What the page
+    is for is the size of the thing in a conversational setting, and the fact that the two
+    decisions are usually discussed as alternatives when they buy different goods.
+  </p>
+</section>
+
+<footer>
+  <p>
+    Built as a conversation piece, not a recommendation. Every figure on this page is computed in
+    Python and checked against the rendered page in a browser; the constants are
+    <span class="mono" id="c-count"></span> invented numbers, each of which is swept in the test
+    suite and has to change the answer.
+  </p>
+</footer>
+
+</div>
+<script>
+const DATA = {"basePatience":2,"baseSlot":1,"constants":{"ARRIVALS":2400,"DOOR":24,"GIVE_UP":2,"MINUTES":30,"PATIENCE":2.4,"PEAK":2.1,"SERVICE_MEDIAN":0.62,"SERVICE_SPREAD":0.35,"SLOTS":4,"THINK_MEDIAN":1.9,"TURNS_CAP":16,"TURNS_MEDIAN":5.0,"TURNS_SPREAD":0.5},"doorSweep":[{"door":2,"left":29,"p95Wait":1.2,"turned":834,"well":1482},{"door":4,"left":75,"p95Wait":1.8,"turned":716,"well":1489},{"door":8,"left":160,"p95Wait":2.7,"turned":559,"well":1492},{"door":16,"left":221,"p95Wait":3.5,"turned":449,"well":1500},{"door":24,"left":226,"p95Wait":4.3,"turned":414,"well":1500},{"door":40,"left":251,"p95Wait":4.6,"turned":358,"well":1491},{"door":80,"left":289,"p95Wait":6.5,"turned":296,"well":1483},{"door":200,"left":308,"p95Wait":10.0,"turned":152,"well":1439}],"headline":{"bothP95":4.3,"bothTurned":414,"bothWasted":3.4,"bothWell":1500,"doorWorth":56,"fairLeft":1110,"fairWasted":31.8,"fairWell":750,"nearLeft":320,"nearP95":15.7,"nearWasted":3.8,"nearWell":1444,"newestP95":827.1,"newestWell":1130,"orderWorth":694,"waitSaved":11.4},"loadSweep":[{"fair":471,"gain":638,"load":1.66,"near":1109,"slots":3,"wastedFair":44.0,"wastedNear":3.2},{"fair":750,"gain":694,"load":1.24,"near":1444,"slots":4,"wastedFair":31.8,"wastedNear":3.8},{"fair":1023,"gain":702,"load":1.0,"near":1725,"slots":5,"wastedFair":22.7,"wastedNear":3.6},{"fair":1434,"gain":526,"load":0.83,"near":1960,"slots":6,"wastedFair":12.9,"wastedNear":2.3},{"fair":2221,"gain":25,"load":0.62,"near":2246,"slots":8,"wastedFair":1.4,"wastedNear":0.7},{"fair":2400,"gain":-5,"load":0.41,"near":2395,"slots":12,"wastedFair":0.0,"wastedNear":0.0},{"fair":2400,"gain":0,"load":0.25,"near":2400,"slots":20,"wastedFair":0.0,"wastedNear":0.0}],"patiences":[0.5,1.0,2.4,5.0,10.0,30.0],"periods":[{"fair":674,"gain":733,"near":1407,"period":1},{"fair":680,"gain":781,"near":1461,"period":2},{"fair":769,"gain":708,"near":1477,"period":3},{"fair":665,"gain":777,"near":1442,"period":4},{"fair":688,"gain":767,"near":1455,"period":5},{"fair":746,"gain":670,"near":1416,"period":6},{"fair":691,"gain":745,"near":1436,"period":7},{"fair":720,"gain":689,"near":1409,"period":8}],"periodsFair":5633,"periodsNear":11503,"periodsWins":8,"screens":{"0|0":{"axis":99.6,"capacity":90.0,"load":1.66,"patience":0.5,"rows":[{"door":false,"drain":0.6,"finished":772,"left":1628,"meanWait":0.5,"name":"oldest first","p95Wait":1.4,"spent":76.3,"spentLeft":39.2,"spentStrained":20.4,"spentWell":16.7,"strained":434,"turned":0,"wasted":51.4,"well":338},{"door":false,"drain":0.8,"finished":1317,"left":1083,"meanWait":13.2,"name":"nearest to finishing","p95Wait":13.0,"spent":80.7,"spentLeft":20.1,"spentStrained":29.6,"spentWell":31.0,"strained":585,"turned":0,"wasted":24.9,"well":732},{"door":false,"drain":5.3,"finished":1201,"left":1199,"meanWait":88.0,"name":"newest first","p95Wait":945.1,"spent":99.6,"spentLeft":40.7,"spentStrained":38.7,"spentWell":20.1,"strained":765,"turned":0,"wasted":40.9,"well":436},{"door":true,"drain":0.5,"finished":773,"left":1598,"meanWait":0.5,"name":"door, oldest first","p95Wait":1.3,"spent":76.2,"spentLeft":38.9,"spentStrained":20.6,"spentWell":16.7,"strained":435,"turned":29,"wasted":51.1,"well":338},{"door":true,"drain":0.7,"finished":1292,"left":885,"meanWait":1.8,"name":"door, nearest first","p95Wait":4.5,"spent":77.8,"spentLeft":16.7,"spentStrained":27.1,"spentWell":34.1,"strained":516,"turned":223,"wasted":21.4,"well":776}],"slots":3},"0|1":{"axis":119.6,"capacity":90.0,"load":1.66,"patience":1.0,"rows":[{"door":false,"drain":0.6,"finished":846,"left":1554,"meanWait":0.9,"name":"oldest first","p95Wait":1.9,"spent":80.0,"spentLeft":37.4,"spentStrained":18.9,"spentWell":23.6,"strained":405,"turned":0,"wasted":46.8,"well":441},{"door":false,"drain":3.9,"finished":1601,"left":799,"meanWait":32.7,"name":"nearest to finishing","p95Wait":125.4,"spent":95.2,"spentLeft":13.2,"spentStrained":43.6,"spentWell":38.3,"strained":660,"turned":0,"wasted":13.9,"well":941},{"door":false,"drain":11.8,"finished":1672,"left":728,"meanWait":120.6,"name":"newest first","p95Wait":1211.5,"spent":119.6,"spentLeft":28.7,"spentStrained":60.7,"spentWell":30.2,"strained":1038,"turned":0,"wasted":24.0,"well":634},{"door":true,"drain":0.6,"finished":847,"left":1524,"meanWait":0.8,"name":"door, oldest first","p95Wait":1.8,"spent":79.8,"spentLeft":37.1,"spentStrained":19.0,"spentWell":23.6,"strained":406,"turned":29,"wasted":46.6,"well":441},{"door":true,"drain":0.8,"finished":1418,"left":555,"meanWait":2.4,"name":"door, nearest first","p95Wait":4.6,"spent":79.9,"spentLeft":9.8,"spentStrained":24.2,"spentWell":45.9,"strained":391,"turned":427,"wasted":12.3,"well":1027}],"slots":3},"0|2":{"axis":140.3,"capacity":90.0,"load":1.66,"patience":2.4,"rows":[{"door":false,"drain":0.6,"finished":893,"left":1507,"meanWait":2.0,"name":"oldest first","p95Wait":3.2,"spent":82.1,"spentLeft":36.1,"spentStrained":20.3,"spentWell":25.7,"strained":422,"turned":0,"wasted":44.0,"well":471},{"door":false,"drain":14.1,"finished":2089,"left":311,"meanWait":57.3,"name":"nearest to finishing","p95Wait":379.5,"spent":127.4,"spentLeft":4.1,"spentStrained":77.6,"spentWell":45.7,"strained":980,"turned":0,"wasted":3.2,"well":1109},{"door":false,"drain":18.3,"finished":2169,"left":231,"meanWait":136.0,"name":"newest first","p95Wait":1385.3,"spent":140.3,"spentLeft":10.2,"spentStrained":88.7,"spentWell":41.4,"strained":1335,"turned":0,"wasted":7.3,"well":834},{"door":true,"drain":0.6,"finished":890,"left":1465,"meanWait":1.9,"name":"door, oldest first","p95Wait":3.3,"spent":82.0,"spentLeft":36.0,"spentStrained":20.3,"spentWell":25.7,"strained":415,"turned":45,"wasted":43.9,"well":475},{"door":true,"drain":0.9,"finished":1457,"left":233,"meanWait":3.2,"name":"door, nearest first","p95Wait":5.3,"spent":82.1,"spentLeft":3.8,"spentStrained":20.0,"spentWell":58.4,"strained":275,"turned":710,"wasted":4.6,"well":1182}],"slots":3},"0|3":{"axis":146.9,"capacity":90.0,"load":1.66,"patience":5.0,"rows":[{"door":false,"drain":0.8,"finished":907,"left":1493,"meanWait":4.0,"name":"oldest first","p95Wait":6.0,"spent":83.7,"spentLeft":37.1,"spentStrained":18.2,"spentWell":28.5,"strained":385,"turned":0,"wasted":44.3,"well":522},{"door":false,"drain":19.1,"finished":2308,"left":92,"meanWait":65.1,"name":"nearest to finishing","p95Wait":511.5,"spent":142.6,"spentLeft":1.2,"spentStrained":90.4,"spentWell":51.0,"strained":1090,"turned":0,"wasted":0.8,"well":1218},{"door":false,"drain":20.4,"finished":2339,"left":61,"meanWait":140.7,"name":"newest first","p95Wait":1432.3,"spent":146.9,"spentLeft":3.6,"spentStrained":93.2,"spentWell":50.1,"strained":1387,"turned":0,"wasted":2.5,"well":952},{"door":true,"drain":0.7,"finished":1155,"left":481,"meanWait":3.6,"name":"door, oldest first","p95Wait":5.4,"spent":83.6,"spentLeft":19.8,"spentStrained":26.2,"spentWell":37.7,"strained":445,"turned":764,"wasted":23.6,"well":710},{"door":true,"drain":0.9,"finished":1434,"left":124,"meanWait":3.5,"name":"door, nearest first","p95Wait":5.2,"spent":83.3,"spentLeft":2.2,"spentStrained":13.5,"spentWell":67.7,"strained":147,"turned":842,"wasted":2.6,"well":1287}],"slots":3},"0|4":{"axis":149.0,"capacity":90.0,"load":1.66,"patience":10.0,"rows":[{"door":false,"drain":1.0,"finished":990,"left":1410,"meanWait":7.8,"name":"oldest first","p95Wait":10.8,"spent":86.8,"spentLeft":34.7,"spentStrained":15.4,"spentWell":36.6,"strained":357,"turned":0,"wasted":40.0,"well":633},{"door":false,"drain":20.8,"finished":2383,"left":17,"meanWait":68.6,"name":"nearest to finishing","p95Wait":578.0,"spent":148.1,"spentLeft":0.2,"spentStrained":94.4,"spentWell":53.5,"strained":1120,"turned":0,"wasted":0.2,"well":1263},{"door":false,"drain":21.2,"finished":2390,"left":10,"meanWait":143.4,"name":"newest first","p95Wait":1457.4,"spent":149.0,"spentLeft":0.6,"spentStrained":93.7,"spentWell":54.7,"strained":1393,"turned":0,"wasted":0.4,"well":997},{"door":true,"drain":0.8,"finished":1374,"left":0,"meanWait":3.9,"name":"door, oldest first","p95Wait":6.1,"spent":83.9,"spentLeft":0.0,"spentStrained":0.0,"spentWell":83.9,"strained":0,"turned":1026,"wasted":0.0,"well":1374},{"door":true,"drain":0.9,"finished":1433,"left":74,"meanWait":3.6,"name":"door, nearest first","p95Wait":5.7,"spent":83.5,"spentLeft":1.1,"spentStrained":10.3,"spentWell":72.2,"strained":103,"turned":893,"wasted":1.3,"well":1330}],"slots":3},"0|5":{"axis":149.2,"capacity":90.0,"load":1.66,"patience":30.0,"rows":[{"door":false,"drain":1.5,"finished":1081,"left":1319,"meanWait":22.4,"name":"oldest first","p95Wait":31.0,"spent":90.8,"spentLeft":32.3,"spentStrained":19.5,"spentWell":39.0,"strained":409,"turned":0,"wasted":35.6,"well":672},{"door":false,"drain":21.1,"finished":2397,"left":3,"meanWait":69.6,"name":"nearest to finishing","p95Wait":585.2,"spent":149.1,"spentLeft":0.1,"spentStrained":89.1,"spentWell":60.0,"strained":1035,"turned":0,"wasted":0.0,"well":1362},{"door":false,"drain":21.3,"finished":2399,"left":1,"meanWait":143.0,"name":"newest first","p95Wait":1447.8,"spent":149.2,"spentLeft":0.1,"spentStrained":91.4,"spentWell":57.8,"strained":1338,"turned":0,"wasted":0.0,"well":1061},{"door":true,"drain":0.8,"finished":1374,"left":0,"meanWait":3.9,"name":"door, oldest first","p95Wait":6.1,"spent":83.9,"spentLeft":0.0,"spentStrained":0.0,"spentWell":83.9,"strained":0,"turned":1026,"wasted":0.0,"well":1374},{"door":true,"drain":0.9,"finished":1395,"left":15,"meanWait":3.8,"name":"door, nearest first","p95Wait":4.5,"spent":85.5,"spentLeft":0.3,"spentStrained":6.7,"spentWell":78.6,"strained":47,"turned":990,"wasted":0.3,"well":1348}],"slots":3},"1|0":{"axis":120.0,"capacity":120.0,"load":1.24,"patience":0.5,"rows":[{"door":false,"drain":0.5,"finished":1166,"left":1234,"meanWait":0.4,"name":"oldest first","p95Wait":1.1,"spent":95.5,"spentLeft":36.3,"spentStrained":28.8,"spentWell":30.5,"strained":580,"turned":0,"wasted":38.0,"well":586},{"door":false,"drain":0.7,"finished":1630,"left":770,"meanWait":1.2,"name":"nearest to finishing","p95Wait":2.9,"spent":96.3,"spentLeft":14.3,"spentStrained":31.9,"spentWell":50.1,"strained":551,"turned":0,"wasted":14.8,"well":1079},{"door":false,"drain":0.8,"finished":1386,"left":1014,"meanWait":36.4,"name":"newest first","p95Wait":236.9,"spent":109.0,"spentLeft":36.6,"spentStrained":42.6,"spentWell":29.9,"strained":760,"turned":0,"wasted":33.5,"well":626},{"door":true,"drain":0.5,"finished":1167,"left":1205,"meanWait":0.4,"name":"door, oldest first","p95Wait":1.0,"spent":95.4,"spentLeft":35.9,"spentStrained":29.0,"spentWell":30.5,"strained":581,"turned":28,"wasted":37.7,"well":586},{"door":true,"drain":0.6,"finished":1618,"left":727,"meanWait":0.8,"name":"door, nearest first","p95Wait":2.5,"spent":95.4,"spentLeft":13.9,"spentStrained":31.1,"spentWell":50.3,"strained":532,"turned":55,"wasted":14.6,"well":1086}],"slots":4},"1|1":{"axis":127.3,"capacity":120.0,"load":1.24,"patience":1.0,"rows":[{"door":false,"drain":0.5,"finished":1221,"left":1179,"meanWait":0.7,"name":"oldest first","p95Wait":1.5,"spent":98.7,"spentLeft":34.7,"spentStrained":27.6,"spentWell":36.4,"strained":555,"turned":0,"wasted":35.1,"well":666},{"door":false,"drain":0.9,"finished":1794,"left":606,"meanWait":9.3,"name":"nearest to finishing","p95Wait":7.5,"spent":103.7,"spentLeft":10.6,"spentStrained":34.1,"spentWell":59.0,"strained":516,"turned":0,"wasted":10.2,"well":1278},{"door":false,"drain":5.0,"finished":1830,"left":570,"meanWait":62.1,"name":"newest first","p95Wait":638.3,"spent":127.3,"spentLeft":23.8,"spentStrained":60.8,"spentWell":42.7,"strained":995,"turned":0,"wasted":18.7,"well":835},{"door":true,"drain":0.5,"finished":1220,"left":1152,"meanWait":0.7,"name":"door, oldest first","p95Wait":1.5,"spent":98.5,"spentLeft":34.4,"spentStrained":27.7,"spentWell":36.4,"strained":554,"turned":28,"wasted":34.9,"well":666},{"door":true,"drain":0.6,"finished":1708,"left":466,"meanWait":1.4,"name":"door, nearest first","p95Wait":3.3,"spent":98.3,"spentLeft":8.3,"spentStrained":27.1,"spentWell":62.9,"strained":404,"turned":226,"wasted":8.5,"well":1304}],"slots":4},"1|2":{"axis":141.9,"capacity":120.0,"load":1.24,"patience":2.4,"rows":[{"door":false,"drain":0.6,"finished":1290,"left":1110,"meanWait":1.7,"name":"oldest first","p95Wait":2.8,"spent":100.5,"spentLeft":32.0,"spentStrained":27.6,"spentWell":41.0,"strained":540,"turned":0,"wasted":31.8,"well":750},{"door":false,"drain":4.0,"finished":2080,"left":320,"meanWait":22.1,"name":"nearest to finishing","p95Wait":15.7,"spent":124.3,"spentLeft":4.7,"spentStrained":53.2,"spentWell":66.4,"strained":636,"turned":0,"wasted":3.8,"well":1444},{"door":false,"drain":8.2,"finished":2189,"left":211,"meanWait":75.2,"name":"newest first","p95Wait":827.1,"spent":141.9,"spentLeft":9.9,"spentStrained":71.3,"spentWell":60.6,"strained":1059,"turned":0,"wasted":7.0,"well":1130},{"door":true,"drain":0.6,"finished":1284,"left":1058,"meanWait":1.6,"name":"door, oldest first","p95Wait":2.8,"spent":100.4,"spentLeft":32.3,"spentStrained":27.9,"spentWell":40.2,"strained":550,"turned":58,"wasted":32.1,"well":734},{"door":true,"drain":0.8,"finished":1760,"left":226,"meanWait":2.0,"name":"door, nearest first","p95Wait":4.3,"spent":100.6,"spentLeft":3.4,"spentStrained":20.1,"spentWell":77.1,"strained":260,"turned":414,"wasted":3.4,"well":1500}],"slots":4},"1|3":{"axis":148.0,"capacity":120.0,"load":1.24,"patience":5.0,"rows":[{"door":false,"drain":0.7,"finished":1292,"left":1108,"meanWait":3.5,"name":"oldest first","p95Wait":5.4,"spent":103.0,"spentLeft":33.2,"spentStrained":27.5,"spentWell":42.3,"strained":530,"turned":0,"wasted":32.2,"well":762},{"door":false,"drain":8.0,"finished":2291,"left":109,"meanWait":29.7,"name":"nearest to finishing","p95Wait":35.2,"spent":141.1,"spentLeft":1.6,"spentStrained":69.6,"spentWell":69.9,"strained":769,"turned":0,"wasted":1.2,"well":1522},{"door":false,"drain":9.7,"finished":2363,"left":37,"meanWait":79.8,"name":"newest first","p95Wait":862.9,"spent":148.0,"spentLeft":1.9,"spentStrained":75.7,"spentWell":70.5,"strained":1089,"turned":0,"wasted":1.3,"well":1274},{"door":true,"drain":0.6,"finished":1627,"left":4,"meanWait":2.6,"name":"door, oldest first","p95Wait":4.6,"spent":101.4,"spentLeft":0.3,"spentStrained":5.3,"spentWell":95.8,"strained":65,"turned":769,"wasted":0.3,"well":1562},{"door":true,"drain":0.8,"finished":1744,"left":131,"meanWait":2.4,"name":"door, nearest first","p95Wait":4.5,"spent":101.2,"spentLeft":2.1,"spentStrained":15.7,"spentWell":83.4,"strained":170,"turned":525,"wasted":2.1,"well":1574}],"slots":4},"1|4":{"axis":149.0,"capacity":120.0,"load":1.24,"patience":10.0,"rows":[{"door":false,"drain":0.8,"finished":1347,"left":1053,"meanWait":7.0,"name":"oldest first","p95Wait":10.4,"spent":104.9,"spentLeft":31.9,"spentStrained":23.8,"spentWell":49.2,"strained":492,"turned":0,"wasted":30.4,"well":855},{"door":false,"drain":9.3,"finished":2372,"left":28,"meanWait":33.5,"name":"nearest to finishing","p95Wait":66.6,"spent":146.6,"spentLeft":0.5,"spentStrained":72.3,"spentWell":73.9,"strained":784,"turned":0,"wasted":0.3,"well":1588},{"door":false,"drain":9.9,"finished":2387,"left":13,"meanWait":79.0,"name":"newest first","p95Wait":860.5,"spent":149.0,"spentLeft":0.9,"spentStrained":71.2,"spentWell":76.8,"strained":1014,"turned":0,"wasted":0.6,"well":1373},{"door":true,"drain":0.6,"finished":1625,"left":0,"meanWait":2.6,"name":"door, oldest first","p95Wait":4.6,"spent":101.3,"spentLeft":0.0,"spentStrained":0.0,"spentWell":101.3,"strained":0,"turned":775,"wasted":0.0,"well":1625},{"door":true,"drain":0.8,"finished":1710,"left":73,"meanWait":2.4,"name":"door, nearest first","p95Wait":3.9,"spent":101.3,"spentLeft":1.2,"spentStrained":9.7,"spentWell":90.3,"strained":90,"turned":617,"wasted":1.2,"well":1620}],"slots":4},"1|5":{"axis":149.4,"capacity":120.0,"load":1.24,"patience":30.0,"rows":[{"door":false,"drain":0.8,"finished":1495,"left":905,"meanWait":20.2,"name":"oldest first","p95Wait":30.5,"spent":110.9,"spentLeft":26.8,"spentStrained":24.3,"spentWell":59.8,"strained":475,"turned":0,"wasted":24.2,"well":1020},{"door":false,"drain":10.0,"finished":2394,"left":6,"meanWait":34.6,"name":"nearest to finishing","p95Wait":68.1,"spent":148.8,"spentLeft":0.1,"spentStrained":68.3,"spentWell":80.5,"strained":720,"turned":0,"wasted":0.1,"well":1674},{"door":false,"drain":10.0,"finished":2400,"left":0,"meanWait":79.4,"name":"newest first","p95Wait":867.4,"spent":149.4,"spentLeft":0.0,"spentStrained":67.9,"spentWell":81.5,"strained":960,"turned":0,"wasted":0.0,"well":1440},{"door":true,"drain":0.6,"finished":1625,"left":0,"meanWait":2.6,"name":"door, oldest first","p95Wait":4.6,"spent":101.3,"spentLeft":0.0,"spentStrained":0.0,"spentWell":101.3,"strained":0,"turned":775,"wasted":0.0,"well":1625},{"door":true,"drain":0.8,"finished":1680,"left":15,"meanWait":2.6,"name":"door, nearest first","p95Wait":3.3,"spent":103.5,"spentLeft":0.2,"spentStrained":7.0,"spentWell":96.3,"strained":46,"turned":705,"wasted":0.2,"well":1634}],"slots":4},"2|0":{"axis":150.0,"capacity":150.0,"load":1.0,"patience":0.5,"rows":[{"door":false,"drain":0.5,"finished":1538,"left":862,"meanWait":0.3,"name":"oldest first","p95Wait":0.8,"spent":112.1,"spentLeft":28.2,"spentStrained":37.1,"spentWell":46.8,"strained":684,"turned":0,"wasted":25.2,"well":854},{"door":false,"drain":0.7,"finished":1868,"left":532,"meanWait":0.5,"name":"nearest to finishing","p95Wait":1.6,"spent":111.4,"spentLeft":11.3,"spentStrained":33.5,"spentWell":66.6,"strained":525,"turned":0,"wasted":10.2,"well":1343},{"door":false,"drain":0.7,"finished":1661,"left":739,"meanWait":11.7,"name":"newest first","p95Wait":4.4,"spent":118.5,"spentLeft":28.1,"spentStrained":41.5,"spentWell":48.9,"strained":735,"turned":0,"wasted":23.7,"well":926},{"door":true,"drain":0.5,"finished":1537,"left":837,"meanWait":0.3,"name":"door, oldest first","p95Wait":0.8,"spent":112.2,"spentLeft":27.9,"spentStrained":37.5,"spentWell":46.8,"strained":683,"turned":26,"wasted":24.9,"well":854},{"door":true,"drain":0.6,"finished":1860,"left":509,"meanWait":0.4,"name":"door, nearest first","p95Wait":1.4,"spent":109.9,"spentLeft":11.0,"spentStrained":32.2,"spentWell":66.7,"strained":518,"turned":31,"wasted":10.0,"well":1342}],"slots":5},"2|1":{"axis":150.0,"capacity":150.0,"load":1.0,"patience":1.0,"rows":[{"door":false,"drain":0.5,"finished":1593,"left":807,"meanWait":0.6,"name":"oldest first","p95Wait":1.3,"spent":115.0,"spentLeft":26.6,"spentStrained":35.0,"spentWell":53.3,"strained":615,"turned":0,"wasted":23.2,"well":978},{"door":false,"drain":0.7,"finished":1982,"left":418,"meanWait":1.4,"name":"nearest to finishing","p95Wait":2.6,"spent":115.6,"spentLeft":7.9,"spentStrained":30.2,"spentWell":77.5,"strained":435,"turned":0,"wasted":6.8,"well":1547},{"door":false,"drain":0.8,"finished":1950,"left":450,"meanWait":26.3,"name":"newest first","p95Wait":9.3,"spent":131.8,"spentLeft":20.6,"spentStrained":54.4,"spentWell":56.9,"strained":865,"turned":0,"wasted":15.6,"well":1085},{"door":true,"drain":0.5,"finished":1591,"left":782,"meanWait":0.6,"name":"door, oldest first","p95Wait":1.3,"spent":115.1,"spentLeft":27.2,"spentStrained":33.8,"spentWell":54.1,"strained":597,"turned":27,"wasted":23.6,"well":994},{"door":true,"drain":0.7,"finished":1955,"left":378,"meanWait":0.8,"name":"door, nearest first","p95Wait":2.2,"spent":113.8,"spentLeft":7.5,"spentStrained":26.3,"spentWell":80.0,"strained":382,"turned":67,"wasted":6.6,"well":1573}],"slots":5},"2|2":{"axis":150.0,"capacity":150.0,"load":1.0,"patience":2.4,"rows":[{"door":false,"drain":0.6,"finished":1614,"left":786,"meanWait":1.5,"name":"oldest first","p95Wait":2.7,"spent":117.2,"spentLeft":26.6,"spentStrained":33.1,"spentWell":57.5,"strained":591,"turned":0,"wasted":22.7,"well":1023},{"door":false,"drain":0.8,"finished":2127,"left":273,"meanWait":7.7,"name":"nearest to finishing","p95Wait":5.0,"spent":124.8,"spentLeft":4.5,"spentStrained":33.5,"spentWell":86.8,"strained":402,"turned":0,"wasted":3.6,"well":1725},{"door":false,"drain":2.6,"finished":2248,"left":152,"meanWait":37.3,"name":"newest first","p95Wait":16.4,"spent":143.7,"spentLeft":7.7,"spentStrained":58.4,"spentWell":77.6,"strained":851,"turned":0,"wasted":5.3,"well":1397},{"door":true,"drain":0.5,"finished":1669,"left":611,"meanWait":1.4,"name":"door, oldest first","p95Wait":2.6,"spent":117.1,"spentLeft":22.9,"spentStrained":31.6,"spentWell":62.6,"strained":562,"turned":120,"wasted":19.6,"well":1107},{"door":true,"drain":0.7,"finished":1996,"left":217,"meanWait":1.2,"name":"door, nearest first","p95Wait":3.0,"spent":116.2,"spentLeft":3.8,"spentStrained":19.7,"spentWell":92.7,"strained":238,"turned":187,"wasted":3.3,"well":1758}],"slots":5},"2|3":{"axis":150.0,"capacity":150.0,"load":1.0,"patience":5.0,"rows":[{"door":false,"drain":0.7,"finished":1658,"left":742,"meanWait":3.2,"name":"oldest first","p95Wait":5.3,"spent":119.9,"spentLeft":26.2,"spentStrained":30.2,"spentWell":63.5,"strained":545,"turned":0,"wasted":21.8,"well":1113},{"door":false,"drain":1.2,"finished":2262,"left":138,"meanWait":12.1,"name":"nearest to finishing","p95Wait":6.6,"spent":136.5,"spentLeft":2.6,"spentStrained":43.0,"spentWell":90.8,"strained":459,"turned":0,"wasted":1.9,"well":1803},{"door":false,"drain":3.4,"finished":2367,"left":33,"meanWait":41.3,"name":"newest first","p95Wait":26.8,"spent":148.0,"spentLeft":1.7,"spentStrained":55.5,"spentWell":90.8,"strained":801,"turned":0,"wasted":1.1,"well":1566},{"door":true,"drain":0.6,"finished":1876,"left":0,"meanWait":2.0,"name":"door, oldest first","p95Wait":3.5,"spent":117.5,"spentLeft":0.0,"spentStrained":0.0,"spentWell":117.5,"strained":0,"turned":524,"wasted":0.0,"well":1876},{"door":true,"drain":0.7,"finished":1974,"left":113,"meanWait":1.5,"name":"door, nearest first","p95Wait":3.2,"spent":117.0,"spentLeft":2.1,"spentStrained":15.3,"spentWell":99.6,"strained":157,"turned":313,"wasted":1.8,"well":1817}],"slots":5},"2|4":{"axis":150.0,"capacity":150.0,"load":1.0,"patience":10.0,"rows":[{"door":false,"drain":0.7,"finished":1717,"left":683,"meanWait":6.2,"name":"oldest first","p95Wait":10.3,"spent":122.0,"spentLeft":23.7,"spentStrained":24.6,"spentWell":73.7,"strained":456,"turned":0,"wasted":19.4,"well":1261},{"door":false,"drain":2.9,"finished":2367,"left":33,"meanWait":15.5,"name":"nearest to finishing","p95Wait":6.7,"spent":146.5,"spentLeft":0.5,"spentStrained":51.2,"spentWell":94.7,"strained":505,"turned":0,"wasted":0.4,"well":1862},{"door":false,"drain":3.6,"finished":2390,"left":10,"meanWait":41.4,"name":"newest first","p95Wait":25.5,"spent":149.0,"spentLeft":0.7,"spentStrained":52.7,"spentWell":95.6,"strained":743,"turned":0,"wasted":0.4,"well":1647},{"door":true,"drain":0.6,"finished":1876,"left":0,"meanWait":2.0,"name":"door, oldest first","p95Wait":3.5,"spent":117.5,"spentLeft":0.0,"spentStrained":0.0,"spentWell":117.5,"strained":0,"turned":524,"wasted":0.0,"well":1876},{"door":true,"drain":0.7,"finished":1965,"left":52,"meanWait":1.8,"name":"door, nearest first","p95Wait":2.8,"spent":118.4,"spentLeft":0.8,"spentStrained":8.8,"spentWell":108.7,"strained":72,"turned":383,"wasted":0.7,"well":1893}],"slots":5},"2|5":{"axis":150.0,"capacity":150.0,"load":1.0,"patience":30.0,"rows":[{"door":false,"drain":0.7,"finished":1904,"left":496,"meanWait":17.4,"name":"oldest first","p95Wait":30.3,"spent":128.6,"spentLeft":16.9,"spentStrained":24.3,"spentWell":87.4,"strained":435,"turned":0,"wasted":13.1,"well":1469},{"door":false,"drain":3.4,"finished":2393,"left":7,"meanWait":16.5,"name":"nearest to finishing","p95Wait":7.9,"spent":148.6,"spentLeft":0.1,"spentStrained":46.0,"spentWell":102.5,"strained":439,"turned":0,"wasted":0.1,"well":1954},{"door":false,"drain":3.7,"finished":2397,"left":3,"meanWait":41.5,"name":"newest first","p95Wait":25.6,"spent":149.3,"spentLeft":0.3,"spentStrained":47.3,"spentWell":101.8,"strained":663,"turned":0,"wasted":0.2,"well":1734},{"door":true,"drain":0.6,"finished":1876,"left":0,"meanWait":2.0,"name":"door, oldest first","p95Wait":3.5,"spent":117.5,"spentLeft":0.0,"spentStrained":0.0,"spentWell":117.5,"strained":0,"turned":524,"wasted":0.0,"well":1876},{"door":true,"drain":0.7,"finished":1951,"left":19,"meanWait":1.9,"name":"door, nearest first","p95Wait":2.8,"spent":119.2,"spentLeft":0.3,"spentStrained":5.6,"spentWell":113.3,"strained":38,"turned":430,"wasted":0.2,"well":1913}],"slots":5},"3|0":{"axis":180.0,"capacity":180.0,"load":0.83,"patience":0.5,"rows":[{"door":false,"drain":0.5,"finished":1808,"left":592,"meanWait":0.2,"name":"oldest first","p95Wait":0.7,"spent":124.6,"spentLeft":21.6,"spentStrained":35.4,"spentWell":67.6,"strained":612,"turned":0,"wasted":17.3,"well":1196},{"door":false,"drain":0.7,"finished":2049,"left":351,"meanWait":0.2,"name":"nearest to finishing","p95Wait":0.9,"spent":123.6,"spentLeft":9.1,"spentStrained":30.7,"spentWell":83.8,"strained":441,"turned":0,"wasted":7.3,"well":1608},{"door":false,"drain":0.7,"finished":1866,"left":534,"meanWait":2.6,"name":"newest first","p95Wait":2.2,"spent":128.3,"spentLeft":21.6,"spentStrained":37.1,"spentWell":69.6,"strained":633,"turned":0,"wasted":16.8,"well":1233},{"door":true,"drain":0.5,"finished":1806,"left":570,"meanWait":0.2,"name":"door, oldest first","p95Wait":0.7,"spent":124.4,"spentLeft":21.4,"spentStrained":35.3,"spentWell":67.7,"strained":609,"turned":24,"wasted":17.2,"well":1197},{"door":true,"drain":0.5,"finished":2037,"left":339,"meanWait":0.2,"name":"door, nearest first","p95Wait":0.9,"spent":122.6,"spentLeft":8.9,"spentStrained":29.9,"spentWell":83.9,"strained":428,"turned":24,"wasted":7.2,"well":1609}],"slots":6},"3|1":{"axis":180.0,"capacity":180.0,"load":0.83,"patience":1.0,"rows":[{"door":false,"drain":0.5,"finished":1919,"left":481,"meanWait":0.4,"name":"oldest first","p95Wait":1.2,"spent":128.7,"spentLeft":17.1,"spentStrained":33.6,"spentWell":78.0,"strained":571,"turned":0,"wasted":13.3,"well":1348},{"door":false,"drain":0.7,"finished":2143,"left":257,"meanWait":0.4,"name":"nearest to finishing","p95Wait":1.5,"spent":127.1,"spentLeft":5.3,"spentStrained":25.9,"spentWell":96.0,"strained":341,"turned":0,"wasted":4.2,"well":1802},{"door":false,"drain":0.7,"finished":2049,"left":351,"meanWait":9.9,"name":"newest first","p95Wait":3.4,"spent":135.9,"spentLeft":15.6,"spentStrained":43.9,"spentWell":76.4,"strained":683,"turned":0,"wasted":11.5,"well":1366},{"door":true,"drain":0.5,"finished":1916,"left":460,"meanWait":0.4,"name":"door, oldest first","p95Wait":1.2,"spent":128.4,"spentLeft":16.9,"spentStrained":32.9,"spentWell":78.5,"strained":561,"turned":24,"wasted":13.2,"well":1355},{"door":true,"drain":0.6,"finished":2128,"left":246,"meanWait":0.4,"name":"door, nearest first","p95Wait":1.4,"spent":126.4,"spentLeft":5.3,"spentStrained":25.7,"spentWell":95.4,"strained":330,"turned":26,"wasted":4.2,"well":1798}],"slots":6},"3|2":{"axis":180.0,"capacity":180.0,"load":0.83,"patience":2.4,"rows":[{"door":false,"drain":0.6,"finished":1961,"left":439,"meanWait":1.1,"name":"oldest first","p95Wait":2.6,"spent":131.7,"spentLeft":17.0,"spentStrained":30.6,"spentWell":84.0,"strained":527,"turned":0,"wasted":12.9,"well":1434},{"door":false,"drain":0.7,"finished":2223,"left":177,"meanWait":1.9,"name":"nearest to finishing","p95Wait":2.4,"spent":131.5,"spentLeft":3.1,"spentStrained":22.0,"spentWell":106.5,"strained":263,"turned":0,"wasted":2.3,"well":1960},{"door":false,"drain":0.7,"finished":2286,"left":114,"meanWait":15.8,"name":"newest first","p95Wait":3.7,"spent":145.4,"spentLeft":5.8,"spentStrained":46.5,"spentWell":93.1,"strained":656,"turned":0,"wasted":4.0,"well":1630},{"door":true,"drain":0.5,"finished":2006,"left":235,"meanWait":1.0,"name":"door, oldest first","p95Wait":2.5,"spent":130.5,"spentLeft":11.0,"spentStrained":26.5,"spentWell":93.0,"strained":430,"turned":159,"wasted":8.4,"well":1576},{"door":true,"drain":0.6,"finished":2166,"left":145,"meanWait":0.7,"name":"door, nearest first","p95Wait":2.1,"spent":128.9,"spentLeft":2.7,"spentStrained":17.9,"spentWell":108.2,"strained":204,"turned":89,"wasted":2.1,"well":1962}],"slots":6},"3|3":{"axis":180.0,"capacity":180.0,"load":0.83,"patience":5.0,"rows":[{"door":false,"drain":0.6,"finished":1996,"left":404,"meanWait":2.5,"name":"oldest first","p95Wait":5.1,"spent":133.6,"spentLeft":15.6,"spentStrained":26.5,"spentWell":91.6,"strained":456,"turned":0,"wasted":11.7,"well":1540},{"door":false,"drain":0.7,"finished":2287,"left":113,"meanWait":3.7,"name":"nearest to finishing","p95Wait":3.1,"spent":138.7,"spentLeft":2.0,"spentStrained":26.0,"spentWell":110.7,"strained":253,"turned":0,"wasted":1.4,"well":2034},{"door":false,"drain":0.7,"finished":2374,"left":26,"meanWait":17.1,"name":"newest first","p95Wait":3.8,"spent":148.4,"spentLeft":1.4,"spentStrained":39.0,"spentWell":108.0,"strained":527,"turned":0,"wasted":1.0,"well":1847},{"door":true,"drain":0.5,"finished":2105,"left":0,"meanWait":1.2,"name":"door, oldest first","p95Wait":2.9,"spent":130.7,"spentLeft":0.0,"spentStrained":0.0,"spentWell":130.7,"strained":0,"turned":295,"wasted":0.0,"well":2105},{"door":true,"drain":0.6,"finished":2172,"left":86,"meanWait":0.9,"name":"door, nearest first","p95Wait":2.2,"spent":130.5,"spentLeft":1.5,"spentStrained":13.0,"spentWell":116.0,"strained":131,"turned":142,"wasted":1.1,"well":2041}],"slots":6},"3|4":{"axis":180.0,"capacity":180.0,"load":0.83,"patience":10.0,"rows":[{"door":false,"drain":0.6,"finished":2058,"left":342,"meanWait":5.0,"name":"oldest first","p95Wait":10.1,"spent":135.7,"spentLeft":14.0,"spentStrained":23.6,"spentWell":98.1,"strained":421,"turned":0,"wasted":10.3,"well":1637},{"door":false,"drain":0.7,"finished":2357,"left":43,"meanWait":5.4,"name":"nearest to finishing","p95Wait":3.3,"spent":145.2,"spentLeft":0.6,"spentStrained":28.9,"spentWell":115.7,"strained":257,"turned":0,"wasted":0.4,"well":2100},{"door":false,"drain":0.7,"finished":2394,"left":6,"meanWait":17.2,"name":"newest first","p95Wait":3.6,"spent":149.2,"spentLeft":0.4,"spentStrained":32.3,"spentWell":116.5,"strained":446,"turned":0,"wasted":0.3,"well":1948},{"door":true,"drain":0.5,"finished":2105,"left":0,"meanWait":1.2,"name":"door, oldest first","p95Wait":2.9,"spent":130.7,"spentLeft":0.0,"spentStrained":0.0,"spentWell":130.7,"strained":0,"turned":295,"wasted":0.0,"well":2105},{"door":true,"drain":0.6,"finished":2152,"left":46,"meanWait":1.1,"name":"door, nearest first","p95Wait":2.1,"spent":131.2,"spentLeft":0.9,"spentStrained":8.2,"spentWell":122.1,"strained":71,"turned":202,"wasted":0.7,"well":2081}],"slots":6},"3|5":{"axis":180.0,"capacity":180.0,"load":0.83,"patience":30.0,"rows":[{"door":false,"drain":0.6,"finished":2236,"left":164,"meanWait":13.4,"name":"oldest first","p95Wait":30.0,"spent":143.5,"spentLeft":7.7,"spentStrained":22.4,"spentWell":113.5,"strained":349,"turned":0,"wasted":5.3,"well":1887},{"door":false,"drain":0.7,"finished":2392,"left":8,"meanWait":6.3,"name":"nearest to finishing","p95Wait":3.2,"spent":148.6,"spentLeft":0.1,"spentStrained":27.7,"spentWell":120.8,"strained":236,"turned":0,"wasted":0.1,"well":2156},{"door":false,"drain":0.7,"finished":2399,"left":1,"meanWait":17.3,"name":"newest first","p95Wait":3.6,"spent":149.3,"spentLeft":0.0,"spentStrained":27.1,"spentWell":122.3,"strained":375,"turned":0,"wasted":0.0,"well":2024},{"door":true,"drain":0.5,"finished":2105,"left":0,"meanWait":1.2,"name":"door, oldest first","p95Wait":2.9,"spent":130.7,"spentLeft":0.0,"spentStrained":0.0,"spentWell":130.7,"strained":0,"turned":295,"wasted":0.0,"well":2105},{"door":true,"drain":0.6,"finished":2143,"left":4,"meanWait":1.2,"name":"door, nearest first","p95Wait":2.1,"spent":132.5,"spentLeft":0.1,"spentStrained":8.0,"spentWell":124.4,"strained":59,"turned":253,"wasted":0.1,"well":2084}],"slots":6},"4|0":{"axis":240.0,"capacity":240.0,"load":0.62,"patience":0.5,"rows":[{"door":false,"drain":0.5,"finished":2222,"left":178,"meanWait":0.1,"name":"oldest first","p95Wait":0.5,"spent":142.2,"spentLeft":7.2,"spentStrained":29.2,"spentWell":105.8,"strained":426,"turned":0,"wasted":5.1,"well":1796},{"door":false,"drain":0.6,"finished":2281,"left":119,"meanWait":0.1,"name":"nearest to finishing","p95Wait":0.4,"spent":139.9,"spentLeft":3.6,"spentStrained":23.5,"spentWell":112.8,"strained":282,"turned":0,"wasted":2.6,"well":1999},{"door":false,"drain":0.6,"finished":2248,"left":152,"meanWait":0.2,"name":"newest first","p95Wait":0.6,"spent":143.1,"spentLeft":6.9,"spentStrained":31.4,"spentWell":104.8,"strained":470,"turned":0,"wasted":4.8,"well":1778},{"door":true,"drain":0.5,"finished":2223,"left":157,"meanWait":0.1,"name":"door, oldest first","p95Wait":0.5,"spent":142.0,"spentLeft":7.0,"spentStrained":28.9,"spentWell":106.1,"strained":422,"turned":20,"wasted":4.9,"well":1801},{"door":true,"drain":0.6,"finished":2268,"left":112,"meanWait":0.1,"name":"door, nearest first","p95Wait":0.4,"spent":138.9,"spentLeft":3.6,"spentStrained":22.2,"spentWell":113.1,"strained":266,"turned":20,"wasted":2.6,"well":2002}],"slots":8},"4|1":{"axis":240.0,"capacity":240.0,"load":0.62,"patience":1.0,"rows":[{"door":false,"drain":0.5,"finished":2300,"left":100,"meanWait":0.2,"name":"oldest first","p95Wait":0.9,"spent":144.9,"spentLeft":3.8,"spentStrained":19.2,"spentWell":122.0,"strained":275,"turned":0,"wasted":2.6,"well":2025},{"door":false,"drain":0.6,"finished":2322,"left":78,"meanWait":0.1,"name":"nearest to finishing","p95Wait":0.6,"spent":142.1,"spentLeft":2.0,"spentStrained":16.2,"spentWell":123.9,"strained":186,"turned":0,"wasted":1.4,"well":2136},{"door":false,"drain":0.6,"finished":2295,"left":105,"meanWait":0.3,"name":"newest first","p95Wait":0.8,"spent":145.2,"spentLeft":5.1,"spentStrained":25.8,"spentWell":114.3,"strained":370,"turned":0,"wasted":3.5,"well":1925},{"door":true,"drain":0.5,"finished":2296,"left":84,"meanWait":0.2,"name":"door, oldest first","p95Wait":0.9,"spent":144.5,"spentLeft":3.6,"spentStrained":17.7,"spentWell":123.2,"strained":253,"turned":20,"wasted":2.5,"well":2043},{"door":true,"drain":0.5,"finished":2306,"left":74,"meanWait":0.1,"name":"door, nearest first","p95Wait":0.5,"spent":141.1,"spentLeft":2.0,"spentStrained":14.9,"spentWell":124.3,"strained":166,"turned":20,"wasted":1.4,"well":2140}],"slots":8},"4|2":{"axis":240.0,"capacity":240.0,"load":0.62,"patience":2.4,"rows":[{"door":false,"drain":0.5,"finished":2359,"left":41,"meanWait":0.5,"name":"oldest first","p95Wait":2.1,"spent":147.2,"spentLeft":2.1,"spentStrained":9.7,"spentWell":135.4,"strained":138,"turned":0,"wasted":1.4,"well":2221},{"door":false,"drain":0.6,"finished":2362,"left":38,"meanWait":0.2,"name":"nearest to finishing","p95Wait":0.7,"spent":145.4,"spentLeft":1.0,"spentStrained":12.1,"spentWell":132.3,"strained":116,"turned":0,"wasted":0.7,"well":2246},{"door":false,"drain":0.6,"finished":2364,"left":36,"meanWait":0.9,"name":"newest first","p95Wait":1.0,"spent":148.0,"spentLeft":1.8,"spentStrained":19.5,"spentWell":126.6,"strained":277,"turned":0,"wasted":1.2,"well":2087},{"door":true,"drain":0.5,"finished":2344,"left":0,"meanWait":0.4,"name":"door, oldest first","p95Wait":1.8,"spent":145.6,"spentLeft":0.0,"spentStrained":1.5,"spentWell":144.1,"strained":19,"turned":56,"wasted":0.0,"well":2325},{"door":true,"drain":0.6,"finished":2342,"left":38,"meanWait":0.2,"name":"door, nearest first","p95Wait":0.7,"spent":144.1,"spentLeft":1.0,"spentStrained":10.3,"spentWell":132.8,"strained":95,"turned":20,"wasted":0.7,"well":2247}],"slots":8},"4|3":{"axis":240.0,"capacity":240.0,"load":0.62,"patience":5.0,"rows":[{"door":false,"drain":0.5,"finished":2380,"left":20,"meanWait":1.1,"name":"oldest first","p95Wait":4.5,"spent":148.6,"spentLeft":1.2,"spentStrained":12.8,"spentWell":134.6,"strained":181,"turned":0,"wasted":0.8,"well":2199},{"door":false,"drain":0.6,"finished":2378,"left":22,"meanWait":0.3,"name":"nearest to finishing","p95Wait":0.8,"spent":146.5,"spentLeft":0.4,"spentStrained":8.1,"spentWell":138.1,"strained":71,"turned":0,"wasted":0.2,"well":2307},{"door":false,"drain":0.6,"finished":2386,"left":14,"meanWait":1.2,"name":"newest first","p95Wait":1.0,"spent":148.7,"spentLeft":0.7,"spentStrained":12.8,"spentWell":135.2,"strained":178,"turned":0,"wasted":0.5,"well":2208},{"door":true,"drain":0.5,"finished":2344,"left":0,"meanWait":0.4,"name":"door, oldest first","p95Wait":1.8,"spent":145.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":145.6,"strained":0,"turned":56,"wasted":0.0,"well":2344},{"door":true,"drain":0.6,"finished":2360,"left":19,"meanWait":0.3,"name":"door, nearest first","p95Wait":0.8,"spent":145.4,"spentLeft":0.3,"spentStrained":6.0,"spentWell":139.2,"strained":52,"turned":21,"wasted":0.2,"well":2308}],"slots":8},"4|4":{"axis":240.0,"capacity":240.0,"load":0.62,"patience":10.0,"rows":[{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":1.3,"name":"oldest first","p95Wait":5.4,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.6,"finished":2381,"left":19,"meanWait":0.3,"name":"nearest to finishing","p95Wait":0.9,"spent":146.9,"spentLeft":0.4,"spentStrained":3.5,"spentWell":143.0,"strained":29,"turned":0,"wasted":0.3,"well":2352},{"door":false,"drain":0.6,"finished":2394,"left":6,"meanWait":1.2,"name":"newest first","p95Wait":1.1,"spent":149.2,"spentLeft":0.4,"spentStrained":8.5,"spentWell":140.2,"strained":112,"turned":0,"wasted":0.3,"well":2282},{"door":true,"drain":0.5,"finished":2344,"left":0,"meanWait":0.4,"name":"door, oldest first","p95Wait":1.8,"spent":145.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":145.6,"strained":0,"turned":56,"wasted":0.0,"well":2344},{"door":true,"drain":0.6,"finished":2356,"left":16,"meanWait":0.3,"name":"door, nearest first","p95Wait":0.8,"spent":145.6,"spentLeft":0.4,"spentStrained":3.4,"spentWell":141.9,"strained":27,"turned":28,"wasted":0.3,"well":2329}],"slots":8},"4|5":{"axis":240.0,"capacity":240.0,"load":0.62,"patience":30.0,"rows":[{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":1.3,"name":"oldest first","p95Wait":5.4,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.6,"finished":2395,"left":5,"meanWait":0.5,"name":"nearest to finishing","p95Wait":1.2,"spent":148.7,"spentLeft":0.1,"spentStrained":2.5,"spentWell":146.1,"strained":17,"turned":0,"wasted":0.0,"well":2378},{"door":false,"drain":0.6,"finished":2398,"left":2,"meanWait":1.3,"name":"newest first","p95Wait":1.1,"spent":149.3,"spentLeft":0.1,"spentStrained":5.5,"spentWell":143.6,"strained":74,"turned":0,"wasted":0.1,"well":2324},{"door":true,"drain":0.5,"finished":2344,"left":0,"meanWait":0.4,"name":"door, oldest first","p95Wait":1.8,"spent":145.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":145.6,"strained":0,"turned":56,"wasted":0.0,"well":2344},{"door":true,"drain":0.6,"finished":2364,"left":2,"meanWait":0.4,"name":"door, nearest first","p95Wait":1.0,"spent":146.8,"spentLeft":0.0,"spentStrained":2.1,"spentWell":144.7,"strained":14,"turned":34,"wasted":0.0,"well":2350}],"slots":8},"5|0":{"axis":360.0,"capacity":360.0,"load":0.41,"patience":0.5,"rows":[{"door":false,"drain":0.5,"finished":2399,"left":1,"meanWait":0.0,"name":"oldest first","p95Wait":0.1,"spent":149.4,"spentLeft":0.0,"spentStrained":5.0,"spentWell":144.4,"strained":70,"turned":0,"wasted":0.0,"well":2329},{"door":false,"drain":0.5,"finished":2398,"left":2,"meanWait":0.0,"name":"nearest to finishing","p95Wait":0.0,"spent":149.2,"spentLeft":0.1,"spentStrained":5.7,"spentWell":143.4,"strained":72,"turned":0,"wasted":0.1,"well":2326},{"door":false,"drain":0.5,"finished":2396,"left":4,"meanWait":0.0,"name":"newest first","p95Wait":0.0,"spent":149.2,"spentLeft":0.1,"spentStrained":5.8,"spentWell":143.2,"strained":81,"turned":0,"wasted":0.1,"well":2315},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, oldest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":4.0,"spentWell":144.6,"strained":56,"turned":12,"wasted":0.0,"well":2332},{"door":true,"drain":0.5,"finished":2387,"left":1,"meanWait":0.0,"name":"door, nearest first","p95Wait":0.0,"spent":148.5,"spentLeft":0.1,"spentStrained":4.9,"spentWell":143.5,"strained":60,"turned":12,"wasted":0.1,"well":2327}],"slots":12},"5|1":{"axis":360.0,"capacity":360.0,"load":0.41,"patience":1.0,"rows":[{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"oldest first","p95Wait":0.1,"spent":149.4,"spentLeft":0.0,"spentStrained":2.7,"spentWell":146.7,"strained":39,"turned":0,"wasted":0.0,"well":2361},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"nearest to finishing","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":4.0,"spentWell":145.4,"strained":45,"turned":0,"wasted":0.0,"well":2355},{"door":false,"drain":0.5,"finished":2399,"left":1,"meanWait":0.0,"name":"newest first","p95Wait":0.0,"spent":149.3,"spentLeft":0.0,"spentStrained":3.4,"spentWell":145.8,"strained":47,"turned":0,"wasted":0.0,"well":2352},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, oldest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":1.9,"spentWell":146.7,"strained":27,"turned":12,"wasted":0.0,"well":2361},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, nearest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":3.1,"spentWell":145.5,"strained":33,"turned":12,"wasted":0.0,"well":2355}],"slots":12},"5|2":{"axis":360.0,"capacity":360.0,"load":0.41,"patience":2.4,"rows":[{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"oldest first","p95Wait":0.1,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"nearest to finishing","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":0.6,"spentWell":148.7,"strained":5,"turned":0,"wasted":0.0,"well":2395},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"newest first","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":0.7,"spentWell":148.7,"strained":10,"turned":0,"wasted":0.0,"well":2390},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, oldest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":148.6,"strained":0,"turned":12,"wasted":0.0,"well":2388},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, nearest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":0.3,"spentWell":148.4,"strained":2,"turned":12,"wasted":0.0,"well":2386}],"slots":12},"5|3":{"axis":360.0,"capacity":360.0,"load":0.41,"patience":5.0,"rows":[{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"oldest first","p95Wait":0.1,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"nearest to finishing","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"newest first","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, oldest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":148.6,"strained":0,"turned":12,"wasted":0.0,"well":2388},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, nearest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":148.6,"strained":0,"turned":12,"wasted":0.0,"well":2388}],"slots":12},"5|4":{"axis":360.0,"capacity":360.0,"load":0.41,"patience":10.0,"rows":[{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"oldest first","p95Wait":0.1,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"nearest to finishing","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"newest first","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, oldest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":148.6,"strained":0,"turned":12,"wasted":0.0,"well":2388},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, nearest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":148.6,"strained":0,"turned":12,"wasted":0.0,"well":2388}],"slots":12},"5|5":{"axis":360.0,"capacity":360.0,"load":0.41,"patience":30.0,"rows":[{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"oldest first","p95Wait":0.1,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"nearest to finishing","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":false,"drain":0.5,"finished":2400,"left":0,"meanWait":0.0,"name":"newest first","p95Wait":0.0,"spent":149.4,"spentLeft":0.0,"spentStrained":0.0,"spentWell":149.4,"strained":0,"turned":0,"wasted":0.0,"well":2400},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, oldest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":148.6,"strained":0,"turned":12,"wasted":0.0,"well":2388},{"door":true,"drain":0.5,"finished":2388,"left":0,"meanWait":0.0,"name":"door, nearest first","p95Wait":0.0,"spent":148.6,"spentLeft":0.0,"spentStrained":0.0,"spentWell":148.6,"strained":0,"turned":12,"wasted":0.0,"well":2388}],"slots":12}},"slots":[3,4,5,6,8,12],"world":{"arrivals":[114,132,223,303,416,381,329,229,150,123],"arrivalsPeak":416,"callers":2400,"capacity":120.0,"door":24,"giveUp":2,"load":1.24,"minutes":30,"offered":149.4,"patience":2.4,"slots":4,"turnsMean":5.67}};
+
+const $ = (id) => document.getElementById(id);
+const n0 = (x) => x.toLocaleString('en-US');
+const n1 = (x) => x.toLocaleString('en-US', {minimumFractionDigits:1, maximumFractionDigits:1});
+const n2 = (x) => x.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+const W = DATA.world, H = DATA.headline;
+
+/* ---------- static text ---------- */
+$('h-callers').textContent = n0(W.callers);
+$('f-fair').textContent = n0(H.fairWell);
+$('f-near').textContent = n0(H.nearWell);
+$('f-worth').textContent = n0(H.orderWorth);
+$('f-callers').textContent = n0(W.callers);
+$('f-fairwasted').textContent = n1(H.fairWasted);
+$('f-nearwasted').textContent = n1(H.nearWasted);
+$('d-door').textContent = n0(W.door);
+$('d-worth').textContent = n0(H.doorWorth);
+$('d-nearp95').textContent = n1(H.nearP95);
+$('d-bothp95').textContent = n1(H.bothP95);
+$('d-turned').textContent = n0(H.bothTurned);
+$('n-well').textContent = n0(H.newestWell);
+$('n-p95').textContent = n1(H.newestP95);
+$('p-wins').textContent = n0(DATA.periodsWins);
+$('p-near').textContent = n0(DATA.periodsNear);
+$('p-fair').textContent = n0(DATA.periodsFair);
+$('l-callers').textContent = n0(W.callers);
+$('c-count').textContent = n0(Object.keys(DATA.constants).length);
+
+const by4 = DATA.loadSweep.find(r => r.slots === 4);
+const by8 = DATA.loadSweep.find(r => r.slots === 8);
+$('l-gain4').textContent = n0(by4.gain);
+$('l-gain8').textContent = n0(by8.gain);
+
+/* ---------- tables ---------- */
+function fill(id, rows, cells, cls) {
+  const body = $(id).querySelector('tbody');
+  body.innerHTML = '';
+  rows.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    const k = cls ? cls(r, i) : '';
+    if (k) tr.className = k;
+    cells(r, i).forEach((v, j) => {
+      const td = document.createElement('td');
+      if (j > 0) td.className = 'n';
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+const baseScreen = DATA.screens[DATA.baseSlot + '|' + DATA.basePatience];
+fill('t-base', baseScreen.rows,
+  r => [r.name, n0(r.well), n0(r.strained), n0(r.left), n0(r.turned),
+        n1(r.spent) + 'm', n1(r.spentLeft) + 'm', n1(r.p95Wait) + 's'],
+  r => r.wasted > 20 ? 'warn' : (r.name === 'door, nearest first' ? 'best' : ''));
+
+fill('t-door', DATA.doorSweep,
+  r => [n0(r.door) + ' waiting', n0(r.turned), n0(r.well), n0(r.left), n1(r.p95Wait) + 's'],
+  r => r.door === W.door ? 'best' : '');
+
+fill('t-load', DATA.loadSweep,
+  r => [n0(r.slots), n2(r.load), n0(r.fair), n0(r.near),
+        (r.gain >= 0 ? '+' : '\u2212') + n0(Math.abs(r.gain)),
+        n1(r.wastedFair) + '%', n1(r.wastedNear) + '%'],
+  r => r.slots === W.slots ? 'best' : '');
+
+fill('t-periods', DATA.periods,
+  r => [n0(r.period), n0(r.fair), n0(r.near),
+        (r.gain >= 0 ? '+' : '\u2212') + n0(Math.abs(r.gain))]);
+
+/* ---------- hero ---------- */
+const slotsEl = $('slots'), patEl = $('patience'), proofEl = $('proof');
+slotsEl.value = DATA.baseSlot;
+patEl.value = DATA.basePatience;
+
+function screenNow() {
+  return DATA.screens[slotsEl.value + '|' + patEl.value];
+}
+
+function draw() {
+  const s = screenNow();
+  $('slots-v').textContent = n0(s.slots);
+  $('patience-v').textContent = n1(s.patience) + 's';
+
+  const cap = s.capacity, axis = s.axis;
+  const bars = $('bars');
+  bars.innerHTML = '';
+  s.rows.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'barrow';
+    row.dataset.name = r.name;
+    row.dataset.well = r.well;
+    row.dataset.strained = r.strained;
+    row.dataset.left = r.left;
+    row.dataset.turned = r.turned;
+    row.dataset.spent = r.spent;
+    row.dataset.spentWell = r.spentWell;
+    row.dataset.spentStrained = r.spentStrained;
+    row.dataset.spentLeft = r.spentLeft;
+    row.dataset.wasted = r.wasted;
+    row.dataset.p95 = r.p95Wait;
+
+    const label = document.createElement('div');
+    label.className = 'barlabel';
+    const who = document.createElement('span');
+    who.className = 'who';
+    who.textContent = r.name;
+    const got = document.createElement('span');
+    got.className = 'got';
+    got.innerHTML = '<b>' + n0(r.well) + '</b> finished well \u00b7 ' +
+                    n1(r.wasted) + '% on leavers';
+    label.appendChild(who);
+    label.appendChild(got);
+
+    const track = document.createElement('div');
+    track.className = 'track';
+    [['well', r.spentWell], ['strained', r.spentStrained], ['gone', r.spentLeft]]
+      .forEach(([k, v]) => {
+        const seg = document.createElement('div');
+        seg.className = 'seg ' + k;
+        seg.style.width = (100 * v / axis) + '%';
+        seg.dataset.kind = k;
+        seg.dataset.minutes = v;
+        track.appendChild(seg);
+      });
+
+    const capline = document.createElement('div');
+    capline.className = 'capline';
+    capline.style.left = (100 * cap / axis) + '%';
+    track.appendChild(capline);
+
+    row.appendChild(label);
+    row.appendChild(track);
+    bars.appendChild(row);
+  });
+
+  $('readout').textContent =
+    s.slots + ' slots \u00b7 load ' + n2(s.load) + ' \u00b7 ' +
+    n1(cap) + ' minutes of capacity in the half hour \u00b7 ' +
+    n0(W.callers) + ' callers over ' + W.minutes + ' minutes';
+
+  const atBase = (+slotsEl.value === DATA.baseSlot && +patEl.value === DATA.basePatience);
+  proofEl.textContent = atBase ? 'Give the server room to spare' : 'Back to the overloaded half hour';
+  proofEl.className = atBase ? '' : 'off';
+}
+
+proofEl.addEventListener('click', () => {
+  const atBase = (+slotsEl.value === DATA.baseSlot && +patEl.value === DATA.basePatience);
+  if (atBase) {
+    slotsEl.value = DATA.slots.indexOf(8);
+    patEl.value = DATA.basePatience;
+  } else {
+    slotsEl.value = DATA.baseSlot;
+    patEl.value = DATA.basePatience;
+  }
+  draw();
+});
+
+slotsEl.addEventListener('input', draw);
+patEl.addEventListener('input', draw);
+draw();
+</script>
+</body>
+</html>
