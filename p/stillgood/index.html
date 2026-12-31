@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stillgood — what a held quote costs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700&family=Mukta:wght@400;500;600&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#e7e9ec;
+    --card:#f4f5f7;
+    --ink:#1b2026;
+    --soft:#5d6671;
+    --line:#c9ced6;
+    --book:#27406b;
+    --drift:#8d6a1f;
+    --looked:#9c4433;
+    --kept:#2f6149;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--ground);color:var(--ink);
+    font-family:"Mukta",system-ui,sans-serif;font-size:17px;line-height:1.62;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:54px 22px 96px}
+  h1{
+    font-family:"League Spartan",system-ui,sans-serif;font-weight:700;
+    font-size:clamp(30px,5.2vw,50px);line-height:1.04;letter-spacing:-0.018em;
+    margin:0 0 16px;max-width:17ch;
+  }
+  h2{
+    font-family:"League Spartan",system-ui,sans-serif;font-weight:600;
+    font-size:clamp(20px,2.7vw,27px);line-height:1.18;letter-spacing:-0.012em;
+    margin:0 0 6px;
+  }
+  h3{
+    font-family:"League Spartan",system-ui,sans-serif;font-weight:600;
+    font-size:18px;margin:0 0 14px;letter-spacing:-0.004em;
+  }
+  p{margin:0 0 14px;max-width:68ch}
+  .lede{font-size:19.5px;color:var(--soft);max-width:60ch;margin-bottom:34px}
+  .slab{
+    background:var(--card);border:1px solid var(--line);border-radius:3px;
+    padding:26px 24px;margin:0 0 26px;
+  }
+  .n{font-family:"Ubuntu Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+  /* the hero: two bars, the second one short, and the missing piece named */
+  .bars{margin:22px 0 8px}
+  .barrow{display:flex;align-items:center;gap:14px;margin-bottom:11px}
+  .barlab{
+    width:130px;flex:none;text-align:right;font-size:13.5px;color:var(--soft);
+    line-height:1.3;
+  }
+  .bartrack{flex:1;height:38px;position:relative}
+  .barfill{height:100%;display:flex;align-items:stretch}
+  .barfill span{display:block}
+  .barnum{
+    position:absolute;top:50%;transform:translateY(-50%);left:12px;
+    font-family:"Ubuntu Mono",ui-monospace,monospace;font-size:17px;
+    color:#fff;font-weight:700;
+  }
+  .keys{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:14px;color:var(--soft)}
+  .keys i{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
+    gap:1px;background:var(--line);border-top:1px solid var(--line);margin-top:26px;
+  }
+  .stat{background:var(--card);padding:16px 18px}
+  .stat .lab{font-size:13px;color:var(--soft);line-height:1.35}
+  .stat .big{
+    font-family:"Ubuntu Mono",ui-monospace,monospace;font-size:27px;
+    line-height:1.2;margin:4px 0 3px;font-weight:700;
+  }
+  .stat .sub{font-size:13px;color:var(--soft);line-height:1.35}
+
+  .controls{display:flex;flex-wrap:wrap;gap:24px;margin:0 0 24px}
+  .group{min-width:210px}
+  .group .h{font-size:13px;color:var(--soft);margin-bottom:8px}
+  .btns{display:flex;flex-wrap:wrap;gap:6px}
+  button{
+    font-family:inherit;font-size:14.5px;padding:7px 13px;cursor:pointer;
+    background:var(--card);color:var(--ink);border:1px solid var(--line);
+    border-radius:2px;line-height:1.2;
+  }
+  button:hover{border-color:var(--soft)}
+  button[aria-pressed="true"]{background:var(--book);color:#fff;border-color:var(--book)}
+  button:focus-visible{outline:2px solid var(--looked);outline-offset:2px}
+
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{
+    font-weight:600;font-size:13px;color:var(--soft);
+    border-bottom:1px solid var(--soft);
+  }
+  tbody tr:last-child td{border-bottom:0}
+  td.n{font-family:"Ubuntu Mono",ui-monospace,monospace}
+  .scroll{overflow-x:auto}
+  .scroll table{min-width:440px}
+
+  .verdict{font-size:18.5px;line-height:1.5;margin:4px 0 0;max-width:64ch}
+  .foot{font-size:14.5px;color:var(--soft);max-width:70ch;margin-top:34px}
+  .foot p{max-width:70ch;font-size:14.5px}
+  @media (max-width:560px){
+    .wrap{padding:34px 14px 64px}
+    .slab{padding:18px 14px}
+    .barlab{width:84px;font-size:12px}
+    th,td{padding:7px 6px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>The quote was good for thirty days. The costs were not.</h1>
+  <p class="lede">An importer writes a landed price and holds it open while the
+  buyer thinks. On a made-up book of <span class="n" id="nquotes"></span> quotes
+  across four importers, here is what the quote book said and what the accounts
+  said.</p>
+
+  <div class="slab">
+    <h2>What was quoted, and what was kept</h2>
+    <div class="bars">
+      <div class="barrow">
+        <div class="barlab">the quote book</div>
+        <div class="bartrack">
+          <div class="barfill" id="barbook"></div>
+          <div class="barnum" id="numbook"></div>
+        </div>
+      </div>
+      <div class="barrow">
+        <div class="barlab">where it went</div>
+        <div class="bartrack">
+          <div class="barfill" id="barreal"></div>
+          <div class="barnum" id="numreal"></div>
+        </div>
+      </div>
+    </div>
+    <div class="keys">
+      <span><i style="background:var(--kept)"></i>margin that arrived</span>
+      <span><i style="background:var(--drift)"></i>costs drifted up while the price sat still</span>
+      <span><i style="background:var(--looked)"></i>the buyer chose when to transact</span>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="controls">
+    <div class="group">
+      <div class="h">the quote is good for</div>
+      <div class="btns" id="windows"></div>
+    </div>
+    <div class="group">
+      <div class="h">and it is written as</div>
+      <div class="btns" id="shapes"></div>
+    </div>
+  </div>
+
+  <div class="slab">
+    <h2>Only half of the gap can be priced in</h2>
+    <p class="verdict" id="verdict"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>where it went</th><th>amount</th><th>share of the gap</th>
+          <th>can a forecast reach it?</th>
+        </tr></thead>
+        <tbody id="split"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="slab">
+    <h2>What happens if you only change how many buyers look</h2>
+    <p>The market, the book and the quotes are identical down every row. The
+    only thing that moves is the share of buyers who check what the job would
+    cost today before they answer. Thirty-day quotes, a firm price.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>share who look</th><th>the gap</th><th>drift</th>
+          <th>chose when to transact</th>
+        </tr></thead>
+        <tbody id="looking"></tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px;color:var(--soft);font-size:15px">Drift stays
+    where it is. The other half is created by being looked at, and nobody has
+    to be clever about it.</p>
+  </div>
+
+  <div class="slab">
+    <h2>By what they were importing</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>category</th><th>won</th><th>ordered</th>
+          <th>book margin</th><th>accounts</th><th>kept</th>
+        </tr></thead>
+        <tbody id="cats"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot">
+    <h3>What this is and is not</h3>
+    <p>Every number here is invented. No supplier, buyer, factory, freight
+    rate, tariff or order in this model exists, and nothing in it describes any
+    real company's prices, costs or customers.</p>
+    <p>Costs move independently here and they do not: a bad quarter moves
+    freight, the factory and the currency together, and that correlation is the
+    thing a real importer most needs to size. Buyers are a probability with no
+    relationship and no memory of being re-quoted. The model knows the expected
+    drift exactly, which nobody does, so the split between the half a forecast
+    could reach and the half it could not is an upper bound on the first part.</p>
+    <p>The largest invented number is how often a buyer whose quote has run out
+    comes back for a fresh price rather than going elsewhere, set at 78%. The
+    direction of every finding here survives sweeping it; the sizes do not.</p>
+  </div>
+
+</div>
+
+<script>
+const D = {"windows":[3,7,14,30,60,90],"shapes":[{"key":"plain","label":"a firm price"},{"key":"padded","label":"4% padding"},{"key":"indexed","label":"freight indexed"},{"key":"deposit","label":"deposit to hold"}],"categories":["machinery parts","electronics","furniture","housewares","apparel","packaging"],"cells":{"plain|3":{"won":2195,"issued":8236,"walked":12,"expired":7888,"win_rate":0.26651287032540066,"ordered":358684404.6646811,"book":41248706.53643827,"real":41232674.0310817,"gap":16032.505356572568,"drift":11341.0920192756,"looked":4691.413337296276,"book_rate":0.11499999999999985,"real_rate":0.11495530191681566,"profit":37782434.0310817,"by_category":{"furniture":{"won":473,"ordered":73637750.33157338,"book":8468341.288130943,"real":8475514.645010026},"electronics":{"won":412,"ordered":96195434.75581965,"book":11062474.996919252,"real":11046613.432839878},"apparel":{"won":382,"ordered":28041731.381838415,"book":3224799.1089114184,"real":3222450.5835795933},"machinery parts":{"won":353,"ordered":116509575.37791641,"book":13398601.16846038,"real":13395609.276260395},"packaging":{"won":303,"ordered":17170190.085011933,"book":1974571.8597763733,"real":1972070.560222872},"housewares":{"won":272,"ordered":27129722.73252109,"book":3119918.1142399274,"real":3120415.533168957}}},"plain|7":{"won":2373,"issued":8236,"walked":124,"expired":6219,"win_rate":0.2881253035454104,"ordered":391025113.8814742,"book":44967888.09636945,"real":43904177.87001799,"gap":1063710.2263514623,"drift":158187.1611485934,"looked":905523.0652028673,"book_rate":0.1149999999999998,"real_rate":0.11227968821288044,"profit":40735097.87001799,"by_category":{"furniture":{"won":511,"ordered":79615004.89460492,"book":9155725.562879566,"real":8988855.162264474},"electronics":{"won":452,"ordered":105198648.51905692,"book":12097844.579691539,"real":11713067.338145249},"apparel":{"won":410,"ordered":30273317.82695437,"book":3481431.550099753,"real":3416173.02182472},"machinery parts":{"won":388,"ordered":127382232.30416976,"book":14648956.714979516,"real":14280251.757960765},"packaging":{"won":318,"ordered":18068046.641871393,"book":2077825.3638152112,"real":2053091.7298665377},"housewares":{"won":294,"ordered":30487863.69481665,"book":3506104.324903917,"real":3452738.8599562934}}},"plain|14":{"won":2545,"issued":8236,"walked":379,"expired":4302,"win_rate":0.30900922778047596,"ordered":421324815.7841065,"book":48452353.815172225,"real":46735675.147595346,"gap":1716678.6675768793,"drift":433051.6049256462,"looked":1283627.0626512216,"book_rate":0.11499999999999995,"real_rate":0.1109255220597864,"profit":43863715.147595346,"by_category":{"furniture":{"won":548,"ordered":85222259.72741216,"book":9800559.8686524,"real":9478370.394189274},"electronics":{"won":488,"ordered":114464021.36755511,"book":13163362.457268832,"real":12545073.562053114},"apparel":{"won":435,"ordered":31888452.956177786,"book":3667172.0899604456,"real":3566656.097703661},"machinery parts":{"won":418,"ordered":138114442.65431622,"book":15883160.905246362,"real":15344736.933681533},"packaging":{"won":342,"ordered":19105650.182695977,"book":2197149.7710100384,"real":2150070.228438561},"housewares":{"won":314,"ordered":32529988.895949226,"book":3740948.723034163,"real":3650767.9315292244}}},"plain|30":{"won":2752,"issued":8236,"walked":762,"expired":2004,"win_rate":0.33414278776104905,"ordered":463187711.171815,"book":53266586.7847587,"real":50514621.9033726,"gap":2751964.8813861012,"drift":1167675.728227586,"looked":1584289.153158542,"book_rate":0.11499999999999995,"real_rate":0.1090586401257841,"profit":47979201.9033726,"by_category":{"furniture":{"won":590,"ordered":91474145.80481109,"book":10519526.767553275,"real":10117939.188005669},"electronics":{"won":526,"ordered":125373434.32824227,"book":14417944.947747858,"real":13381454.653620528},"apparel":{"won":468,"ordered":35500166.132036775,"book":4082519.105184229,"real":3893669.913075398},"machinery parts":{"won":456,"ordered":153739132.86011153,"book":17680000.278912827,"real":16797988.4874291},"packaging":{"won":370,"ordered":20829287.342094105,"book":2395368.0443408233,"real":2317810.89860876},"housewares":{"won":342,"ordered":36271544.70451933,"book":4171227.6410197234,"real":4005758.7626331327}}},"plain|60":{"won":2874,"issued":8236,"walked":911,"expired":701,"win_rate":0.3489558037882467,"ordered":480861436.9268122,"book":55299065.246583395,"real":51662313.88246107,"gap":3636751.3641223237,"drift":2008967.4162254543,"looked":1627783.947896931,"book_rate":0.11499999999999999,"real_rate":0.10743700765990963,"profit":49335993.88246107,"by_category":{"furniture":{"won":617,"ordered":95202664.6397678,"book":10948306.433573298,"real":10423789.86927022},"electronics":{"won":554,"ordered":131418758.48302254,"book":15113157.225547587,"real":13693305.53695546},"apparel":{"won":489,"ordered":36832730.11473542,"book":4235763.963194571,"real":3979011.6064350535},"machinery parts":{"won":472,"ordered":158115062.63373503,"book":18183232.202879537,"real":17056312.463225745},"packaging":{"won":386,"ordered":21727805.42019312,"book":2498697.6233222093,"real":2397283.0145861753},"housewares":{"won":356,"ordered":37564415.635358356,"book":4319907.798066211,"real":4112611.3919883547}}},"plain|90":{"won":2918,"issued":8236,"walked":886,"expired":310,"win_rate":0.3542982030111705,"ordered":487879463.2370985,"book":56106138.27226631,"real":51802202.75702939,"gap":4303935.515236922,"drift":2593194.982259377,"looked":1710740.5329776336,"book_rate":0.11499999999999996,"real_rate":0.10617828103138394,"profit":49555922.75702939,"by_category":{"furniture":{"won":626,"ordered":96459724.4060595,"book":11092868.306696843,"real":10498965.403813522},"electronics":{"won":562,"ordered":134064948.86040333,"book":15417469.118946375,"real":13562167.25458988},"apparel":{"won":498,"ordered":37517686.177526474,"book":4314533.910415544,"real":4031174.8704977147},"machinery parts":{"won":479,"ordered":159923316.11051565,"book":18391181.35270931,"real":17172042.48535262},"packaging":{"won":392,"ordered":22025186.06006479,"book":2532896.396907451,"real":2422777.0737744905},"housewares":{"won":362,"ordered":37888601.62252891,"book":4357189.186590824,"real":4115075.669001092}}},"padded|3":{"won":1352,"issued":8236,"walked":155,"expired":7888,"win_rate":0.16415735794074793,"ordered":213224938.52521166,"book":33049865.471407823,"real":33053727.68181958,"gap":-3862.2104117572308,"drift":4014.313143488591,"looked":-7876.523555245028,"book_rate":0.15500000000000008,"real_rate":0.1550181133146924,"profit":29569107.68181958,"by_category":{"furniture":{"won":292,"ordered":45822671.80890824,"book":7102514.130380776,"real":7106944.4234852055},"electronics":{"won":254,"ordered":59440663.88106388,"book":9213302.901564902,"real":9209586.966615388},"apparel":{"won":235,"ordered":16769109.377637064,"book":2599211.9535337454,"real":2597719.4923037677},"machinery parts":{"won":215,"ordered":65371260.20230962,"book":10132545.33135799,"real":10136445.36651311},"packaging":{"won":190,"ordered":10270382.234677982,"book":1591909.2463750867,"real":1591429.507249442},"housewares":{"won":166,"ordered":15550851.020614963,"book":2410381.90819532,"real":2411601.925652662}}},"padded|7":{"won":1414,"issued":8236,"walked":661,"expired":6760,"win_rate":0.17168528411850412,"ordered":223082216.05554092,"book":34577743.48860887,"real":34523310.67811114,"gap":54432.81049772352,"drift":41504.4133370309,"looked":12928.397160698809,"book_rate":0.1550000000000001,"real_rate":0.15475599663899633,"profit":31126530.678111143,"by_category":{"furniture":{"won":304,"ordered":47381656.75850617,"book":7344156.797568459,"real":7325155.163481717},"electronics":{"won":266,"ordered":61742786.65878591,"book":9570131.932111815,"real":9514360.242578916},"apparel":{"won":246,"ordered":17423818.0763565,"book":2700691.8018352576,"real":2694424.481509343},"machinery parts":{"won":226,"ordered":68457568.69660373,"book":10610923.147973577,"real":10624459.760087585},"packaging":{"won":197,"ordered":10635818.252629012,"book":1648551.8291574963,"real":1648942.7345670562},"housewares":{"won":175,"ordered":17440567.612659693,"book":2703287.979962253,"real":2715968.295886513}}},"padded|14":{"won":1504,"issued":8236,"walked":1456,"expired":4894,"win_rate":0.18261291889266634,"ordered":239488686.88612536,"book":37120746.46734944,"real":36752369.25924799,"gap":368377.2081014514,"drift":165628.47764813565,"looked":202748.73045334077,"book_rate":0.15500000000000003,"real_rate":0.1534618179134424,"profit":33513209.25924799,"by_category":{"furniture":{"won":322,"ordered":49804947.56080164,"book":7719766.871924256,"real":7671808.898733194},"electronics":{"won":286,"ordered":66414536.263091,"book":10294253.120779105,"real":10037777.395535639},"apparel":{"won":261,"ordered":18586943.734896604,"book":2880976.2789089745,"real":2872777.5083956285},"machinery parts":{"won":241,"ordered":74697349.89003126,"book":11578089.232954845,"real":11506774.938062007},"packaging":{"won":208,"ordered":11117527.179860542,"book":1723216.7128783832,"real":1718195.2066225538},"housewares":{"won":186,"ordered":18867382.257444378,"book":2924444.249903878,"real":2945035.311898948}}},"padded|30":{"won":1654,"issued":8236,"walked":2374,"expired":2388,"win_rate":0.20082564351627002,"ordered":270101071.12278914,"book":41865666.02403234,"real":40387752.10125937,"gap":1477913.9227729663,"drift":589425.744215089,"looked":888488.1785578724,"book_rate":0.15500000000000008,"real_rate":0.14952829299554654,"profit":37394412.10125937,"by_category":{"furniture":{"won":354,"ordered":54735379.65011233,"book":8483983.845767414,"real":8209760.946421565},"electronics":{"won":316,"ordered":74439681.80095647,"book":11538150.67914825,"real":10858510.628237609},"apparel":{"won":284,"ordered":21147419.62217553,"book":3277850.0414372077,"real":3209218.770845886},"machinery parts":{"won":270,"ordered":86607910.46777399,"book":13424226.122504972,"real":13071803.47526209},"packaging":{"won":226,"ordered":12262012.592519239,"book":1900611.9518404808,"real":1867872.4103504291},"housewares":{"won":205,"ordered":20908666.989251684,"book":3240843.383334012,"real":3170585.870141796}}},"padded|60":{"won":1762,"issued":8236,"walked":2790,"expired":848,"win_rate":0.21393880524526468,"ordered":288586644.2023282,"book":44730929.85136091,"real":42081642.02635163,"gap":2649287.825009279,"drift":1154269.4752603485,"looked":1495018.3497489325,"book_rate":0.15500000000000014,"real_rate":0.14581978366555376,"profit":39276942.02635163,"by_category":{"furniture":{"won":372,"ordered":57574290.55725644,"book":8924015.036374748,"real":8511295.966529645},"electronics":{"won":342,"ordered":80882450.96776655,"book":12536779.90000381,"real":11351929.863117084},"apparel":{"won":298,"ordered":22207095.163356945,"book":3442099.7503203275,"real":3310046.174565777},"machinery parts":{"won":288,"ordered":92256536.95418489,"book":14299763.227898665,"real":13563856.682574},"packaging":{"won":241,"ordered":13294320.671994379,"book":2060619.704159128,"real":2004660.1547284448},"housewares":{"won":220,"ordered":22371949.88776909,"book":3467652.23260421,"real":3339853.1848366596}}},"padded|90":{"won":1802,"issued":8236,"walked":2848,"expired":378,"win_rate":0.218795531811559,"ordered":295417812.2462834,"book":45789760.89817398,"real":42405482.43694368,"gap":3384278.4612303004,"drift":1576623.2229676687,"looked":1807655.2382626357,"book_rate":0.15500000000000017,"real_rate":0.14354409476701138,"profit":39675662.43694368,"by_category":{"furniture":{"won":379,"ordered":58664608.12604101,"book":9093014.259536358,"real":8604266.640077382},"electronics":{"won":350,"ordered":82913008.04859784,"book":12851516.24753266,"real":11315879.714704681},"apparel":{"won":306,"ordered":22808430.50286059,"book":3535306.7279433934,"real":3353186.5420245696},"machinery parts":{"won":295,"ordered":94840319.12859166,"book":14700249.464931712,"real":13781754.602838244},"packaging":{"won":246,"ordered":13545116.640918942,"book":2099493.079342435,"real":2035907.2036115467},"housewares":{"won":225,"ordered":22646329.799273517,"book":3510181.1188873956,"real":3314487.7336872257}}},"indexed|3":{"won":2194,"issued":8236,"walked":1,"expired":7888,"win_rate":0.2663914521612433,"ordered":358590013.0566768,"book":41237851.50151779,"real":41232635.66335245,"gap":5215.838165335357,"drift":11676.333709511764,"looked":-6460.495544169791,"book_rate":0.11499999999999988,"real_rate":0.11498545459166327,"profit":37785035.66335245,"by_category":{"furniture":{"won":473,"ordered":73662642.78327784,"book":8471203.920076955,"real":8470798.020100435},"electronics":{"won":412,"ordered":96113581.81206802,"book":11053061.908387814,"real":11053070.133353263},"apparel":{"won":382,"ordered":28054949.648098752,"book":3226319.2095313575,"real":3225315.047510689},"machinery parts":{"won":353,"ordered":116462717.52436942,"book":13393212.515302476,"real":13393660.946960624},"packaging":{"won":302,"ordered":17166398.556341525,"book":1974135.8339792765,"real":1973020.7591600046},"housewares":{"won":272,"ordered":27129722.73252109,"book":3119918.1142399274,"real":3116770.75626745}}},"indexed|7":{"won":2310,"issued":8236,"walked":16,"expired":6644,"win_rate":0.2804759592034968,"ordered":377079110.4970927,"book":43364097.707165584,"real":43106150.173832655,"gap":257947.53333292902,"drift":121517.30385629143,"looked":136430.22947665487,"book_rate":0.11499999999999978,"real_rate":0.11431593258244148,"profit":39884750.173832655,"by_category":{"furniture":{"won":498,"ordered":76652129.89917526,"book":8814994.938405158,"real":8776279.09658335},"electronics":{"won":436,"ordered":101520423.09758364,"book":11674848.656222112,"real":11573468.082591737},"apparel":{"won":403,"ordered":29551166.847745925,"book":3398384.1874907822,"real":3372950.47037657},"machinery parts":{"won":374,"ordered":121835485.26596217,"book":14011080.805585645,"real":13952851.207489751},"packaging":{"won":314,"ordered":17789910.23369924,"book":2045839.6768754134,"real":2036586.110176007},"housewares":{"won":286,"ordered":29729995.152926296,"book":3418949.442586526,"real":3394015.2066152752}}},"indexed|14":{"won":2476,"issued":8236,"walked":65,"expired":4682,"win_rate":0.30063137445361826,"ordered":405921833.472035,"book":46681010.849283956,"real":46028069.51786867,"gap":652941.3314152882,"drift":439197.01238751074,"looked":213744.31902781414,"book_rate":0.11499999999999984,"real_rate":0.11339146043012653,"profit":43160729.51786867,"by_category":{"furniture":{"won":534,"ordered":81304953.43774396,"book":9350069.645340558,"real":9234312.307791328},"electronics":{"won":470,"ordered":109727167.9812676,"book":12618624.31784577,"real":12379613.152904779},"apparel":{"won":426,"ordered":31363811.194663834,"book":3606838.2873863415,"real":3562106.550612784},"machinery parts":{"won":404,"ordered":133204287.49028301,"book":15318493.061382543,"real":15121892.54592723},"packaging":{"won":336,"ordered":18746748.849554565,"book":2155876.1176987756,"real":2136086.297818539},"housewares":{"won":306,"ordered":31574864.518521897,"book":3631109.4196300204,"real":3594058.6628140276}}},"indexed|30":{"won":2700,"issued":8236,"walked":199,"expired":2165,"win_rate":0.32782904322486645,"ordered":447666063.4406563,"book":51481597.29567546,"real":49991647.72002745,"gap":1489949.5756480098,"drift":1339164.143886808,"looked":150785.43176119824,"book_rate":0.11499999999999996,"real_rate":0.11167173883095666,"profit":47560687.72002745,"by_category":{"furniture":{"won":582,"ordered":88499051.65122557,"book":10177390.93989094,"real":9920090.34780769},"electronics":{"won":511,"ordered":121200745.5539113,"book":13938085.738699794,"real":13368831.315368274},"apparel":{"won":464,"ordered":34489789.38440749,"book":3966325.7792068627,"real":3875510.3367188},"machinery parts":{"won":444,"ordered":147386126.2058715,"book":16949404.51367522,"real":16509487.4009258},"packaging":{"won":365,"ordered":20551555.034239516,"book":2363428.828937545,"real":2317911.512053881},"housewares":{"won":334,"ordered":35538795.61100111,"book":4086961.495265129,"real":3999816.8071530373}}},"indexed|60":{"won":2818,"issued":8236,"walked":341,"expired":763,"win_rate":0.3421563865954347,"ordered":468610335.73278755,"book":53890188.609270565,"real":51803033.156709775,"gap":2087155.4525607899,"drift":2236566.08099025,"looked":-149410.6284295073,"book_rate":0.11499999999999999,"real_rate":0.11054607465220115,"profit":49602053.156709775,"by_category":{"furniture":{"won":607,"ordered":92622975.94066566,"book":10651642.233176548,"real":10312024.02954254},"electronics":{"won":538,"ordered":127005281.02487443,"book":14605607.317860555,"real":13831651.202113029},"apparel":{"won":482,"ordered":35762309.89962199,"book":4112665.638456529,"real":3983547.027982299},"machinery parts":{"won":461,"ordered":154744002.66901556,"book":17795560.30693679,"real":17135972.854543474},"packaging":{"won":382,"ordered":21582695.866137553,"book":2482010.02460582,"real":2420003.7752119433},"housewares":{"won":349,"ordered":36893070.3324726,"book":4242703.088234349,"real":4119834.2673165686}}},"indexed|90":{"won":2858,"issued":8236,"walked":383,"expired":340,"win_rate":0.347013113161729,"ordered":475125983.19485015,"book":54639488.06740778,"real":52437445.2056957,"gap":2202042.861712076,"drift":2853463.5631349795,"looked":-651420.7014229445,"book_rate":0.11500000000000003,"real_rate":0.1103653495291816,"profit":50306305.2056957,"by_category":{"furniture":{"won":616,"ordered":94056269.65592903,"book":10816471.010431835,"real":10438027.835617755},"electronics":{"won":546,"ordered":129435213.58082713,"book":14885049.561795117,"real":14118372.527405255},"apparel":{"won":489,"ordered":36498854.06414749,"book":4197368.21737696,"real":4053137.623997679},"machinery parts":{"won":466,"ordered":156156845.29584193,"book":17958037.20902183,"real":17248372.00557631},"packaging":{"won":387,"ordered":21811807.210539997,"book":2508357.8292121007,"real":2440899.890875075},"housewares":{"won":354,"ordered":37166993.38756478,"book":4274204.239569949,"real":4138635.322223681}}},"deposit|3":{"won":1579,"issued":8236,"walked":0,"expired":7888,"win_rate":0.19171928120446818,"ordered":251850999.85389945,"book":28962864.98319845,"real":28967780.38655217,"gap":-4915.403353720903,"drift":8043.250532718085,"looked":-12958.653886443599,"book_rate":0.11500000000000005,"real_rate":0.11501951710875313,"profit":25520420.38655217,"by_category":{"furniture":{"won":334,"ordered":51778957.38637309,"book":5954580.099432908,"real":5964746.1143933665},"electronics":{"won":296,"ordered":68954225.05400762,"book":7929735.881210878,"real":7922019.980476923},"apparel":{"won":277,"ordered":20724357.6469592,"book":2383301.1294003073,"real":2381262.0490784994},"machinery parts":{"won":250,"ordered":78986694.39755732,"book":9083469.85571909,"real":9088235.472529164},"packaging":{"won":224,"ordered":12591101.896516329,"book":1447976.7180993776,"real":1446554.4378880975},"housewares":{"won":198,"ordered":18815663.472485945,"book":2163801.299335883,"real":2164962.332186116}}},"deposit|7":{"won":1686,"issued":8236,"walked":0,"expired":6219,"win_rate":0.2047110247693055,"ordered":271393624.58811986,"book":31210266.827633783,"real":30680121.259689316,"gap":530145.5679444671,"drift":114057.4181174481,"looked":416088.1498270438,"book_rate":0.11499999999999999,"real_rate":0.11304658061238895,"profit":27540921.259689316,"by_category":{"furniture":{"won":357,"ordered":54809142.86349369,"book":6303051.429301777,"real":6203662.21858601},"electronics":{"won":321,"ordered":74489953.60310294,"book":8566344.664356835,"real":8363471.699758371},"apparel":{"won":294,"ordered":22009304.303805858,"book":2531069.994937673,"real":2483465.5729318564},"machinery parts":{"won":272,"ordered":85986689.92321122,"book":9888469.341169287,"real":9735484.660542635},"packaging":{"won":233,"ordered":13086248.339651626,"book":1504918.5590599368,"real":1490688.531601765},"housewares":{"won":210,"ordered":21012285.55485459,"book":2416412.838808278,"real":2403348.576268656}}},"deposit|14":{"won":1789,"issued":8236,"walked":0,"expired":4302,"win_rate":0.21721709567751335,"ordered":286962104.7328442,"book":33000642.044277113,"real":32269121.565837663,"gap":731520.4784394503,"drift":316456.1566367367,"looked":415064.3218027355,"book_rate":0.11500000000000012,"real_rate":0.11245081156579735,"profit":29488181.565837663,"by_category":{"furniture":{"won":379,"ordered":57635524.892980695,"book":6628085.36269278,"real":6480553.09321511},"electronics":{"won":340,"ordered":78347663.83765721,"book":9009981.341330577,"real":8702829.396525344},"apparel":{"won":312,"ordered":23191709.23863487,"book":2667046.5624430105,"real":2611303.208337114},"machinery parts":{"won":289,"ordered":91498113.36331616,"book":10522283.036781356,"real":10330531.683216706},"packaging":{"won":248,"ordered":13788007.910496358,"book":1585620.9097070815,"real":1562767.9230864635},"housewares":{"won":222,"ordered":22501085.489759058,"book":2587624.8313222923,"real":2581136.261456888}}},"deposit|30":{"won":1913,"issued":8236,"walked":0,"expired":2004,"win_rate":0.23227294803302573,"ordered":312076646.94020474,"book":35888814.39812354,"real":35086011.42695479,"gap":802802.971168749,"drift":899008.8850452192,"looked":-96205.91387644869,"book_rate":0.11499999999999998,"real_rate":0.11242754551152757,"profit":32733471.42695479,"by_category":{"furniture":{"won":403,"ordered":60964538.96191058,"book":7010921.980619719,"real":6923533.9687449355},"electronics":{"won":362,"ordered":85675758.31191698,"book":9852712.20587045,"real":9401629.381342456},"apparel":{"won":333,"ordered":25247656.961273942,"book":2903480.550546504,"real":2823724.2895776615},"machinery parts":{"won":312,"ordered":100873694.51621199,"book":11600474.869364377,"real":11464578.279594373},"packaging":{"won":266,"ordered":14665668.04611205,"book":1686551.8253028863,"real":1673966.70704739},"housewares":{"won":237,"ordered":24649330.142779253,"book":2834672.966419615,"real":2798578.8006479666}}},"deposit|60":{"won":1984,"issued":8236,"walked":0,"expired":701,"win_rate":0.24089363768819816,"ordered":322166642.9599573,"book":37049163.94039506,"real":35996480.64113357,"gap":1052683.299261488,"drift":1572304.8959522631,"looked":-519621.5966907203,"book_rate":0.1149999999999999,"real_rate":0.1117324882253798,"profit":33888800.64113357,"by_category":{"furniture":{"won":418,"ordered":63387724.47734104,"book":7289588.31489422,"real":7183007.3238197835},"electronics":{"won":377,"ordered":88764708.00035343,"book":10207941.42004064,"real":9614411.337946806},"apparel":{"won":345,"ordered":26290893.389101148,"book":3023452.739746633,"real":2942346.0301064914},"machinery parts":{"won":321,"ordered":103172587.36547354,"book":11864847.547029454,"real":11655668.713676754},"packaging":{"won":275,"ordered":15259194.329957068,"book":1754807.3479450634,"real":1735654.520457409},"housewares":{"won":248,"ordered":25291535.39773105,"book":2908526.570739072,"real":2865392.7151262946}}},"deposit|90":{"won":2008,"issued":8236,"walked":0,"expired":310,"win_rate":0.24380767362797476,"ordered":324584245.29259646,"book":37327188.20864854,"real":35935131.50706665,"gap":1392056.701581888,"drift":1982104.6630811566,"looked":-590047.9614992186,"book_rate":0.11499999999999984,"real_rate":0.11071126226312349,"profit":33901371.50706665,"by_category":{"furniture":{"won":423,"ordered":64021662.40122688,"book":7362491.176141093,"real":7220205.315554734},"electronics":{"won":380,"ordered":89204993.98686293,"book":10258574.30848923,"real":9470476.292795695},"apparel":{"won":350,"ordered":26571568.636216734,"book":3055730.393164925,"real":2967376.623843991},"machinery parts":{"won":325,"ordered":103870360.47573733,"book":11945091.454709794,"real":11677344.199962098},"packaging":{"won":280,"ordered":15480811.644549545,"book":1780293.3391231983,"real":1754713.8972480083},"housewares":{"won":250,"ordered":25434848.148002885,"book":2925007.5370203326,"real":2845015.1776621025}}}},"looking":[{"share":0.0,"gap":243357.60280183703,"drift":1249743.719049425,"looked":-1006386.1162475992},{"share":0.25,"gap":1133238.92782218,"drift":1242231.781880543,"looked":-108992.85405835393},{"share":0.5,"gap":2275615.358803697,"drift":1182289.1841293334,"looked":1093326.1746743901},{"share":0.75,"gap":3224063.198710531,"drift":1142059.8691543504,"looked":2082003.3295562055},{"share":1.0,"gap":4269860.230744228,"drift":1081791.6862900795,"looked":3188068.544454134}],"quotes_written":32945,"days":180,"importers":4,"quoted_rate":0.115};
+
+// Python rounds a half to the even side and JavaScript rounds it up. These
+// figures are averages over four importers, so exact halves turn up often
+// enough to show as off-by-one differences against the model. The page is a
+// view of the model, so the page follows Python.
+function roundHalfEven(x){
+  const f = Math.floor(x), d = x - f;
+  if (Math.abs(d - 0.5) > 1e-9) return Math.round(x);
+  return (f % 2 === 0) ? f : f + 1;
+}
+const money = n => "$" + roundHalfEven(n).toLocaleString("en-US");
+const count = n => roundHalfEven(n).toLocaleString("en-US");
+const rate = n => (n * 100).toFixed(2) + "%";
+const share = n => (n * 100).toFixed(0) + "%";
+const share1 = n => (n * 100).toFixed(1) + "%";
+
+let windowDays = 30;
+let shapeKey = "plain";
+const cell = () => D.cells[shapeKey + "|" + windowDays];
+
+document.getElementById("nquotes").textContent = count(D.quotes_written);
+
+function buttons(host, items, current, onPick){
+  host.innerHTML = items.map(it =>
+    `<button type="button" data-v="${it.value}" aria-pressed="${it.value == current()}">${it.label}</button>`
+  ).join("");
+  host.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => { onPick(b.dataset.v); draw(); });
+  });
+}
+
+function draw(){
+  const c = cell();
+
+  // --- the two bars. Both are drawn against the same scale: the book
+  // margin of the cell with the most of it, so switching plans moves the
+  // bars rather than rescaling the axis under them.
+  let widest = 0;
+  for (const k in D.cells) widest = Math.max(widest, D.cells[k].book);
+  const bookW = c.book / widest * 100;
+  const keptW = c.real / widest * 100;
+  const driftW = c.drift / widest * 100;
+  const lookW = c.looked / widest * 100;
+
+  document.getElementById("barbook").innerHTML =
+    `<span style="width:${bookW}%;background:var(--book)"></span>`;
+  document.getElementById("numbook").textContent = money(c.book);
+  document.getElementById("barreal").innerHTML =
+    `<span style="width:${Math.max(keptW,0)}%;background:var(--kept)"></span>` +
+    `<span style="width:${Math.max(driftW,0)}%;background:var(--drift)"></span>` +
+    `<span style="width:${Math.max(lookW,0)}%;background:var(--looked)"></span>`;
+  document.getElementById("numreal").textContent = money(c.real);
+
+  document.getElementById("stats").innerHTML = [
+    ["quoted margin", rate(c.book_rate), "what the quote said"],
+    ["margin in the accounts", rate(c.real_rate), "once the job was costed"],
+    ["the gap", money(c.gap), share1(c.gap / c.book) + " of the reported margin"],
+    ["orders won", count(c.won), share(c.win_rate) + " of quotes written"],
+  ].map(([lab, big, sub]) =>
+    `<div class="stat"><div class="lab">${lab}</div>` +
+    `<div class="big">${big}</div><div class="sub">${sub}</div></div>`
+  ).join("");
+
+  const driftShare = c.gap !== 0 ? c.drift / c.gap : 0;
+  document.getElementById("split").innerHTML = [
+    ["costs drifted up while the price sat still", c.drift, driftShare,
+     "yes, by forecasting it on the day"],
+    ["the buyer chose when to transact", c.looked, 1 - driftShare,
+     "no, the choice is made after the answer is known"],
+  ].map(([what, amt, sh, can]) =>
+    `<tr><td>${what}</td><td class="n">${money(amt)}</td>` +
+    `<td class="n">${share(sh)}</td><td>${can}</td></tr>`
+  ).join("");
+
+  document.getElementById("verdict").innerHTML =
+    `A quote good for <strong>${windowDays} days</strong>, written as ` +
+    `<strong>${D.shapes.find(s => s.key === shapeKey).label}</strong>, won ` +
+    `<span class="n">${count(c.won)}</span> orders and reported ` +
+    `<span class="n">${money(c.book)}</span> of margin. ` +
+    `<span class="n">${money(c.real)}</span> of it reached the accounts. ` +
+    `<span class="n">${count(c.walked)}</span> buyers looked at the market and ` +
+    `asked for a fresh price instead of taking the one they were holding.`;
+
+  document.getElementById("cats").innerHTML = D.categories.map(name => {
+    const r = c.by_category[name];
+    if (!r) return "";
+    const kept = r.book !== 0 ? r.real / r.book : 0;
+    return `<tr><td>${name}</td><td class="n">${count(r.won)}</td>` +
+      `<td class="n">${money(r.ordered)}</td><td class="n">${money(r.book)}</td>` +
+      `<td class="n">${money(r.real)}</td><td class="n">${rate(kept)}</td></tr>`;
+  }).join("");
+
+  buttons(document.getElementById("windows"),
+    D.windows.map(w => ({value: w, label: w + " days"})),
+    () => windowDays, v => { windowDays = Number(v); });
+  buttons(document.getElementById("shapes"),
+    D.shapes.map(s => ({value: s.key, label: s.label})),
+    () => shapeKey, v => { shapeKey = v; });
+}
+
+document.getElementById("looking").innerHTML = D.looking.map(r =>
+  `<tr><td class="n">${share(r.share)}</td><td class="n">${money(r.gap)}</td>` +
+  `<td class="n">${money(r.drift)}</td><td class="n">${money(r.looked)}</td></tr>`
+).join("");
+
+draw();
+</script>
+</body>
+</html>
